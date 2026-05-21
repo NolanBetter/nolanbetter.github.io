@@ -1093,6 +1093,8 @@ body.bulk-mode .card-note-dot{display:none}
 <script>
 // ===== CHANGELOG =====
 const CHANGELOG = [
+  { version:'1.8.3', badge:'new', date:'2026', entries:['Scramjet proxy integration — real service-worker based proxying','WISP server support — configure your own backend','Multiple proxy tabs with full Scramjet isolation per tab','Deployable scramjet-server/ backend included in the repo'] },
+  { version:'1.8.2', badge:'update', date:'2026', entries:['Proxy fills the full page below the navbar','Browser-style tabs in the proxy','Fullscreen mode for proxy (Esc to exit)','Cleaner UI design'] },
   { version:'1.8.1', badge:'new', date:'2026', entries:['Game notes per game (right-click → Add Note)','Game collections — create named groups of games','Random game button (🎲 dice on Games page)','Fuzzy search + tags shown in results','Keyboard navigation on games grid (arrow keys + Enter)','Streak tracker on home page','Custom game icons (right-click → Set Icon)','Card hover preview tooltip','Smooth skeleton loading on game cards','Sound effects (optional, configurable)','Panic button (Alt+H — navigates away instantly)','Cloud sync via URL (share all settings as a link)','Bulk actions — select multiple games at once','Seasonal themes with special holiday effects (April Fools 🙃)'] },
   { version:'1.8.0 R2', badge:'update', date:'2026', entries:['Version tab added','Open Behavior setting','Grid density toggle (Normal / Compact / List)','Fullscreen button on modal (F key)','Site iframe modal','Settings Save button with sticky bar','Back-to-top button'] },
   { version:'1.8.0', badge:'new', date:'2026', entries:['Games open in popup modal instead of new tab','Download any game as an HTML file','Share game links via Web Share API','Custom CSS editor in Settings','Import your own HTML game files','Enhanced right-click menu'] },
@@ -1244,9 +1246,11 @@ const OTHER=[{name:"Rules",href:"https://drive.google.com/file/d/1nidsUc8iekU_k7
 
 // ===== VERSION DATA =====
 const VERSION = [
-  {name:'Old Version',href:'versions/old.html',cls:'',desc:'Original early build of the site'},
-  {name:'Version 1.7.6',href:'versions/v176.html',cls:'',desc:'Added more links, Eaglercraft NGG integration, bug fixes'},
-  {name:'Version 1.8.1',href:'versions/v181.html',cls:'',desc:'Latest stable release'}
+  {name:'v1.8.3 (Latest)',href:'versions/v183.html',cls:'',desc:'Scramjet proxy, WISP server, real service-worker proxying'},
+  {name:'v1.8.2',href:'versions/v182.html',cls:'',desc:'Full-page proxy with tabs, fullscreen mode'},
+  {name:'v1.8.1',href:'versions/v181.html',cls:'',desc:'Game notes, collections, random button, streak tracker'},
+  {name:'v1.8.0',href:'versions/v180.html',cls:'',desc:'Game modal, downloads, custom CSS, right-click menu'},
+  {name:'v1.7.6',href:'versions/v176.html',cls:'',desc:'More links, NGG Eaglercraft, bug fixes'}
 ];
 
 let customGames = [];
