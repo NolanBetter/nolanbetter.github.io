@@ -510,7 +510,8 @@ body.season-aprilfools{transform:rotate(180deg)}
   #brand b{display:none}
   #widget{display:none}
   #search-hint{display:none}
-  #sidebar{top:var(--top-h);bottom:auto;width:auto;right:0;height:48px;flex-direction:row;align-items:center;padding:0 8px;border-right:0;border-bottom:1px solid var(--border);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  #topbar{background:var(--bg);backdrop-filter:none}
+  #sidebar{top:var(--top-h);bottom:auto;width:auto;right:0;height:48px;flex-direction:row;align-items:center;padding:0 8px;border-right:0;border-bottom:1px solid var(--border);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:var(--bg)}
   #sidebar::-webkit-scrollbar{display:none}
   .nav-item{width:auto;flex:none;height:34px;padding:0 12px;font-size:14px}
   .nav-item svg,.nav-item .count,.nav-sep,#sidebar-foot{display:none}
@@ -610,8 +611,6 @@ body.season-aprilfools{transform:rotate(180deg)}
   <button class="nav-item" data-page="games"><svg class="i"><use href="#i-pad"/></svg>Games<span class="count" id="nav-count-games"></span></button>
   <button class="nav-item" data-page="websites"><svg class="i"><use href="#i-globe"/></svg>Websites</button>
   <button class="nav-item" data-page="eaglercraft"><svg class="i"><use href="#i-cube"/></svg>Eaglercraft</button>
-  <button class="nav-item" data-page="partnerships"><svg class="i"><use href="#i-users"/></svg>Partnerships</button>
-  <button class="nav-item" data-page="medieval"><svg class="i"><use href="#i-sword"/></svg>Medieval</button>
   <button class="nav-item" data-page="ourlinks"><svg class="i"><use href="#i-link"/></svg>Our links</button>
   <button class="nav-item" data-page="proxy"><svg class="i"><use href="#i-lock"/></svg>Proxy</button>
   <button class="nav-item" data-page="other"><svg class="i"><use href="#i-box"/></svg>Other</button>
@@ -622,7 +621,7 @@ body.season-aprilfools{transform:rotate(180deg)}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.9.0</span>
+    <span id="sidebar-version">v1.9.1</span>
   </div>
 </nav>
 
@@ -734,14 +733,6 @@ body.season-aprilfools{transform:rotate(180deg)}
   <div class="page-head"><h1>Eaglercraft</h1><p>Minecraft that runs in the browser. The builds hosted here are full single files, so you can save any of them and play with no internet.</p></div>
   <div class="eagler-group"><h2 class="sec">Hosted on NGG</h2><div class="links" id="eaglercraft-grid"></div></div>
   <div class="eagler-group"><h2 class="sec">Other launchers</h2><div class="links" id="eaglercraft-ext-grid"></div></div>
-</section>
-<section id="page-partnerships" class="page" aria-label="Partnerships">
-  <div class="page-head"><h1>Partnerships</h1><p>Sites run by friends of NGG.</p></div>
-  <div class="links" id="partnerships-grid"></div>
-</section>
-<section id="page-medieval" class="page" aria-label="Medieval Chronicles">
-  <div class="page-head"><h1>Medieval Chronicles</h1><p>Links for the Medieval Chronicles community.</p></div>
-  <div class="links" id="medieval-grid"></div>
 </section>
 <section id="page-ourlinks" class="page" aria-label="Our links">
   <div class="page-head"><h1>Our links</h1><p>Official NGG mirrors. If one is blocked, try the next.</p></div>
@@ -913,7 +904,7 @@ body.season-aprilfools{transform:rotate(180deg)}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.0</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.1</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
         <div class="row"><div class="lbl"><b>Source code</b></div><a class="btn" href="https://github.com/NolanBetter/nolanbetter.github.io" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Open on GitHub</a></div>
@@ -1030,7 +1021,7 @@ body.season-aprilfools{transform:rotate(180deg)}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.9.0';
+const VERSION = '1.9.1';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1074,7 +1065,8 @@ function siteUrl(href) { if (/^https?:/i.test(href)) return href; return new URL
 function officialUrl(href) { return /^https?:/i.test(href) ? href : new URL(href, SITE).href; }
 function domainOf(href) { try { return new URL(href).hostname.replace(/^www\./, ''); } catch (e) { return href; } }
 function favicon(href) { try { return 'https://www.google.com/s2/favicons?domain=' + new URL(href).hostname + '&sz=64'; } catch (e) { return ''; } }
-const coverUrl = id => `https://cdn.jsdelivr.net/gh/gn-math/covers@main/${id}.png`;
+// jsDelivr stopped serving the gn-math covers repo (it's over their size limit), so load them from GitHub directly.
+const coverUrl = id => `https://raw.githubusercontent.com/gn-math/covers/main/${id}.png`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function download(blob, name) { const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60e3); }
 const safeName = n => (String(n).replace(/[^a-z0-9 _.-]/gi, '').trim() || 'game');
@@ -1103,6 +1095,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.9.1', date: '12/10/26', entries: ['Cover art loads again (the old image host stopped serving it)', 'Removed the Medieval and Partnerships pages', 'Navigation bar on phones no longer shows the page through it'] },
   { version: '1.9.0', date: '12/10/26', entries: ['Play offline: save any game to this device, or download one .html file with the site and your picks inside it', 'New look that stays consistent in every theme, with cover art for almost every game', 'Rate, take notes and save games right from the game window', 'Fixed Quick Access games opening a missing page', 'Fixed the idle reload closing games you were in the middle of', 'Fixed the December holiday theme locking your theme for the whole month', 'Fixed the site starting up twice, which doubled some clicks and timers', 'Fixed Select mode opening games instead of selecting them', 'Fixed OvO, and added 5 Eaglercraft builds that were uploaded but never listed'] },
   { version: '1.8.3', date: '2026', entries: ['Scramjet proxy integration in the 1.8.3 build', 'WISP server support', 'Multiple proxy tabs', 'Deployable scramjet-server backend in the repo'] },
   { version: '1.8.2', date: '2026', entries: ['Proxy fills the full page', 'Browser-style tabs in the proxy', 'Fullscreen mode for the proxy'] },
@@ -1270,10 +1263,7 @@ const EAGLERCRAFT = [
 {name:"Ampler Launcher",href:"https://irv77.github.io/AmplerLauncher/",cls:''}
 ];
 const WEBSITES = [{name:"Helios Browser #1",href:"https://helios-browser.vercel.app/",cls:""},{name:"Helios Browser #2",href:"https://helios-main-4-16277712.codehs.me/",cls:""},{name:"Helios Browser #3",href:"https://secret-14830781.codehs.me/",cls:""},{name:"Math Help",href:"https://math-help-10477068.codehs.me/proxies.html",cls:"pageb"},{name:"Falcon Hub",href:"https://falcon-hub-2-14106850.codehs.me/",cls:"blocked"},{name:"Cool Web Browser",href:"https://web-13738023.codehs.me/",cls:"pageb"},{name:"gn-whoknows",href:"https://new-sandbox-program-8-16195494.codehs.me/",cls:""},{name:"Gamers Corner",href:"https://gamerscorner.codehs.me/",cls:"pageb"},{name:"Sigma Drift",href:"https://sigma-drift2-14009523.codehs.me/",cls:"pageb"},{name:"Max D Games",href:"https://html-6835466.codehs.me/games.html",cls:"pageb"},{name:"Wise Educational tools",href:"https://wise-educational-tools-10184503.codehs.me/games.html",cls:"pageb"},{name:"Epic math games",href:"https://epicmathgames-11368087.codehs.me/",cls:""},{name:"Blox Games",href:"https://html-2-11096731.codehs.me/",cls:"pageb"},{name:"Fern #1",href:"https://s3.amazonaws.com/fernisbest/index.html",cls:""},{name:"Fun Games",href:"https://useful-websites-11384316.codehs.me/fun-games-page.html",cls:"pageb"},{name:"Unblocked Web #1",href:"https://unlocked-14104483.codehs.me/links.html",cls:"pageb"},{name:"Greeni's Unblocked Games",href:"https://looker-drive-15229361.codehs.me/index.html",cls:"pageb"},{name:"Talon Games",href:"https://talongames-15869241.codehs.me/projects",cls:""},{name:"Otto's Site",href:"https://superdupercool.codehs.me/",cls:"pageb"},{name:"Untitled 2.0",href:"https://untitledsite2point02.codehs.me/",cls:""},{name:"Private Server",href:"https://private-server-v6-maybe-16143815.codehs.me/",cls:"pageb"},{name:"Hyper Unblocker",href:"https://hype-13705391.codehs.me/",cls:""},{name:"Gaming Zone",href:"https://gamesite-2-9809323.codehs.me/game.html",cls:""},{name:"TalonOS",href:"https://nexusos-15319152.codehs.me/",cls:""},{name:"Elite Games",href:"https://eliteforever-15439918.codehs.me/index.html",cls:""},{name:"toaster",href:"https://funny-cheese-toaster-16543182.codehs.me/",cls:"pageb"},{name:"Story Network",href:"https://story-network-math-16177875.codehs.me/",cls:"pageb"},{name:"Quiz Math 10",href:"https://quiz-math-10.us/",cls:""},{name:"Oregon Trail",href:"https://oregontrail.ws/games/the-oregon-trail-deluxe/play/",cls:""},{name:"Subway Surfers",href:"https://warehouse.galaxydve.com/content/5078462/bin/index.html",cls:""},{name:"Squishy Earth",href:"https://www.byronknoll.com/earth.html",cls:""},{name:"Play Spent",href:"https://playspent.org/",cls:""},{name:"eChalk",href:"https://www.echalk.co.uk/amusements/Games/games.html",cls:""},{name:"gn-math #1",href:"https://eclipzeunbgs.codehs.me",cls:""},{name:"gn-math #2",href:"https://cool-2-15870625.codehs.me/",cls:""},{name:"Encoder/Decoder",href:"https://new-sandbox-program-82-17205112.codehs.me/index.html",cls:""},{name:"Data URL Converter",href:"https://new-sandbox-program-83-17227451.codehs.me/index.html",cls:""},{name:"Doge",href:"https://dogeub-sooty.vercel.app/",cls:""},{name:"Hideout",href:"https://hideout-now.lovable.app/",cls:""},{name:"Semantris",href:"https://research.google.com/semantris/",cls:""},{name:"Lander",href:"https://ehmorris.com/lander/",cls:""},{name:"Games from Photopea",href:"https://www.photopea.com/games/",cls:""},{name:"multiplayer golf",href:"https://multiplayer.golf/",cls:""},{name:"Atom Clicker",href:"https://atom-clicker.ayfri.com/",cls:""},{name:"Roblox",href:"https://rblx-7918337.codehs.me/",cls:"pageb"}];
-const PARTNERSHIPS = [{name:"Squall Proxy #1",href:"https://asdfgrefddgv.chickenkiller.com",cls:""},{name:"Squall Proxy #2",href:"https://squall.cc",cls:""},{name:"Squall Proxy #3",href:"https://ixl.learnmath.cfd",cls:""},{name:"KamZone Arcade",href:"https://sites.google.com/view/itsbig/home",cls:""},{name:"KamZone Link #1",href:"https://new-sandbox-program-20-18034129.codehs.me/index.html",cls:""},{name:"KamZone Link #2",href:"https://new-sandbox-program-19-18034111.codehs.me/index.html",cls:""},{name:"G.GUI Project #1",href:"https://jfkmemorialschools.bitbucket.io/",cls:""},{name:"G.GUI Project #2",href:"https://biosciences-0080f9.gitlab.io/",cls:""},{name:"bestspark687090 #1",href:"https://bestspark.onrender.com/",cls:""},{name:"bestspark687090 #2",href:"https://bestspark.vercel.app/",cls:""},{name:"Galaxydevs's Hangout",href:"https://sites.google.com/view/gdevs-hangout",cls:""}];
 const OURLINKS = [{name:"Official Portal #1",href:"https://www.nolangraysongames.com/",cls:""},{name:"Official Portal #2",href:"https://nolansandgraysonsgames.w3spaces.com/index.html",cls:""},{name:"Official Portal #3",href:"https://nolanbetter.github.io/",cls:""},{name:"Official Portal #4",href:"https://nolanbetter-github-io.vercel.app/",cls:""},{name:"Official Proxy #1",href:"https://www.nolansproxy.com/",cls:""},{name:"Official Proxy #2",href:"https://nolansproxygithubio.vercel.app/",cls:""},{name:"Official Proxy #3",href:"https://toolsforlearning.vercel.app/",cls:""}];
-const MEDIEVAL = [{name:"Medieval Chronicles Discord",href:"https://discord.gg/sfkPgsE2Fb",cls:"discord"},{name:"Medieval Chronicles Google Doc",href:"https://docs.google.com/document/d/1jl3FJtYW4jrLHuhoh9lRbpVeY2Vsd07pyh-JqNcgIAg/edit",cls:""},{name:"Medieval Chronicles TikTok",href:"https://www.tiktok.com/@historicalbutler",cls:""},
-  ...["mrge.global.ssl.fastly.net","mr-ge.global.ssl.fastly.net","mrge-laoshi.global.ssl.fastly.net","mister-ge.global.ssl.fastly.net","Misterge.global.ssl.fastly.net","mrgelaoshi.global.ssl.fastly.net","We-Love-Mr-Ge.global.ssl.fastly.net","WeLoveMrGe.global.ssl.fastly.net","Mr-Ge-Tuff.global.ssl.fastly.net","play1.coolmathgames.eu.org.cdn.cloudflare.net","moneynow.cc","homeworkhelp.cc","businessschool.cc","splash.best"].map((d, i) => ({ name: 'Medieval Chronicles link ' + (i + 1), href: `https://${d}/`, cls: '' }))];
 const OTHER = [{name:"Rules",href:"https://drive.google.com/file/d/1nidsUc8iekU_k7Myid8rveo9-cUK0g0h/view",cls:""},{name:"Report form",href:"https://forms.gle/cJcDpLaSAm1NNVsR8",cls:""},{name:"Terms of Service",href:"https://www.nolangraysongames.com/Legal.html",cls:""},{name:"Privacy Policy",href:"https://www.nolangraysongames.com/Legal.html#privacy",cls:""},{name:"DMCA",href:"https://www.nolangraysongames.com/Legal.html#dmca",cls:""},{name:"Fork on GitHub",href:"https://github.com/NolanBetter/nolanbetter.github.io",cls:""},{name:"Official link",href:"https://www.nolangraysongames.com/",cls:""},{name:"Discord",href:"https://discord.gg/nNCWgRJZ7v",cls:"discord"}];
 const VERSION_LIST = [
   { name: 'Before 1.9.0', href: 'versions/pre-190.html', cls: '', desc: 'The site right before this redesign' },
@@ -1295,9 +1285,9 @@ const THEMES = [
 ];
 const BGS = [['stars', 'Stars'], ['matrix', 'Matrix'], ['geometric', 'Shapes'], ['particles', 'Particles'], ['nebula', 'Nebula'], ['rain', 'Rain'], ['aurora', 'Aurora'], ['vortex', 'Vortex'], ['fire', 'Fire'], ['none', 'None']];
 const CLICK_STYLES = [['particles', 'Particles'], ['ripple', 'Ripple'], ['both', 'Both'], ['sparks', 'Sparks'], ['confetti', 'Confetti'], ['stars', 'Stars']];
-const PAGES = { home: 'Home', games: 'Games', websites: 'Websites', eaglercraft: 'Eaglercraft', partnerships: 'Partnerships', medieval: 'Medieval', ourlinks: 'Our links', proxy: 'Proxy', other: 'Other', version: 'Versions', favorites: 'Favorites', collections: 'Collections', offline: 'Offline', settings: 'Settings' };
+const PAGES = { home: 'Home', games: 'Games', websites: 'Websites', eaglercraft: 'Eaglercraft', ourlinks: 'Our links', proxy: 'Proxy', other: 'Other', version: 'Versions', favorites: 'Favorites', collections: 'Collections', offline: 'Offline', settings: 'Settings' };
 const LOCKED_TABS = ['home', 'settings'];
-const DEFAULT_TAB_ORDER = ['games', 'websites', 'eaglercraft', 'partnerships', 'medieval', 'ourlinks', 'proxy', 'other', 'version', 'favorites', 'collections', 'offline'];
+const DEFAULT_TAB_ORDER = ['games', 'websites', 'eaglercraft', 'ourlinks', 'proxy', 'other', 'version', 'favorites', 'collections', 'offline'];
 const ANNOUNCEMENT_MESSAGE = 'Join our Discord at dsc.gg/nggs';
 
 BASE_GAMES.forEach(g => { g.kind = 'game'; });
@@ -1358,7 +1348,7 @@ function itemById(id) {
   if (id.startsWith('game:')) { const k = id.slice(5); return getAllGames().find(g => g.isCustom ? g.id === k : g.href === k) || null; }
   const href = id.slice(5);
   const local = EAGLER_LOCAL.find(e => e.href === href); if (local) return local;
-  return [...WEBSITES, ...PARTNERSHIPS, ...EAGLERCRAFT, ...OURLINKS, ...MEDIEVAL, ...OTHER, ...VERSION_LIST].find(x => x.href === href) || null;
+  return [...WEBSITES, ...EAGLERCRAFT, ...OURLINKS, ...OTHER, ...VERSION_LIST].find(x => x.href === href) || null;
 }
 const isPlayable = it => !!it && (it.kind === 'game' || it.kind === 'eagler' || it.isCustom);
 
@@ -1787,8 +1777,7 @@ function renderStats() {
 }
 function renderAll() {
   renderGames(); renderShelves(); renderFavorites(); renderEagler();
-  renderLinks('websites-grid', WEBSITES, 'site:'); renderLinks('partnerships-grid', PARTNERSHIPS, 'link:');
-  renderLinks('medieval-grid', MEDIEVAL, 'link:'); renderLinks('ourlinks-grid', OURLINKS, 'link:'); renderLinks('other-grid', OTHER, 'link:');
+  renderLinks('websites-grid', WEBSITES, 'site:'); renderLinks('ourlinks-grid', OURLINKS, 'link:'); renderLinks('other-grid', OTHER, 'link:');
   renderLinks('version-grid', VERSION_LIST.map(v => Object.assign({}, v, { href: officialUrl(v.href) })), 'link:');
   renderStats(); renderCollectionsPage();
 }
@@ -1950,9 +1939,7 @@ function searchIndex() {
     ...getAllGames().map(g => ({ it: g, cat: g.isCustom ? 'Imported' : 'Game', id: getGameId(g) })),
     ...EAGLERCRAFT.map(e => ({ it: e, cat: 'Eaglercraft', id: 'link:' + e.href })),
     ...WEBSITES.map(w => ({ it: w, cat: 'Website', id: 'site:' + w.href })),
-    ...PARTNERSHIPS.map(w => ({ it: w, cat: 'Partner', id: 'link:' + w.href })),
     ...OURLINKS.map(w => ({ it: w, cat: 'NGG link', id: 'link:' + w.href })),
-    ...MEDIEVAL.slice(0, 3).map(w => ({ it: w, cat: 'Medieval', id: 'link:' + w.href })),
     ...OTHER.map(w => ({ it: w, cat: 'Other', id: 'link:' + w.href }))
   ];
 }
