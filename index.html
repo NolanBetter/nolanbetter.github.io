@@ -446,9 +446,8 @@ body.has-progress #back-to-top{display:none}
 .mini-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-sm);font-size:14px}
 .mini-item .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:560}
 .mini-item .meta{font-size:12.5px;color:var(--text-dim);white-space:nowrap}
-#settings-save-bar{position:sticky;bottom:16px;z-index:20;margin-top:8px;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:var(--r-md);background:var(--bg2);border:1px solid var(--border-strong);box-shadow:0 12px 30px -10px rgba(0,0,0,.6)}
-#settings-save-status{flex:1;font-size:13.5px;color:var(--text-muted)}
-#settings-save-bar.saved #settings-save-status{color:var(--ok)}
+.save-status{margin-left:auto;align-self:center;font-size:13.5px;color:var(--text-dim);transition:color .2s}
+.save-status.saved{color:var(--ok)}
 .key-rec{min-width:96px}
 .key-rec.recording{border-color:var(--danger);color:var(--danger)}
 .range{accent-color:var(--accent);width:160px}
@@ -621,7 +620,7 @@ body.season-aprilfools{transform:rotate(180deg)}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.9.1</span>
+    <span id="sidebar-version">v1.9.2</span>
   </div>
 </nav>
 
@@ -818,7 +817,7 @@ body.season-aprilfools{transform:rotate(180deg)}
 
 <!-- SETTINGS -->
 <section id="page-settings" class="page" aria-label="Settings">
-  <div class="page-head"><h1>Settings</h1></div>
+  <div class="page-head"><h1>Settings</h1><span id="settings-save-status" class="save-status" role="status">Changes save automatically</span></div>
   <div class="settings-wrap">
     <nav id="settings-toc" aria-label="Settings sections">
       <a href="#set-look">Appearance</a><a href="#set-games">Games and links</a><a href="#set-nav">Navigation</a><a href="#set-sound">Sound</a><a href="#set-privacy">Privacy</a><a href="#set-perf">Performance</a><a href="#set-data">Your data</a><a href="#set-about">About</a>
@@ -831,9 +830,9 @@ body.season-aprilfools{transform:rotate(180deg)}
         <div class="row stack"><div class="lbl"><b>Background</b></div><div class="chips" id="bg-grid" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
         <div class="row"><div class="lbl"><b>Click effects</b><span>A small burst wherever you click.</span></div><label class="switch"><input type="checkbox" id="click-effects-toggle"><span></span></label></div>
         <div class="row stack"><div class="chips" id="click-effect-grid" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
-        <div class="row stack"><div class="lbl"><b>Custom CSS</b><span>Restyle anything. Variables like <code>--accent</code>, <code>--bg</code> and <code>--text</code> change the whole theme. Changes preview as you type.</span></div>
+        <div class="row stack"><div class="lbl"><b>Custom CSS</b><span>Restyle anything. Variables like <code>--accent</code>, <code>--bg</code> and <code>--text</code> change the whole theme. It applies and saves as you type.</span></div>
           <textarea class="input" id="custom-css-input" rows="6" spellcheck="false" placeholder=":root { --accent: #ff6b6b; }"></textarea>
-          <div class="ctrl" style="justify-content:flex-start"><button class="btn" data-action="css-save">Save CSS</button><button class="btn danger" data-action="css-reset">Remove CSS</button></div>
+          <div class="ctrl" style="justify-content:flex-start"><button class="btn danger" data-action="css-reset">Remove CSS</button></div>
         </div>
       </div>
 
@@ -878,6 +877,7 @@ body.season-aprilfools{transform:rotate(180deg)}
         <div class="row"><div class="lbl"><b>Panic key</b><span>Press the key to leave this page instantly. Works while a game is open too.</span></div><label class="switch"><input type="checkbox" id="panic-toggle"><span></span></label></div>
         <div class="row"><div class="lbl"><b>Key</b><span>Click, then press the keys you want.</span></div><button class="btn key-rec" id="panic-key-display" data-action="panic-record">Alt+H</button></div>
         <div class="row"><div class="lbl"><b>Go to</b></div><input class="input" id="panic-url" type="url" style="width:min(320px,100%)" placeholder="https://classroom.google.com"><button class="btn" data-action="panic-test">Test</button></div>
+        <div class="row"><div class="lbl"><b>Ask before leaving or reloading</b><span>Your browser asks “Leave site?” before the page reloads or closes, so you don't lose a game by accident. The panic key always skips it.</span></div><label class="switch"><input type="checkbox" id="confirm-leave-toggle"><span></span></label></div>
         <div class="row"><div class="lbl"><b>Reload when idle</b><span>Reloads the page after no activity. Never runs while a game is open.</span></div>
           <select class="select" id="inactivity-select"><option value="30000">After 30 seconds</option><option value="60000">After 1 minute</option><option value="120000">After 2 minutes</option><option value="180000">After 3 minutes</option><option value="300000">After 5 minutes</option><option value="off">Never</option></select></div>
         <div class="row"><div class="lbl"><b>Open this site in an about:blank tab</b></div><button class="btn" data-action="open-aboutblank">Open</button></div>
@@ -904,13 +904,12 @@ body.season-aprilfools{transform:rotate(180deg)}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.1</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.2</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
         <div class="row"><div class="lbl"><b>Source code</b></div><a class="btn" href="https://github.com/NolanBetter/nolanbetter.github.io" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Open on GitHub</a></div>
       </div>
 
-      <div id="settings-save-bar"><span id="settings-save-status">Settings save as you change them.</span><button class="btn sm" data-action="export">Export</button><button class="btn sm primary" data-action="save-all">Save now</button></div>
     </div>
   </div>
 </section>
@@ -1021,7 +1020,7 @@ body.season-aprilfools{transform:rotate(180deg)}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.9.1';
+const VERSION = '1.9.2';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1095,6 +1094,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.9.2', date: '12/10/26', entries: ['Every setting saves the moment you change it, Custom CSS included', 'Reloading or closing the site asks first so you don\'t lose a game (turn it off in Settings, under Privacy)'] },
   { version: '1.9.1', date: '12/10/26', entries: ['Cover art loads again (the old image host stopped serving it)', 'Removed the Medieval and Partnerships pages', 'Navigation bar on phones no longer shows the page through it'] },
   { version: '1.9.0', date: '12/10/26', entries: ['Play offline: save any game to this device, or download one .html file with the site and your picks inside it', 'New look that stays consistent in every theme, with cover art for almost every game', 'Rate, take notes and save games right from the game window', 'Fixed Quick Access games opening a missing page', 'Fixed the idle reload closing games you were in the middle of', 'Fixed the December holiday theme locking your theme for the whole month', 'Fixed the site starting up twice, which doubled some clicks and timers', 'Fixed Select mode opening games instead of selecting them', 'Fixed OvO, and added 5 Eaglercraft builds that were uploaded but never listed'] },
   { version: '1.8.3', date: '2026', entries: ['Scramjet proxy integration in the 1.8.3 build', 'WISP server support', 'Multiple proxy tabs', 'Deployable scramjet-server backend in the repo'] },
@@ -1323,6 +1323,8 @@ let panicEnabled = bool('ngg_panic', false);
 let panicKey = LS.str('ngg_panic_key', 'Alt+H');
 let panicURL = LS.str('ngg_panic_url', 'https://classroom.google.com');
 let seasonalEnabled = bool('ngg_seasonal', true);
+let confirmLeave = bool('ngg_confirm_leave', true);
+let allowLeave = false; // set right before the site navigates away on purpose (panic key, idle reload, reset)
 let customGames = [];
 let currentFilter = 'all', currentSort = 'default';
 let bulkMode = false; const bulkSelected = new Set();
@@ -2254,7 +2256,7 @@ function buildSettingsUI() {
 function loadSettings() {
   const v = LS.str('ngg_inactivity', '120000'); $('#inactivity-select').value = ['30000', '60000', '120000', '180000', '300000', 'off'].includes(v) ? v : '120000';
   $('#perf-toggle').checked = isPerfMode; $('#auto-perf-toggle').checked = autoPerfEnabled; $('#tab-perf-toggle').checked = tabPerfEnabled;
-  $('#click-effects-toggle').checked = clickEffectsEnabled; $('#seasonal-toggle').checked = seasonalEnabled;
+  $('#click-effects-toggle').checked = clickEffectsEnabled; $('#seasonal-toggle').checked = seasonalEnabled; $('#confirm-leave-toggle').checked = confirmLeave;
   $$('#bg-grid .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.bg === currentBg));
   $$('#click-effect-grid .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.ce === clickEffectStyle));
   $$('#theme-grid .swatch').forEach(s => s.setAttribute('aria-pressed', s.dataset.theme === currentTheme));
@@ -2267,14 +2269,7 @@ function loadSettings() {
 }
 function setGridDensity(val) { gridDensity = ['normal', 'compact', 'list'].includes(val) ? val : 'normal'; LS.set('ngg_grid_density', gridDensity); $$('.seg [data-density]').forEach(b => b.setAttribute('aria-pressed', b.dataset.density === gridDensity)); renderGames(); }
 function applyCustomCSSTag(css) { let el = $('#user-custom-css'); if (!el) { el = document.createElement('style'); el.id = 'user-custom-css'; document.head.appendChild(el); } el.textContent = css || ''; }
-function flashSaved(msg = 'Saved') { const bar = $('#settings-save-bar'), s = $('#settings-save-status'); bar.classList.add('saved'); s.textContent = msg; clearTimeout(flashSaved.t); flashSaved.t = setTimeout(() => { bar.classList.remove('saved'); s.textContent = 'Settings save as you change them.'; }, 2200); }
-function saveAllSettings() {
-  LS.set('ngg_theme', currentTheme); LS.set('ngg_bg', currentBg); LS.set('ngg_perf', isPerfMode); LS.set('ngg_click_effects', clickEffectsEnabled); LS.set('ngg_click_style', clickEffectStyle);
-  LS.set('ngg_auto_perf', autoPerfEnabled); LS.set('ngg_tab_perf', tabPerfEnabled); LS.set('ngg_open_behavior', openBehavior); LS.set('ngg_grid_density', gridDensity);
-  LS.set('ngg_widget', widgetSettings); LS.set('ngg_tab_order', tabOrder);
-  customCSS = $('#custom-css-input').value; LS.set('ngg_custom_css', customCSS); applyCustomCSSTag(customCSS);
-  flashSaved('All settings saved'); toast('Settings saved');
-}
+function flashSaved(msg = 'Saved') { const s = $('#settings-save-status'); s.classList.add('saved'); s.textContent = msg; clearTimeout(flashSaved.t); flashSaved.t = setTimeout(() => { s.classList.remove('saved'); s.textContent = 'Changes save automatically'; }, 1800); }
 
 /* ---------- top bar info ---------- */
 const IS_MOBILE = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -2391,7 +2386,7 @@ function playSound(type) {
 function keyCombo(e) { const p = []; if (e.ctrlKey) p.push('Ctrl'); if (e.altKey) p.push('Alt'); if (e.shiftKey) p.push('Shift'); if (e.metaKey) p.push('Meta'); const k = e.key === ' ' ? 'Space' : e.key.length === 1 ? e.key.toUpperCase() : e.key; if (!['Control', 'Alt', 'Shift', 'Meta', 'Dead'].includes(k)) p.push(k); return p.join('+'); }
 // Some keyboards report Alt+H as "˙" (Mac). Fall back to the physical key.
 function keyComboByCode(e) { const p = []; if (e.ctrlKey) p.push('Ctrl'); if (e.altKey) p.push('Alt'); if (e.shiftKey) p.push('Shift'); if (e.metaKey) p.push('Meta'); const m = (e.code || '').match(/^(Key|Digit)(.)$/); if (m) p.push(m[2]); return p.join('+'); }
-function triggerPanic() { try { (window.top || window).location.replace(panicURL || 'https://classroom.google.com'); } catch (e) { location.replace(panicURL || 'https://classroom.google.com'); } }
+function triggerPanic() { allowLeave = true; try { (window.top || window).location.replace(panicURL || 'https://classroom.google.com'); } catch (e) { location.replace(panicURL || 'https://classroom.google.com'); } }
 let recordingPanic = false;
 function checkPanicKey(e) { if (!panicEnabled || recordingPanic) return false; if (keyCombo(e) === panicKey || keyComboByCode(e) === panicKey) { e.preventDefault(); e.stopPropagation(); triggerPanic(); return true; } return false; }
 function recordPanicKey() {
@@ -2407,7 +2402,7 @@ function resetInactivity() {
   inactivityTimer = setTimeout(() => {
     // Never reload while a game or dialog is open, or while typing in a game frame
     if ($('#game-modal').classList.contains('open') || $('.dialog.open') || document.activeElement && document.activeElement.tagName === 'IFRAME' || $('#progress').classList.contains('visible')) return resetInactivity();
-    location.reload();
+    allowLeave = true; location.reload();
   }, lim);
 }
 
@@ -2415,7 +2410,7 @@ function resetInactivity() {
    EXPORT / IMPORT / SYNC
    ===================================================================== */
 function exportData() {
-  const data = { version: VERSION, exported: new Date().toISOString(), favorites, ratings, recentlyPlayed, searchHistory, notes: gameNotes, collections, icons: customIcons, theme: currentTheme, bg: currentBg, inactivity: LS.str('ngg_inactivity', '120000'), perf: isPerfMode, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, autoPerf: autoPerfEnabled, tabPerf: tabPerfEnabled, tabOrder, widgetSettings, customCSS, openBehavior, gridDensity, sound: soundEnabled, soundVolume: Math.round(soundVolume * 100), panic: { enabled: panicEnabled, key: panicKey, url: panicURL }, seasonal: seasonalEnabled };
+  const data = { version: VERSION, exported: new Date().toISOString(), favorites, ratings, recentlyPlayed, searchHistory, notes: gameNotes, collections, icons: customIcons, theme: currentTheme, bg: currentBg, inactivity: LS.str('ngg_inactivity', '120000'), perf: isPerfMode, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, autoPerf: autoPerfEnabled, tabPerf: tabPerfEnabled, tabOrder, widgetSettings, customCSS, openBehavior, gridDensity, sound: soundEnabled, soundVolume: Math.round(soundVolume * 100), panic: { enabled: panicEnabled, key: panicKey, url: panicURL }, seasonal: seasonalEnabled, confirmLeave };
   download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'ngg-data.json'); toast('Exported ngg-data.json');
 }
 function applyImported(d) {
@@ -2440,6 +2435,7 @@ function applyImported(d) {
   if (d.soundVolume !== undefined) { soundVolume = d.soundVolume / 100; LS.set('ngg_sound_vol', String(d.soundVolume)); }
   if (d.panic) { panicEnabled = !!d.panic.enabled; panicKey = d.panic.key || panicKey; panicURL = d.panic.url || panicURL; LS.set('ngg_panic', panicEnabled); LS.set('ngg_panic_key', panicKey); LS.set('ngg_panic_url', panicURL); }
   if (d.seasonal !== undefined) { seasonalEnabled = !!d.seasonal; LS.set('ngg_seasonal', seasonalEnabled); }
+  if (d.confirmLeave !== undefined) { confirmLeave = !!d.confirmLeave; LS.set('ngg_confirm_leave', confirmLeave); }
   if (d.theme) applyTheme(d.theme, true);
   if (d.bg) setBgEffect(d.bg);
   if (d.perf !== undefined) applyPerfMode(!!d.perf);
@@ -2455,7 +2451,7 @@ async function clearAllData() {
   try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
   try { await DB.clear('custom'); await DB.clear('saved'); } catch (e) {}
   if (CAN_CACHE) { for (const k of await caches.keys()) if (k.startsWith(GAME_CACHE)) await caches.delete(k); }
-  toast('Everything was reset. Reloading.'); setTimeout(() => location.reload(), 900);
+  toast('Everything was reset. Reloading.'); setTimeout(() => { allowLeave = true; location.reload(); }, 900);
 }
 function syncPayload() { return { theme: currentTheme, bg: currentBg, openBehavior, gridDensity, widgetSettings, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, tabOrder }; }
 function generateSyncURL() { const b64 = btoa(encodeURIComponent(JSON.stringify(syncPayload()))); const url = officialUrl('') + '#sync=' + b64; $('#sync-url-display').value = url; return url; }
@@ -2588,12 +2584,10 @@ document.addEventListener('click', async e => {
     case 'bulk-collect': bulkAction('collect'); break;
     case 'bulk-save': bulkAction('save'); break;
     case 'bulk-clear': bulkSelected.clear(); $$('#games-grid .card.selected').forEach(x => x.classList.remove('selected')); updateBulkBar(); break;
-    case 'css-save': customCSS = $('#custom-css-input').value; LS.set('ngg_custom_css', customCSS); applyCustomCSSTag(customCSS); toast('Custom CSS saved'); flashSaved(); break;
     case 'css-reset': if (await confirmBox('Remove your custom CSS?', '', 'Remove')) { customCSS = ''; LS.del('ngg_custom_css'); $('#custom-css-input').value = ''; applyCustomCSSTag(''); toast('Custom CSS removed'); } break;
     case 'import-game': $('#custom-game-file').click(); break;
     case 'import-data': $('#import-file').click(); break;
     case 'export': exportData(); break;
-    case 'save-all': saveAllSettings(); break;
     case 'tab-move': moveTab(a.dataset.page, +a.dataset.dir); break;
     case 'tab-reset': tabOrder = [...DEFAULT_TAB_ORDER]; LS.del('ngg_tab_order'); applyTabOrder(); buildTabOrderList(); toast('Section order reset'); break;
     case 'sound-test': playSound('test'); break;
@@ -2621,6 +2615,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'auto-perf-toggle') { autoPerfEnabled = t.checked; LS.set('ngg_auto_perf', autoPerfEnabled); }
   else if (t.id === 'tab-perf-toggle') { tabPerfEnabled = t.checked; LS.set('ngg_tab_perf', tabPerfEnabled); }
   else if (t.id === 'click-effects-toggle') { clickEffectsEnabled = t.checked; LS.set('ngg_click_effects', clickEffectsEnabled); }
+  else if (t.id === 'confirm-leave-toggle') { confirmLeave = t.checked; LS.set('ngg_confirm_leave', confirmLeave); }
   else if (t.id === 'seasonal-toggle') { seasonalEnabled = t.checked; LS.set('ngg_seasonal', seasonalEnabled); applySeason(); }
   else if (t.id === 'inactivity-select') { LS.set('ngg_inactivity', t.value); resetInactivity(); }
   else if (t.id === 'sound-toggle') { soundEnabled = t.checked; LS.set('ngg_sound', soundEnabled); }
@@ -2633,10 +2628,11 @@ document.addEventListener('change', e => {
   else return;
   if (t.closest('#page-settings')) flashSaved();
 });
+let cssSaveTimer = null;
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'search') handleSearch(t.value);
-  else if (t.id === 'custom-css-input') applyCustomCSSTag(t.value);
+  else if (t.id === 'custom-css-input') { applyCustomCSSTag(t.value); clearTimeout(cssSaveTimer); cssSaveTimer = setTimeout(() => { customCSS = t.value; if (customCSS.trim()) LS.set('ngg_custom_css', customCSS); else LS.del('ngg_custom_css'); flashSaved('Custom CSS saved'); }, 350); }
   else if (t.id === 'widget-custom-input') saveWidgetSettings();
   else if (t.id === 'sound-volume') { soundVolume = t.value / 100; LS.set('ngg_sound_vol', String(t.value)); $('#sound-vol-label').textContent = t.value + '%'; }
   else if (t.id === 'panic-url') { panicURL = t.value.trim(); LS.set('ngg_panic_url', panicURL); }
@@ -2673,6 +2669,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { const c = e.target.closest && e.target.closest('.card, .link'); if (c) { const r = c.getBoundingClientRect(); showContextMenu({ preventDefault() {}, clientX: r.left + 20, clientY: r.top + 20 }, itemById(c.dataset.id), c.dataset.id); e.preventDefault(); } }
 });
 $('#context-menu').addEventListener('keydown', e => { const items = $$('.ctx-item', e.currentTarget); const i = items.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); } });
+// "Leave site?" prompt. Browsers write their own wording and only ask after you've clicked or tapped the page.
+addEventListener('beforeunload', e => { if (!confirmLeave || allowLeave) return; e.preventDefault(); e.returnValue = ''; });
 addEventListener('scroll', () => $('#back-to-top').classList.toggle('visible', scrollY > 600), { passive: true });
 addEventListener('resize', () => { resizeCanvas(); if (!isPerfMode) startBg(currentBg); });
 ['mousemove', 'keydown', 'scroll', 'click', 'touchstart'].forEach(ev => document.addEventListener(ev, resetInactivity, { passive: true }));
