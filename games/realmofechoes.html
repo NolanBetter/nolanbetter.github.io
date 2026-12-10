@@ -334,6 +334,19 @@
     </div>
 
     <script>
+        // window.storage only exists inside Claude artifacts. On the website (and offline),
+        // keep your character in this browser instead so progress actually saves.
+        if (!window.storage) {
+            const P = 'roe:';
+            window.storage = {
+                async get(k) { const v = localStorage.getItem(P + k); return v === null ? null : { key: k, value: v }; },
+                async set(k, v) { try { localStorage.setItem(P + k, v); } catch (e) {} return { key: k, value: v }; },
+                async delete(k) { localStorage.removeItem(P + k); return { key: k, deleted: true }; },
+                async list(prefix = '') { const keys = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(P + prefix)) keys.push(k.slice(P.length)); } return { keys }; }
+            };
+        }
+    </script>
+    <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const minimap = document.getElementById('minimap');

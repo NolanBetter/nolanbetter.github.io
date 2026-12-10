@@ -1,55 +1,87 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Legal - Nolan’s & Grayson’s Games</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal | Nolan &amp; Grayson's Games</title>
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<script>try{var t=localStorage.getItem('ngg_theme');if(t&&/^theme-[a-z]+$/.test(t))document.documentElement.className=t}catch(e){}</script>
 <style>
-body {
-    background-color: #000000;
-    color: #ffffff;
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 40px;
-    line-height: 1.6;
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(/fonts/archivo.woff2) format('woff2')}
+:root{
+  --bg:#17121f;--text:#eeeaf6;--accent:#8366ff;--accent2:#33d4ee;--on-accent:#ffffff;--gold:#ffcf3a;
+  --danger:#ff6b6b;--ok:#4ad68a;
+  --cyan:#22e1ff;--magenta:#ff2bd6;
+  --top-h:60px;--side-w:228px;
+  --r-sm:6px;--r-md:10px;--r-lg:16px;
+  --font:'Archivo',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
+html.theme-neon    {--bg:#07120a;--text:#e3ffe0;--accent:#45f03a;--accent2:#2fe6ff;--on-accent:#031103;--gold:#ffe24a}
+html.theme-midnight{--bg:#0b1024;--text:#e3e8ff;--accent:#7f8cff;--accent2:#9ae8ff;--on-accent:#0b1024;--gold:#fde68a}
+html.theme-sunset  {--bg:#1d0f12;--text:#ffeee4;--accent:#ff6f61;--accent2:#ffc857;--on-accent:#1d0f12;--gold:#ffc857}
+html.theme-ocean   {--bg:#061722;--text:#e4f7fc;--accent:#18b8d6;--accent2:#5ef2c2;--on-accent:#04121a;--gold:#ffd93d}
+html.theme-forest  {--bg:#0c160f;--text:#e3f1e6;--accent:#6cc488;--accent2:#c4e37a;--on-accent:#0b1a10;--gold:#ffd54a}
+html.theme-candy   {--bg:#1e0d1d;--text:#ffe9f8;--accent:#ff6ccf;--accent2:#b8a2ff;--on-accent:#22081d;--gold:#ffd84a}
+html.theme-lava    {--bg:#170a05;--text:#fff0e6;--accent:#ff6a1a;--accent2:#ffc21a;--on-accent:#1a0800;--gold:#ffcc00}
+html.theme-arctic  {--bg:#0c1620;--text:#ecf7ff;--accent:#a8dcff;--accent2:#ffffff;--on-accent:#0a1622;--gold:#ffe9a0}
+html.theme-gold    {--bg:#17120a;--text:#fff7e2;--accent:#f2c230;--accent2:#ff9f2e;--on-accent:#1a1405;--gold:#f2c230}
+html.theme-toxic   {--bg:#0b1405;--text:#efffdc;--accent:#8cf21c;--accent2:#1cf2b0;--on-accent:#0b1405;--gold:#ffe000}
+html.theme-blood   {--bg:#170607;--text:#ffe7e7;--accent:#e5252f;--accent2:#ff7a7a;--on-accent:#ffffff;--gold:#ff9b3d}
+/* Holiday overlays sit on top of whatever theme you picked */
+html.season-halloween {--bg:#160b05;--text:#ffeedd;--accent:#ff7a1a;--accent2:#b26bff;--on-accent:#1a0b02;--gold:#ffb21a}
+html.season-christmas {--bg:#0d1710;--text:#eefbef;--accent:#e23b3b;--accent2:#3fbf6a;--on-accent:#ffffff;--gold:#ffd700}
+html.season-valentine {--bg:#1c0a12;--text:#ffe9f1;--accent:#ff4f8b;--accent2:#ffb0cb;--on-accent:#ffffff;--gold:#ffcc00}
+html.season-stpatricks{--bg:#08170d;--text:#e6fbe9;--accent:#2fcf6a;--accent2:#d6f04a;--on-accent:#04140a;--gold:#ffcc00}
+html.season-newyear   {--bg:#0d0d1a;--text:#fffbea;--accent:#f5cf4a;--accent2:#c7a8ff;--on-accent:#141008;--gold:#f5cf4a}
 
-h1, h2 {
-    color: #ffffff;
-    border-bottom: 1px solid #444;
-    padding-bottom: 5px;
+html{
+  --bg2:color-mix(in oklab,var(--bg),var(--text) 4%);
+  --surface:color-mix(in oklab,var(--bg),var(--text) 7%);
+  --surface2:color-mix(in oklab,var(--bg),var(--text) 12%);
+  --border:color-mix(in oklab,var(--bg),var(--text) 14%);
+  --border-strong:color-mix(in oklab,var(--bg),var(--text) 26%);
+  --text-muted:color-mix(in oklab,var(--text),var(--bg) 32%);
+  --text-dim:color-mix(in oklab,var(--text),var(--bg) 52%);
+  --accent-soft:color-mix(in oklab,var(--accent),var(--bg) 82%);
+  --accent-text:color-mix(in oklab,var(--accent),var(--text) 25%);
+  --scrim:color-mix(in oklab,var(--bg),#000 45%);
 }
-
-a {
-    color: #4da6ff;
-}
-
-.section {
-    margin-bottom: 40px;
-}
-
-.container {
-    max-width: 900px;
-    margin: auto;
-}
-
-.footer {
-    margin-top: 50px;
-    font-size: 14px;
-    color: #888;
-    text-align: center;
-}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html.theme-neon,html.theme-midnight,html.theme-sunset,html.theme-ocean,html.theme-forest,html.theme-candy,html.theme-lava,html.theme-arctic,html.theme-gold,html.theme-toxic,html.theme-blood{}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-text)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--border);color:var(--text);font-weight:560;font-size:15px;text-decoration:none}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 20px;background:color-mix(in oklab,var(--bg),transparent 8%);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+header a.home{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+header img{width:32px;height:32px;border-radius:50%}
+header b{font-stretch:125%;font-weight:860;font-size:18px}
+header nav{margin-left:auto;display:flex;gap:16px;font-size:14px}
+header nav a{color:var(--text-muted);text-decoration:none}
+header nav a:hover{color:var(--text)}
+.wrap{max-width:760px;margin:0 auto;padding:40px 22px 80px}
+h1{font-stretch:115%;font-weight:780;font-size:34px;line-height:1.1;margin-bottom:6px}
+.wrap>p:first-of-type{color:var(--text-dim);font-size:14px;margin-bottom:8px}
+.section{padding-top:28px;margin-top:28px;border-top:1px solid var(--border);scroll-margin-top:70px}
+h2{font-stretch:110%;font-weight:720;font-size:22px;margin-bottom:6px}
+h3{font-size:16px;font-weight:680;margin:20px 0 4px}
+p,li{color:var(--text-muted);max-width:68ch}
+strong{color:var(--text)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+.footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--border);font-size:14px;color:var(--text-dim)}
+@media (max-width:560px){header nav{display:none}}
 </style>
 </head>
-
 <body>
-<div class="container">
-
-<h1>Nolan’s & Grayson’s Games – Legal Information</h1>
+<header><a class="home" href="/"><img src="/icons/icon-192.png" alt=""><b>NGG</b></a><nav><a href="#terms">Terms</a><a href="#privacy">Privacy</a><a href="#dmca">DMCA</a><a href="/">Back to games</a></nav></header>
+<div class="wrap">
+<h1>Legal information</h1>
 <p><strong>Last Updated:</strong> February 18, 2026</p>
 
-<div class="section">
+<div class="section" id="terms">
 <h2>Terms of Service</h2>
 
 <p>By accessing or using nolangraysongames.com (“Website”), you agree to these Terms of Service. If you do not agree, please do not use the Website.</p>
@@ -80,7 +112,7 @@ a {
 <p>We may update these Terms at any time. Continued use of the Website means you accept any changes.</p>
 </div>
 
-<div class="section">
+<div class="section" id="privacy">
 <h2>Privacy Policy</h2>
 
 <h3>Information We Collect</h3>
@@ -101,11 +133,14 @@ a {
 <h3>Data Security</h3>
 <p>We take reasonable steps to protect information, but no internet transmission is 100% secure.</p>
 
+<h3>Data Stored on Your Device</h3>
+<p>Favorites, ratings, notes, settings, imported games and games you save for offline play are kept in your own browser. They are not sent to us. Clearing your browser data, or using Reset everything in Settings, deletes them.</p>
+
 <h3>External Links</h3>
 <p>We are not responsible for the privacy practices of third-party websites.</p>
 </div>
 
-<div class="section">
+<div class="section" id="dmca">
 <h2>DMCA Copyright Policy</h2>
 
 <p>We respect the intellectual property rights of others and comply with the Digital Millennium Copyright Act (DMCA).</p>
@@ -138,7 +173,6 @@ Subject Line: DMCA Takedown Request
 <div class="footer">
 © 2026 Nolan’s & Grayson’s Games. All Rights Reserved.
 </div>
-
 </div>
 </body>
 </html>

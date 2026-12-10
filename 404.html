@@ -1,276 +1,94 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - Page Not Found</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | NGG</title>
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<script>try{var t=localStorage.getItem('ngg_theme');if(t&&/^theme-[a-z]+$/.test(t))document.documentElement.className=t}catch(e){}</script>
+<style>
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(/fonts/archivo.woff2) format('woff2')}
+:root{
+  --bg:#17121f;--text:#eeeaf6;--accent:#8366ff;--accent2:#33d4ee;--on-accent:#ffffff;--gold:#ffcf3a;
+  --danger:#ff6b6b;--ok:#4ad68a;
+  --cyan:#22e1ff;--magenta:#ff2bd6;
+  --top-h:60px;--side-w:228px;
+  --r-sm:6px;--r-md:10px;--r-lg:16px;
+  --font:'Archivo',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+html.theme-neon    {--bg:#07120a;--text:#e3ffe0;--accent:#45f03a;--accent2:#2fe6ff;--on-accent:#031103;--gold:#ffe24a}
+html.theme-midnight{--bg:#0b1024;--text:#e3e8ff;--accent:#7f8cff;--accent2:#9ae8ff;--on-accent:#0b1024;--gold:#fde68a}
+html.theme-sunset  {--bg:#1d0f12;--text:#ffeee4;--accent:#ff6f61;--accent2:#ffc857;--on-accent:#1d0f12;--gold:#ffc857}
+html.theme-ocean   {--bg:#061722;--text:#e4f7fc;--accent:#18b8d6;--accent2:#5ef2c2;--on-accent:#04121a;--gold:#ffd93d}
+html.theme-forest  {--bg:#0c160f;--text:#e3f1e6;--accent:#6cc488;--accent2:#c4e37a;--on-accent:#0b1a10;--gold:#ffd54a}
+html.theme-candy   {--bg:#1e0d1d;--text:#ffe9f8;--accent:#ff6ccf;--accent2:#b8a2ff;--on-accent:#22081d;--gold:#ffd84a}
+html.theme-lava    {--bg:#170a05;--text:#fff0e6;--accent:#ff6a1a;--accent2:#ffc21a;--on-accent:#1a0800;--gold:#ffcc00}
+html.theme-arctic  {--bg:#0c1620;--text:#ecf7ff;--accent:#a8dcff;--accent2:#ffffff;--on-accent:#0a1622;--gold:#ffe9a0}
+html.theme-gold    {--bg:#17120a;--text:#fff7e2;--accent:#f2c230;--accent2:#ff9f2e;--on-accent:#1a1405;--gold:#f2c230}
+html.theme-toxic   {--bg:#0b1405;--text:#efffdc;--accent:#8cf21c;--accent2:#1cf2b0;--on-accent:#0b1405;--gold:#ffe000}
+html.theme-blood   {--bg:#170607;--text:#ffe7e7;--accent:#e5252f;--accent2:#ff7a7a;--on-accent:#ffffff;--gold:#ff9b3d}
+/* Holiday overlays sit on top of whatever theme you picked */
+html.season-halloween {--bg:#160b05;--text:#ffeedd;--accent:#ff7a1a;--accent2:#b26bff;--on-accent:#1a0b02;--gold:#ffb21a}
+html.season-christmas {--bg:#0d1710;--text:#eefbef;--accent:#e23b3b;--accent2:#3fbf6a;--on-accent:#ffffff;--gold:#ffd700}
+html.season-valentine {--bg:#1c0a12;--text:#ffe9f1;--accent:#ff4f8b;--accent2:#ffb0cb;--on-accent:#ffffff;--gold:#ffcc00}
+html.season-stpatricks{--bg:#08170d;--text:#e6fbe9;--accent:#2fcf6a;--accent2:#d6f04a;--on-accent:#04140a;--gold:#ffcc00}
+html.season-newyear   {--bg:#0d0d1a;--text:#fffbea;--accent:#f5cf4a;--accent2:#c7a8ff;--on-accent:#141008;--gold:#f5cf4a}
 
-        body {
-            min-height: 100vh;
-            background: #000;
-            color: #fff;
-            font-family: 'Arial', sans-serif;
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        #canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-
-        .content {
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            padding: 20px;
-            max-width: 90%;
-        }
-
-        @media (max-width: 480px) {
-            .content {
-                padding: 15px;
-            }
-        }
-
-        .glitch {
-            font-size: clamp(60px, 15vw, 120px);
-            font-weight: bold;
-            letter-spacing: clamp(5px, 1vw, 10px);
-            margin-bottom: 20px;
-            animation: glitch 1s infinite;
-            text-shadow: 
-                2px 2px 0 #00ffff,
-                -2px -2px 0 #ff00ff;
-        }
-
-        @keyframes glitch {
-            0%, 100% {
-                text-shadow: 
-                    2px 2px 0 #00ffff,
-                    -2px -2px 0 #ff00ff;
-            }
-            25% {
-                text-shadow: 
-                    -2px 2px 0 #00ffff,
-                    2px -2px 0 #ff00ff;
-            }
-            50% {
-                text-shadow: 
-                    2px -2px 0 #00ffff,
-                    -2px 2px 0 #ff00ff;
-            }
-            75% {
-                text-shadow: 
-                    -2px -2px 0 #00ffff,
-                    2px 2px 0 #ff00ff;
-            }
-        }
-
-        h2 {
-            font-size: clamp(20px, 4vw, 32px);
-            margin-bottom: 15px;
-            color: #00ffff;
-        }
-
-        p {
-            font-size: clamp(14px, 2.5vw, 18px);
-            margin-bottom: 30px;
-            color: #ccc;
-            padding: 0 20px;
-        }
-
-        .logo {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            z-index: 3;
-            max-width: clamp(80px, 15vw, 120px);
-            opacity: 0.9;
-            transition: opacity 0.3s ease;
-        }
-
-        @media (max-width: 768px) {
-            .logo {
-                bottom: 15px;
-                left: 15px;
-            }
-        }
-
-        .logo:hover {
-            opacity: 1;
-        }
-
-
-    </style>
+html{
+  --bg2:color-mix(in oklab,var(--bg),var(--text) 4%);
+  --surface:color-mix(in oklab,var(--bg),var(--text) 7%);
+  --surface2:color-mix(in oklab,var(--bg),var(--text) 12%);
+  --border:color-mix(in oklab,var(--bg),var(--text) 14%);
+  --border-strong:color-mix(in oklab,var(--bg),var(--text) 26%);
+  --text-muted:color-mix(in oklab,var(--text),var(--bg) 32%);
+  --text-dim:color-mix(in oklab,var(--text),var(--bg) 52%);
+  --accent-soft:color-mix(in oklab,var(--accent),var(--bg) 82%);
+  --accent-text:color-mix(in oklab,var(--accent),var(--text) 25%);
+  --scrim:color-mix(in oklab,var(--bg),#000 45%);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html.theme-neon,html.theme-midnight,html.theme-sunset,html.theme-ocean,html.theme-forest,html.theme-candy,html.theme-lava,html.theme-arctic,html.theme-gold,html.theme-toxic,html.theme-blood{}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-text)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--border);color:var(--text);font-weight:560;font-size:15px;text-decoration:none}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body{min-height:100vh;display:grid;place-items:center;padding:24px;overflow:hidden}
+#rain{position:fixed;inset:0;width:100%;height:100%;opacity:.35;pointer-events:none}
+main{position:relative;max-width:560px}
+h1{font-stretch:125%;font-weight:880;font-size:clamp(5rem,22vw,10rem);line-height:.9;letter-spacing:-.02em;text-shadow:-.04em -.025em 0 var(--cyan),.04em .025em 0 var(--magenta)}
+h2{font-stretch:110%;font-weight:720;font-size:24px;margin:18px 0 6px}
+p{color:var(--text-muted);max-width:44ch}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.logo{position:fixed;left:20px;bottom:20px;width:44px;height:44px;border-radius:50%}
+@media (prefers-reduced-motion:reduce){#rain{display:none}}
+</style>
 </head>
 <body>
-    <canvas id="canvas"></canvas>
-    
-    <img src="https://www.nolangraysongames.com/Logo.png" alt="Nolan Grayson Games" class="logo">
-    
-    <div class="content">
-        <h1 class="glitch">404</h1>
-        <h2>Page Not Found</h2>
-        <p>The page you're looking for seems to have drifted into the void.</p>
-    </div>
-
-    <script>
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
-
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        let mouse = {
-            x: null,
-            y: null,
-            radius: 100
-        };
-
-        canvas.addEventListener('mousemove', (e) => {
-            mouse.x = e.x;
-            mouse.y = e.y;
-        });
-
-        canvas.addEventListener('mouseleave', () => {
-            mouse.x = null;
-            mouse.y = null;
-        });
-
-        let ripples = [];
-
-        canvas.addEventListener('click', (e) => {
-            ripples.push({
-                x: e.x,
-                y: e.y,
-                radius: 0,
-                maxRadius: 150,
-                speed: 3,
-                opacity: 1
-            });
-        });
-
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            initMatrix();
-        });
-
-        const fontSize = 14;
-        let columns;
-        let drops = [];
-
-        // Characters for the matrix effect - mix of code symbols and Japanese katakana
-        const matrixChars = 'ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ01234567890!@#$%^&*(){}[]<>?/|\\';
-
-        function initMatrix() {
-            columns = Math.floor(canvas.width / fontSize);
-            drops = [];
-            for (let i = 0; i < columns; i++) {
-                drops[i] = {
-                    y: Math.random() * -100,
-                    speed: Math.random() * 0.5 + 0.5,
-                    offset: 0
-                };
-            }
-        }
-
-        initMatrix();
-
-        function drawMatrix() {
-            // Semi-transparent black to create fade effect
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.font = fontSize + 'px monospace';
-
-            for (let i = 0; i < drops.length; i++) {
-                const x = i * fontSize;
-                const y = drops[i].y * fontSize;
-
-                // Calculate distance from mouse
-                let offsetX = 0;
-                if (mouse.x && mouse.y) {
-                    const dx = x - mouse.x;
-                    const dy = y - mouse.y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < mouse.radius) {
-                        const force = (mouse.radius - distance) / mouse.radius;
-                        offsetX = (dx / distance) * force * 30;
-                        drops[i].offset = offsetX;
-                    } else {
-                        drops[i].offset *= 0.95; // Gradually return to position
-                    }
-                } else {
-                    drops[i].offset *= 0.95;
-                }
-
-                // Random character
-                const char = matrixChars[Math.floor(Math.random() * matrixChars.length)];
-                
-                // Alternate between cyan and magenta
-                const color = Math.random() > 0.5 ? '#00ffff' : '#ff00ff';
-                
-                // Brighter at the head of the drop
-                ctx.fillStyle = color;
-                ctx.fillText(char, x + drops[i].offset, y);
-
-                // Add a bright glow at the leading character
-                if (y > 0 && y < canvas.height) {
-                    ctx.shadowBlur = 10;
-                    ctx.shadowColor = color;
-                    ctx.fillText(char, x + drops[i].offset, y);
-                    ctx.shadowBlur = 0;
-                }
-
-                // Reset drop to top randomly after it goes off screen
-                if (y > canvas.height && Math.random() > 0.975) {
-                    drops[i].y = 0;
-                }
-
-                drops[i].y += drops[i].speed;
-            }
-
-            // Draw and update ripples
-            ripples = ripples.filter(ripple => {
-                ctx.strokeStyle = `rgba(0, 255, 255, ${ripple.opacity})`;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(ripple.x, ripple.y, ripple.radius, 0, Math.PI * 2);
-                ctx.stroke();
-
-                ctx.strokeStyle = `rgba(255, 0, 255, ${ripple.opacity})`;
-                ctx.beginPath();
-                ctx.arc(ripple.x, ripple.y, ripple.radius - 10, 0, Math.PI * 2);
-                ctx.stroke();
-
-                ripple.radius += ripple.speed;
-                ripple.opacity -= 0.01;
-
-                return ripple.opacity > 0 && ripple.radius < ripple.maxRadius;
-            });
-        }
-
-        function animate() {
-            drawMatrix();
-            requestAnimationFrame(animate);
-        }
-
-        animate();
-    </script>
+<canvas id="rain" aria-hidden="true"></canvas>
+<main>
+  <h1>404</h1>
+  <h2>This page doesn't exist</h2>
+  <p>The link may be old, or the game was moved. Everything that's still around is on the home page.</p>
+  <div class="actions">
+    <a class="btn primary" href="/">Go to NGG home</a>
+    <a class="btn" href="/#games" onclick="try{localStorage.setItem('ngg_page','games')}catch(e){}">Browse games</a>
+  </div>
+</main>
+<img class="logo" src="/icons/icon-192.png" alt="NGG">
+<script>
+(function(){
+  var c=document.getElementById('rain'),x=c.getContext('2d'),fs=16,cols=[],chars='ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑ0123456789';
+  function size(){c.width=innerWidth;c.height=innerHeight;cols=Array.from({length:Math.ceil(c.width/fs)},function(){return Math.random()*-60});}
+  size();addEventListener('resize',size);
+  var cs=getComputedStyle(document.documentElement),a=cs.getPropertyValue('--cyan').trim()||'#22e1ff',b=cs.getPropertyValue('--magenta').trim()||'#ff2bd6',f=0;
+  (function draw(){
+    f++;if(f%2===0){x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.09)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';x.font=fs+'px monospace';
+    for(var i=0;i<cols.length;i++){x.fillStyle=i%2?a:b;x.fillText(chars[Math.random()*chars.length|0],i*fs,cols[i]*fs);if(cols[i]*fs>c.height&&Math.random()>.975)cols[i]=0;cols[i]+=.6;}}
+    requestAnimationFrame(draw);
+  })();
+})();
+</script>
 </body>
 </html>

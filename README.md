@@ -3,3 +3,18 @@
 <p>Nolan's And Grayson's Games is a wesite where user can get links to play games at school and bypassing the Securely Fire Wall. Our goal is to have a >50% HTML website where any one can add it to a website hosting platform and play games. We are also aiming to have may games that are in the website that launch in about:Blank. But If your a kid going to a school we recommend that you only play games if you habve nothing to do.</p>
 <p>If you are trying to find games for school we recommend you use our Portal <a href="https://www.nolangraysongames.com">nolangraysongames.com</a> if that is blocked we also recommend that you join our <a href="https://discord.gg/nNCWgRJZ7v">Discord</a> Linked here for useable uptodate links. But what ever you do thanks for using Nolan's and Grayson's Games</p>
 <img class="small" src="https://www.nolangraysongames.com/Logo.png" alt="Logo"/>
+
+<h2>Playing offline (v1.9.0)</h2>
+<p>There are two ways to play without internet:</p>
+<ul>
+<li><b>Save offline on the website.</b> Open a game and press <b>Save offline</b> (or right-click a tile). The site itself keeps working with no connection after your first visit, and saved games play from your browser. Games that stream from other servers say “Play once”: play them for a minute while online so every file gets saved.</li>
+<li><b>The offline file.</b> Go to <b>Offline</b> in the sidebar, pick games, and press <b>Download offline file</b>. You get one <code>NGG Offline.html</code> with the whole site and those games inside. Double-click it anywhere, even on a USB drive. Only games that are a single file (the NGG originals, the big Eaglercraft builds, and games you import) can go inside it.</li>
+</ul>
+
+<h2>Files</h2>
+<ul>
+<li><code>index.html</code> is the whole site in one file (styles, script, font and logo are all inside it). Edit it directly, no build step.</li>
+<li><code>sw.js</code> is the service worker that makes offline mode work. It also still routes the Scramjet proxy used by <code>versions/v183.html</code>.</li>
+<li><code>lib/</code> holds three.js and matter.js so the NGG originals don't need a CDN. <code>fonts/</code> holds the Archivo font for the 404 and Legal pages. <code>icons/</code> and <code>manifest.webmanifest</code> let people install the site as an app.</li>
+<li>Bump <code>SHELL_CACHE</code> in <code>sw.js</code> when you change <code>index.html</code> a lot, so everyone gets the new version on their next visit.</li>
+</ul>
