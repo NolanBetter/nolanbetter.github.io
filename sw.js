@@ -3,8 +3,9 @@
    2. Serves games you saved with "Save offline" from their own cache, and
       saves any extra files those games load while you play them online.
    3. Still routes Scramjet proxy traffic for the v1.8.3 build, like before.
+   4. Loads game files from somewhere else when jsDelivr is blocked or fails (see "jsDelivr fallback").
 */
-const SHELL_CACHE = 'ngg-shell-v1.9.6';
+const SHELL_CACHE = 'ngg-shell-v1.9.7';
 const ASSET_CACHE = 'ngg-assets-v1';
 const GAME_CACHE = 'ngg-g:';            // one cache per saved game, e.g. "ngg-g:games/Slope.html"
 const ASSET_LIMIT = 250;                // cover images and similar
@@ -86,11 +87,140 @@ const isAsset = url =>
   (url.hostname === 'raw.githubusercontent.com' && url.pathname.startsWith('/gn-math/covers/')) ||
   (url.origin === SCOPE.origin && /^(lib|icons|fonts|covers)\//.test(relPath(url) || ''));
 
+// ---- jsDelivr fallback
+// Most games load their files from cdn.jsdelivr.net. Some school and work networks block it, and
+// jsDelivr itself refuses some files (very big ones, for example). When a jsDelivr request fails,
+// this tries jsDelivr's other official hostnames, then GitHub's own file server for /gh/ files,
+// this site's copy of Ruffle (the Flash player) for Ruffle, or unpkg for other /npm/ files.
+const JSD = ['cdn.jsdelivr.net', 'fastly.jsdelivr.net', 'gcore.jsdelivr.net'];
+const RAW = 'raw.githubusercontent.com';
+const RUFFLE_DIR = 'lib/ruffle/';
+const DOWN_FOR = 10 * 60 * 1000;        // a host that can't be reached is skipped for 10 minutes
+const HEADERS_TIMEOUT = 7000;           // give up on a host that hasn't started answering by then
+const down = new Map();                 // host -> when it last failed to connect
+const isDown = host => Date.now() - (down.get(host) || 0) < DOWN_FOR;
+const isJsd = url => JSD.includes(url.hostname);
+const TYPES = {
+  js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', wasm: 'application/wasm', html: 'text/html; charset=utf-8',
+  htm: 'text/html; charset=utf-8', css: 'text/css', xml: 'text/xml', txt: 'text/plain; charset=utf-8', svg: 'image/svg+xml',
+  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', ico: 'image/x-icon',
+  mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', m4a: 'audio/mp4', mp4: 'video/mp4', webm: 'video/webm',
+  woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', swf: 'application/x-shockwave-flash'
+};
+const typeFor = path => TYPES[(path.split('/').pop().split('.').pop() || '').toLowerCase()] || 'application/octet-stream';
+
+// The places a jsDelivr file can also come from, in the order to try them.
+function mirrors(url) {
+  const path = url.pathname + url.search;
+  const jsd = [url.hostname, ...JSD.filter(h => h !== url.hostname)].map(h => ({ host: h, url: 'https://' + h + path, jsd: true }));
+  const more = [];
+  const gh = url.pathname.match(/^\/gh\/([^/]+)\/([^/@]+)(?:@([^/]+))?(\/.+)$/);
+  const ruffle = url.pathname.match(/^\/npm\/@ruffle-rs\/ruffle(?:@[^/]*)?(?:\/(.*))?$/);
+  if (gh && !gh[4].endsWith('/')) {
+    const ref = !gh[3] || gh[3] === 'latest' ? 'HEAD' : gh[3];
+    const raw = `https://${RAW}/${gh[1]}/${gh[2]}/${ref}${gh[4]}`;
+    more.push({ host: RAW, url: raw, retype: true });
+    // jsDelivr makes .min.js and .min.css files on request; GitHub only has the original
+    if (/\.min\.(js|css)$/.test(raw)) more.push({ host: RAW, url: raw.replace(/\.min\.(js|css)$/, '.$1'), retype: true });
+  } else if (ruffle) {
+    let file = (ruffle[1] || '').split('/').pop() || 'ruffle.js';
+    if (/^ruffle(\.min)?\.js$/.test(file)) file = 'ruffle.js';
+    more.push({ host: SCOPE.host, url: new URL(RUFFLE_DIR + file, SCOPE).href, local: true });
+  } else if (url.pathname.startsWith('/npm/')) {
+    more.push({ host: 'unpkg.com', url: 'https://unpkg.com/' + path.slice(5) });
+  }
+  return { jsd, more };
+}
+
+async function tryHost(m, signal, method = 'GET') {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), HEADERS_TIMEOUT);
+  const stop = () => ctl.abort();
+  if (signal) signal.addEventListener('abort', stop);
+  try {
+    // cors mode, so a network's "blocked" page (which has no CORS headers) counts as a failure
+    return await fetch(m.url, { method, mode: m.local ? 'same-origin' : 'cors', credentials: 'omit', signal: ctl.signal });
+  } catch (e) {
+    if (!(signal && signal.aborted)) down.set(m.host, Date.now());
+    throw e;
+  } finally {
+    clearTimeout(timer);
+    if (signal) signal.removeEventListener('abort', stop);
+  }
+}
+
+// GitHub serves every file as plain text, so give the browser the real type.
+function retype(res, url, method) {
+  const headers = new Headers({ 'content-type': typeFor(url.pathname), 'access-control-allow-origin': '*' });
+  // GitHub compresses text files and gives their compressed size, so only pass the size on for binary files
+  const len = res.headers.get('content-length'), enc = res.headers.get('content-encoding');
+  if (len && (!enc || enc === 'identity') && !/^text\//i.test(res.headers.get('content-type') || '')) headers.set('content-length', len);
+  return new Response(method === 'HEAD' ? null : res.body, { status: 200, statusText: 'OK', headers });
+}
+
+async function jsdFetch(url, method = 'GET') {
+  const { jsd, more } = mirrors(url);
+  let bad = null;
+  // 1. the jsDelivr hostname the page asked for
+  const first = jsd[0];
+  if (!isDown(first.host)) {
+    try { const res = await tryHost(first, null, method); if (res.ok) return res; bad = res; } catch (e) {}
+  }
+  // 2. jsDelivr's other hostnames, all at once (skipped if jsDelivr answered with an error: they'd say the same)
+  const alts = jsd.slice(1).filter(m => !isDown(m.host));
+  if (!bad && alts.length) {
+    const ctl = new AbortController();
+    const res = await new Promise(resolve => {
+      let left = alts.length;
+      for (const m of alts) tryHost(m, ctl.signal, method).then(r => { if (r.ok) resolve(r); else if (--left === 0) resolve(null); })
+        .catch(() => { if (--left === 0) resolve(null); });
+    });
+    ctl.abort();
+    if (res) return res;
+  }
+  // 3. GitHub, this site's Ruffle, or unpkg
+  for (const m of more) {
+    if (isDown(m.host) && more.length > 1) continue;
+    try { const res = await tryHost(m, null, method); if (res.ok) return m.retype ? retype(res, url, method) : res; bad = bad || res; } catch (e) {}
+  }
+  if (bad) return bad;
+  throw new TypeError('Could not load ' + url.href);
+}
+
+// Audio and video ask for parts of a file. Those only come here when jsDelivr can't be reached.
+const partCache = new Map();
+async function jsdRange(req, url) {
+  let buf = partCache.get(url.href);
+  if (!buf) {
+    const res = await jsdFetch(url);
+    if (!res.ok) return res;
+    buf = { data: await res.arrayBuffer(), type: res.headers.get('content-type') || typeFor(url.pathname) };
+    partCache.set(url.href, buf);
+    while (partCache.size > 3) partCache.delete(partCache.keys().next().value);
+  }
+  const size = buf.data.byteLength, m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
+  let start = 0, end = size - 1;
+  if (m && m[1] === '' && m[2] !== '') start = Math.max(0, size - Number(m[2]));
+  else if (m) { start = Number(m[1]) || 0; if (m[2] !== '') end = Math.min(size - 1, Number(m[2])); }
+  if (start >= size) return new Response('', { status: 416, headers: { 'content-range': `bytes */${size}` } });
+  return new Response(buf.data.slice(start, end + 1), { status: 206, headers: {
+    'content-type': buf.type, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1),
+    'accept-ranges': 'bytes', 'access-control-allow-origin': '*' } });
+}
+
+const net = (req, url) => isJsd(url) ? jsdFetch(url) : fetch(req);
+
 self.addEventListener('fetch', event => {
   const req = event.request;
-  if (req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  // Emulators ask for a file's size with HEAD before downloading it
+  if (req.method === 'HEAD' && isJsd(url)) { event.respondWith(jsdFetch(url, 'HEAD')); return; }
+  if (req.method !== 'GET') return;
+  if (req.headers.has('range')) {
+    if (isJsd(url) && JSD.every(isDown)) event.respondWith(jsdRange(req, url));
+    return;
+  }
 
   if (scramjet && url.origin === SCOPE.origin && url.pathname.startsWith(SCOPE_PATH + 'scramjet/')) {
     event.respondWith((async () => {
@@ -127,7 +257,7 @@ async function handle(event, url) {
   if (isAsset(url)) return staleWhileRevalidate(req, ASSET_CACHE, true);
 
   try {
-    const res = await fetch(req);
+    const res = await net(req, url);
     return req.mode === 'navigate' && isGamePage(url) ? withGuard(res) : res;
   } catch (err) {
     const hit = await caches.match(req, { ignoreVary: true }) || await caches.match(req, { ignoreVary: true, ignoreSearch: true });
@@ -154,7 +284,7 @@ async function cacheFirst(req, cacheName) {
   const hit = await cache.match(req, { ignoreVary: true }) || await caches.match(req, { ignoreVary: true });
   if (hit) return hit;
   try {
-    const res = await fetch(req);
+    const res = await net(req, new URL(req.url));
     if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => {});
     return res;
   } catch (e) {
@@ -167,14 +297,14 @@ async function cacheFirst(req, cacheName) {
 async function staleWhileRevalidate(req, cacheName, limit) {
   const cache = await caches.open(cacheName);
   const hit = await cache.match(req, { ignoreVary: true });
-  const net = fetch(req).then(res => {
+  const fresh = net(req, new URL(req.url)).then(res => {
     if (res && (res.ok || res.type === 'opaque')) {
       cache.put(req, res.clone()).then(() => limit && trim(cache)).catch(() => {});
     }
     return res;
   }).catch(() => null);
-  if (hit) { net.catch(() => {}); return hit; }
-  const res = await net;
+  if (hit) { fresh.catch(() => {}); return hit; }
+  const res = await fresh;
   if (res) return res;
   const any = await caches.match(req, { ignoreVary: true });
   if (any) return any;
