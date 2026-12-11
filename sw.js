@@ -4,7 +4,7 @@
       saves any extra files those games load while you play them online.
    3. Still routes Scramjet proxy traffic for the v1.8.3 build, like before.
 */
-const SHELL_CACHE = 'ngg-shell-v1.9.5';
+const SHELL_CACHE = 'ngg-shell-v1.9.6';
 const ASSET_CACHE = 'ngg-assets-v1';
 const GAME_CACHE = 'ngg-g:';            // one cache per saved game, e.g. "ngg-g:games/Slope.html"
 const ASSET_LIMIT = 250;                // cover images and similar
