@@ -16,5 +16,6 @@
 <li><code>index.html</code> is the whole site in one file (styles, script, font and logo are all inside it). Edit it directly, no build step.</li>
 <li><code>sw.js</code> is the service worker that makes offline mode work. It also still routes the Scramjet proxy used by <code>versions/v183.html</code>.</li>
 <li><code>lib/</code> holds three.js and matter.js so the NGG originals don't need a CDN. <code>fonts/</code> holds the Archivo font for the 404 and Legal pages. <code>icons/</code> and <code>manifest.webmanifest</code> let people install the site as an app.</li>
+<li><code>games/licenses/</code> credits the open-source games (Hextris, A Dark Room, Particle Clicker and the rest) and holds each one's license. Those games, and the NGG originals, are single files, so they work in the offline file too. <code>covers/</code> has their cover art.</li>
 <li>Bump <code>SHELL_CACHE</code> in <code>sw.js</code> when you change <code>index.html</code> a lot, so everyone gets the new version on their next visit.</li>
 </ul>

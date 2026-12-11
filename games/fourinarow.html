@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Four in a Row</title>
+<!-- Four in a Row, an NGG original (Nolan's and Grayson's Games). -->
+<style>
+  :root { --bg:#101521; --frame:#1f4fd8; --frame-dark:#173ca6; --hole:#0b0f19; --p1:#ff4d5e; --p2:#ffd23f; --text:#eef0f5; --muted:#8e97ad; --panel:#1a2133; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:15px/1.3 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:14px; user-select:none; -webkit-user-select:none; }
+  header { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .seg { display:flex; background:var(--panel); border-radius:10px; padding:3px; }
+  .seg button, .btn { font:inherit; color:var(--muted); background:none; border:0; padding:7px 12px; border-radius:8px; cursor:pointer; }
+  .seg button[aria-pressed="true"] { background:#2a3550; color:var(--text); }
+  .btn { background:var(--panel); color:var(--text); }
+  #status { font-size:18px; font-weight:700; min-height:24px; display:flex; align-items:center; gap:8px; }
+  .dot { width:16px; height:16px; border-radius:50%; display:inline-block; }
+  #wrap { position:relative; --s:min(13vw, calc((100vh - 230px) / 7), 76px); }
+  #board { display:grid; grid-template-columns:repeat(7, var(--s)); grid-template-rows:repeat(6, var(--s)); background:var(--frame); border-radius:14px; padding:6px; box-shadow:inset 0 -6px 0 var(--frame-dark); position:relative; z-index:1; }
+  .hole { position:relative; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .hole::before { content:''; width:82%; height:82%; border-radius:50%; background:var(--hole); box-shadow:inset 0 3px 0 rgba(0,0,0,.45); }
+  .disc { position:absolute; width:82%; height:82%; border-radius:50%; top:9%; left:9%; box-shadow:inset 0 -4px 0 rgba(0,0,0,.22), inset 0 3px 0 rgba(255,255,255,.25); }
+  .disc.p1 { background:var(--p1); } .disc.p2 { background:var(--p2); }
+  .disc.win { outline:4px solid #fff; outline-offset:-2px; }
+  #preview { display:grid; grid-template-columns:repeat(7, var(--s)); height:var(--s); padding:0 6px; }
+  #preview div { display:flex; align-items:center; justify-content:center; }
+  #preview span { width:70%; height:70%; border-radius:50%; opacity:0; transition:opacity .1s; }
+  #preview div.show span { opacity:.85; }
+  @media (prefers-reduced-motion:no-preference) { .disc.drop { animation:drop var(--d, .35s) cubic-bezier(.5,0,1,1); } }
+  @keyframes drop { from { transform:translateY(var(--from)); } to { transform:translateY(0); } }
+  #score { color:var(--muted); font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<header>
+  <div class="seg" role="group" aria-label="Opponent" id="modes">
+    <button data-mode="1" aria-pressed="true">vs Computer</button>
+    <button data-mode="2" aria-pressed="false">2 players</button>
+  </div>
+  <div class="seg" role="group" aria-label="Computer strength" id="levels">
+    <button data-lvl="2" aria-pressed="false">Easy</button>
+    <button data-lvl="5" aria-pressed="true">Normal</button>
+    <button data-lvl="8" aria-pressed="false">Hard</button>
+  </div>
+  <button class="btn" id="new">New game</button>
+</header>
+<div id="status"></div>
+<div id="wrap">
+  <div id="preview"></div>
+  <div id="board" role="grid" aria-label="Board, 7 columns"></div>
+</div>
+<div id="score"></div>
+<script>
+(function () {
+  const W = 7, H = 6;
+  const $ = s => document.querySelector(s);
+  const boardEl = $('#board'), prev = $('#preview');
+  let grid, turn, over, busy, mode = 1, depth = 5, starter = 1;
+  let score = { 1: 0, 2: 0, d: 0 };
+  try { Object.assign(score, JSON.parse(localStorage.getItem('ngg_c4_score') || '{}')); mode = +(localStorage.getItem('ngg_c4_mode') || 1); depth = +(localStorage.getItem('ngg_c4_depth') || 5); } catch (e) {}
+
+  for (let c = 0; c < W; c++) { const d = document.createElement('div'); d.innerHTML = '<span></span>'; prev.appendChild(d); }
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { const h = document.createElement('div'); h.className = 'hole'; h.dataset.c = c; h.dataset.r = r; boardEl.appendChild(h); }
+  const holeAt = (r, c) => boardEl.children[r * W + c];
+
+  function name(p) { return mode === 1 ? (p === 1 ? 'You' : 'Computer') : (p === 1 ? 'Red' : 'Yellow'); }
+  function color(p) { return p === 1 ? 'var(--p1)' : 'var(--p2)'; }
+  function setStatus(html) { $('#status').innerHTML = html; }
+  function showScore() {
+    $('#score').textContent = mode === 1 ? `You ${score[1]}  ·  Computer ${score[2]}  ·  Draws ${score.d}` : `Red ${score[1]}  ·  Yellow ${score[2]}  ·  Draws ${score.d}`;
+  }
+  function saveScore() { try { localStorage.setItem('ngg_c4_score', JSON.stringify(score)); } catch (e) {} }
+  function sync() {
+    document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.mode === mode));
+    document.querySelectorAll('#levels button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lvl === depth));
+    $('#levels').style.visibility = mode === 1 ? 'visible' : 'hidden';
+  }
+  function newGame() {
+    grid = Array.from({ length: H }, () => new Array(W).fill(0));
+    boardEl.querySelectorAll('.disc').forEach(d => d.remove());
+    over = false; busy = false;
+    turn = starter; starter = 3 - starter; // take turns going first
+    sync(); showScore(); turnText();
+    if (mode === 1 && turn === 2) aiMove();
+  }
+  function turnText() { setStatus(`<span class="dot" style="background:${color(turn)}"></span>${mode === 1 ? (turn === 1 ? 'Your turn' : 'Computer is thinking') : name(turn) + "'s turn"}`); }
+  function lowest(g, c) { for (let r = H - 1; r >= 0; r--) if (!g[r][c]) return r; return -1; }
+  function lines(g, p) {
+    const out = [];
+    const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) for (const [dr, dc] of dirs) {
+      const cells = [];
+      for (let k = 0; k < 4; k++) { const rr = r + dr * k, cc = c + dc * k; if (rr < 0 || rr >= H || cc < 0 || cc >= W || g[rr][cc] !== p) break; cells.push([rr, cc]); }
+      if (cells.length === 4) out.push(cells);
+    }
+    return out;
+  }
+  function play(c) {
+    if (over || busy) return;
+    const r = lowest(grid, c); if (r < 0) return;
+    grid[r][c] = turn;
+    const d = document.createElement('div');
+    d.className = 'disc drop p' + turn;
+    d.style.setProperty('--from', `calc(${-(r + 1)} * var(--s) - 12px)`);
+    d.style.setProperty('--d', (0.18 + r * 0.05) + 's');
+    holeAt(r, c).appendChild(d);
+    const win = lines(grid, turn);
+    if (win.length) {
+      over = true;
+      win.flat().forEach(([rr, cc]) => holeAt(rr, cc).querySelector('.disc').classList.add('win'));
+      score[turn]++; saveScore(); showScore();
+      setStatus(`<span class="dot" style="background:${color(turn)}"></span>${mode === 1 ? (turn === 1 ? 'You win!' : 'The computer wins.') : name(turn) + ' wins!'}`);
+      return;
+    }
+    if (grid[0].every(v => v)) { over = true; score.d++; saveScore(); showScore(); setStatus('Draw. The board is full.'); return; }
+    turn = 3 - turn; turnText();
+    if (mode === 1 && turn === 2) aiMove();
+  }
+
+  // Computer: minimax with alpha-beta pruning, center-first move order.
+  const ORDER = [3, 2, 4, 1, 5, 0, 6];
+  function scoreWindow(a, b, c, d, me) {
+    const w = [a, b, c, d], mine = w.filter(v => v === me).length, theirs = w.filter(v => v === 3 - me).length, empty = 4 - mine - theirs;
+    if (mine === 4) return 100000;
+    if (mine === 3 && empty === 1) return 50;
+    if (mine === 2 && empty === 2) return 8;
+    if (theirs === 3 && empty === 1) return -60;
+    if (theirs === 2 && empty === 2) return -6;
+    return 0;
+  }
+  function evaluate(g, me) {
+    let s = 0;
+    for (let r = 0; r < H; r++) s += (g[r][3] === me ? 6 : g[r][3] === 3 - me ? -6 : 0);
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+      if (c + 3 < W) s += scoreWindow(g[r][c], g[r][c + 1], g[r][c + 2], g[r][c + 3], me);
+      if (r + 3 < H) s += scoreWindow(g[r][c], g[r + 1][c], g[r + 2][c], g[r + 3][c], me);
+      if (r + 3 < H && c + 3 < W) s += scoreWindow(g[r][c], g[r + 1][c + 1], g[r + 2][c + 2], g[r + 3][c + 3], me);
+      if (r + 3 < H && c - 3 >= 0) s += scoreWindow(g[r][c], g[r + 1][c - 1], g[r + 2][c - 2], g[r + 3][c - 3], me);
+    }
+    return s;
+  }
+  function wins(g, r, c, p) {
+    const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+    for (const [dr, dc] of dirs) {
+      let n = 1;
+      for (const s of [1, -1]) { let rr = r + dr * s, cc = c + dc * s; while (rr >= 0 && rr < H && cc >= 0 && cc < W && g[rr][cc] === p) { n++; rr += dr * s; cc += dc * s; } }
+      if (n >= 4) return true;
+    }
+    return false;
+  }
+  function minimax(g, d, alpha, beta, player, me, moves) {
+    if (moves === W * H) return 0;
+    if (d === 0) return evaluate(g, me);
+    let best = player === me ? -Infinity : Infinity;
+    for (const c of ORDER) {
+      const r = lowest(g, c); if (r < 0) continue;
+      g[r][c] = player;
+      let v;
+      if (wins(g, r, c, player)) v = (player === me ? 1 : -1) * (1e6 + d);
+      else v = minimax(g, d - 1, alpha, beta, 3 - player, me, moves + 1);
+      g[r][c] = 0;
+      if (player === me) { if (v > best) best = v; if (best > alpha) alpha = best; }
+      else { if (v < best) best = v; if (best < beta) beta = best; }
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  function aiMove() {
+    busy = true;
+    setTimeout(() => {
+      const g = grid.map(r => r.slice()), moves = g.flat().filter(Boolean).length;
+      let bestC = -1, bestV = -Infinity, scored = [];
+      for (const c of ORDER) {
+        const r = lowest(g, c); if (r < 0) continue;
+        g[r][c] = 2;
+        const v = wins(g, r, c, 2) ? 1e7 : minimax(g, depth - 1, -Infinity, Infinity, 1, 2, moves + 1);
+        g[r][c] = 0;
+        scored.push([c, v]);
+        if (v > bestV) { bestV = v; bestC = c; }
+      }
+      // Easy mode makes the odd mistake.
+      if (depth <= 2 && Math.random() < 0.3 && scored.length > 1) bestC = scored[Math.floor(Math.random() * scored.length)][0];
+      busy = false; play(bestC);
+    }, 380);
+  }
+
+  boardEl.addEventListener('click', e => { const h = e.target.closest('.hole'); if (!h) return; if (mode === 1 && turn === 2) return; play(+h.dataset.c); });
+  boardEl.addEventListener('mousemove', e => {
+    const h = e.target.closest('.hole');
+    [...prev.children].forEach((d, i) => { d.classList.toggle('show', !!h && +h.dataset.c === i && !over && !(mode === 1 && turn === 2)); d.firstChild.style.background = color(turn); });
+  });
+  boardEl.addEventListener('mouseleave', () => [...prev.children].forEach(d => d.classList.remove('show')));
+  addEventListener('keydown', e => { if (e.key >= '1' && e.key <= '7' && !(mode === 1 && turn === 2)) play(+e.key - 1); if (e.key === 'n' || e.key === 'N') newGame(); });
+  $('#new').addEventListener('click', newGame);
+  document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => { mode = +b.dataset.mode; try { localStorage.setItem('ngg_c4_mode', mode); } catch (e) {} starter = 1; newGame(); }));
+  document.querySelectorAll('#levels button').forEach(b => b.addEventListener('click', () => { depth = +b.dataset.lvl; try { localStorage.setItem('ngg_c4_depth', depth); } catch (e) {} sync(); }));
+  newGame();
+})();
+</script>
+</body>
+</html>

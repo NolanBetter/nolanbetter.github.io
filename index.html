@@ -42,6 +42,7 @@ body.season-halloween {--bg:#160b05;--text:#ffeedd;--accent:#ff7a1a;--accent2:#b
 body.season-christmas {--bg:#0d1710;--text:#eefbef;--accent:#e23b3b;--accent2:#3fbf6a;--on-accent:#ffffff;--gold:#ffd700}
 body.season-valentine {--bg:#1c0a12;--text:#ffe9f1;--accent:#ff4f8b;--accent2:#ffb0cb;--on-accent:#ffffff;--gold:#ffcc00}
 body.season-stpatricks{--bg:#08170d;--text:#e6fbe9;--accent:#2fcf6a;--accent2:#d6f04a;--on-accent:#04140a;--gold:#ffcc00}
+body.theme-retro     {--bg:#0f380f;--text:#e0f8d0;--accent:#9bbc0f;--accent2:#8bac0f;--on-accent:#0f380f;--gold:#e0f8d0}
 body.season-newyear   {--bg:#0d0d1a;--text:#fffbea;--accent:#f5cf4a;--accent2:#c7a8ff;--on-accent:#141008;--gold:#f5cf4a}
 
 body{
@@ -253,6 +254,7 @@ h2.sec .more:hover{color:var(--text)}
 .badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:5px;font-size:11.5px;font-weight:650;background:color-mix(in oklab,#000,transparent 35%);color:#fff;backdrop-filter:blur(4px)}
 .badge svg{width:13px;height:13px}
 .badge.saved{color:#8df5bd}
+.badge.new{background:var(--accent);color:var(--on-accent)}
 .card.needs-net .cover{filter:grayscale(.85) brightness(.6)}
 .card.needs-net .card-title{color:var(--text-dim)}
 .card.bulk .play{outline:none}
@@ -388,6 +390,7 @@ body.bulk-mode .card .badges{display:none}
 #toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 .toast{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:min(92vw,460px);padding:10px 16px;border-radius:var(--r-md);background:var(--text);color:var(--bg);font-size:14px;font-weight:540;box-shadow:0 12px 30px -8px rgba(0,0,0,.5);animation:toastIn .2s ease-out both}
 .toast.error{background:var(--danger);color:#1a0505}
+.toast.success{background:var(--accent);color:var(--on-accent)}
 .toast.out{opacity:0;transform:translateY(6px);transition:all .2s}
 @keyframes toastIn{from{opacity:0;transform:translateY(8px)}}
 #progress{position:fixed;right:20px;bottom:20px;z-index:115;width:min(92vw,340px);padding:14px 16px;border-radius:var(--r-md);background:var(--bg2);border:1px solid var(--border-strong);box-shadow:0 18px 50px -12px rgba(0,0,0,.6);display:none}
@@ -535,6 +538,23 @@ body.season-aprilfools{transform:rotate(180deg)}
   .row .ctrl{justify-content:flex-start}
 }
 
+/* Easter eggs */
+.egg-confetti{position:fixed;top:-20px;z-index:9999;pointer-events:none;border-radius:2px;animation:egg-fall var(--dur) cubic-bezier(.25,.4,.55,1) forwards}
+@keyframes egg-fall{to{transform:translate(var(--dx),calc(100vh + 40px)) rotate(var(--rot))}}
+body.egg-roll{animation:egg-roll 1.2s cubic-bezier(.45,.05,.35,1)}
+@keyframes egg-roll{to{transform:rotate(360deg)}}
+body.egg-flip{transform:rotate(180deg);transition:transform .6s}
+#brand img.egg-spin{animation:egg-spin 1s cubic-bezier(.3,1.6,.5,1)}
+@keyframes egg-spin{from{transform:rotate(0) scale(1.3)}to{transform:rotate(1080deg) scale(1)}}
+#wordmark.egg-glitch{animation:egg-glitch 1.2s steps(2,end)}
+@keyframes egg-glitch{0%{text-shadow:-.3em 0 0 var(--cyan),.3em 0 0 var(--magenta);transform:skewX(-8deg)}20%{text-shadow:.2em -.1em 0 var(--cyan),-.25em .1em 0 var(--magenta);transform:skewX(6deg) translateX(4px)}40%{text-shadow:-.12em .05em 0 var(--cyan),.1em -.05em 0 var(--magenta);transform:none}60%{text-shadow:.35em 0 0 var(--cyan),-.35em 0 0 var(--magenta);clip-path:inset(20% 0 30% 0)}80%{clip-path:none;transform:translateX(-3px)}}
+#egg-fps{position:fixed;right:10px;bottom:10px;z-index:9999;padding:4px 9px;border-radius:6px;background:var(--text);color:var(--bg);font:700 12px/1.4 ui-monospace,Consolas,monospace;pointer-events:none}
+.kbd-table{border-collapse:collapse;width:100%}
+.kbd-table td{padding:6px 0;vertical-align:top}
+.kbd-table td:first-child{width:42%;padding-right:12px;white-space:nowrap}
+.sp-item.egg .th{background:var(--accent);color:var(--on-accent);font-weight:800}
+@media (prefers-reduced-motion:reduce){body.egg-roll,#brand img.egg-spin,#wordmark.egg-glitch{animation:none}}
+
 </style>
 </head>
 <body class="theme-default">
@@ -620,7 +640,7 @@ body.season-aprilfools{transform:rotate(180deg)}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.9.2</span>
+    <span id="sidebar-version">v1.9.3</span>
   </div>
 </nav>
 
@@ -690,6 +710,8 @@ body.season-aprilfools{transform:rotate(180deg)}
       <button class="chip" data-filter="shooter">Shooter</button>
       <button class="chip" data-filter="platformer">Platformer</button>
       <button class="chip" data-filter="sport">Sports</button>
+      <button class="chip" data-filter="new">New</button>
+      <button class="chip" data-filter="oss">Open source</button>
       <button class="chip" data-filter="saved">Saved offline</button>
       <button class="chip" data-filter="custom">Imported</button>
       <button class="chip" data-filter="played">Played</button>
@@ -904,7 +926,8 @@ body.season-aprilfools{transform:rotate(180deg)}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.2</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.3</span></div>
+        <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
         <div class="row"><div class="lbl"><b>Source code</b></div><a class="btn" href="https://github.com/NolanBetter/nolanbetter.github.io" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Open on GitHub</a></div>
@@ -1020,7 +1043,7 @@ body.season-aprilfools{transform:rotate(180deg)}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.9.2';
+const VERSION = '1.9.3';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1065,7 +1088,7 @@ function officialUrl(href) { return /^https?:/i.test(href) ? href : new URL(href
 function domainOf(href) { try { return new URL(href).hostname.replace(/^www\./, ''); } catch (e) { return href; } }
 function favicon(href) { try { return 'https://www.google.com/s2/favicons?domain=' + new URL(href).hostname + '&sz=64'; } catch (e) { return ''; } }
 // jsDelivr stopped serving the gn-math covers repo (it's over their size limit), so load them from GitHub directly.
-const coverUrl = id => `https://raw.githubusercontent.com/gn-math/covers/main/${id}.png`;
+const coverUrl = id => typeof id === 'string' ? siteUrl(id) : `https://raw.githubusercontent.com/gn-math/covers/main/${id}.png`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function download(blob, name) { const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60e3); }
 const safeName = n => (String(n).replace(/[^a-z0-9 _.-]/gi, '').trim() || 'game');
@@ -1094,6 +1117,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.9.3', date: '12/10/26', entries: ['16 new games: Hextris, A Dark Room, Particle Clicker, Chess, Clumsy Bird, Underrun and more open-source games, plus three NGG originals (Minesweeper, Four in a Row and Sudoku). Every one is a single file, so they all work offline', 'Removed 71 games that stopped loading because their file hosts went down or blocked them', 'The holiday theme now runs for all of December, with snow', 'New and Open source filters on the Games page', 'There are 12 secrets hidden on the site. Press ? if you get stuck'] },
   { version: '1.9.2', date: '12/10/26', entries: ['Every setting saves the moment you change it, Custom CSS included', 'Reloading or closing the site asks first so you don\'t lose a game (turn it off in Settings, under Privacy)'] },
   { version: '1.9.1', date: '12/10/26', entries: ['Cover art loads again (the old image host stopped serving it)', 'Removed the Medieval and Partnerships pages', 'Navigation bar on phones no longer shows the page through it'] },
   { version: '1.9.0', date: '12/10/26', entries: ['Play offline: save any game to this device, or download one .html file with the site and your picks inside it', 'New look that stays consistent in every theme, with cover art for almost every game', 'Rate, take notes and save games right from the game window', 'Fixed Quick Access games opening a missing page', 'Fixed the idle reload closing games you were in the middle of', 'Fixed the December holiday theme locking your theme for the whole month', 'Fixed the site starting up twice, which doubled some clicks and timers', 'Fixed Select mode opening games instead of selecting them', 'Fixed OvO, and added 5 Eaglercraft builds that were uploaded but never listed'] },
@@ -1107,41 +1131,32 @@ const CHANGELOG = [
 ];
 
 const BASE_GAMES = [
+{name:"Hextris",href:"games/Hextris.html",cover:"covers/hextris.webp",tags:["puzzle"],size:1042906,self:1,oss:1,fresh:1,by:"Logan Engstrom and friends",lic:"GPL-3.0"},
+{name:"Dino Run",href:"games/Dino Run.html",cover:"covers/dino-run.webp",tags:["action"],size:157329,self:1,oss:1,fresh:1,by:"The Chromium Authors",lic:"BSD-3-Clause"},
+{name:"Blockfall",href:"games/Blockfall.html",cover:"covers/blockfall.webp",tags:["puzzle"],size:82096,self:1,oss:1,fresh:1,by:"Jake Gordon",lic:"MIT"},
+{name:"Retro Pong",href:"games/Retro Pong.html",cover:"covers/retro-pong.webp",tags:["sport"],size:71574,self:1,oss:1,fresh:1,by:"Jake Gordon",lic:"MIT"},
+{name:"Brick Breaker",href:"games/Brick Breaker.html",cover:"covers/brick-breaker.webp",tags:["action"],size:531571,self:1,oss:1,fresh:1,by:"Jake Gordon",lic:"MIT"},
+{name:"Snakes",href:"games/Snakes.html",cover:"covers/snakes.webp",tags:["action"],size:865180,self:1,oss:1,fresh:1,by:"Jake Gordon",lic:"MIT"},
+{name:"Radius Raid",href:"games/Radius Raid.html",cover:"covers/radius-raid.webp",tags:["shooter", "action"],size:104293,self:1,oss:1,fresh:1,by:"Jack Rugile",lic:"MIT"},
+{name:"Underrun",href:"games/Underrun.html",cover:"covers/underrun.webp",tags:["shooter", "action"],size:53852,self:1,oss:1,fresh:1,by:"Dominic Szablewski",lic:"MIT"},
+{name:"Clumsy Bird",href:"games/Clumsy Bird.html",cover:"covers/clumsy-bird.webp",tags:["action"],size:2315984,self:1,oss:1,fresh:1,by:"Ellison Leao",lic:"GPL-3.0"},
+{name:"Astray",href:"games/Astray.html",cover:"covers/astray.webp",tags:["puzzle"],size:1928725,self:1,oss:1,fresh:1,by:"Rye Terrell",lic:"Public domain"},
+{name:"Chess vs Computer",href:"games/Chess vs Computer.html",cover:"covers/chess-vs-computer.webp",tags:["puzzle"],size:233633,self:1,oss:1,fresh:1,by:"Lauri Hartikka",lic:"Apache-2.0"},
+{name:"A Dark Room",href:"games/A Dark Room.html",cover:"covers/a-dark-room.webp",tags:["idle"],size:2981119,self:1,oss:1,fresh:1,by:"Michael Townsend",lic:"MPL-2.0"},
+{name:"Particle Clicker",href:"games/Particle Clicker.html",cover:"covers/particle-clicker.webp",tags:["idle"],size:845991,self:1,oss:1,fresh:1,by:"CERN Webfest team",lic:"MIT"},
+{name:"Minesweeper",href:"games/minesweeper.html",cover:"covers/minesweeper.webp",tags:["puzzle"],size:9706,self:1,orig:1,fresh:1},
+{name:"Four in a Row",href:"games/fourinarow.html",cover:"covers/four-in-a-row.webp",tags:["puzzle"],size:11544,self:1,orig:1,fresh:1},
+{name:"Sudoku",href:"games/sudoku.html",cover:"covers/sudoku.webp",tags:["puzzle"],size:12945,self:1,orig:1,fresh:1},
 {name:"Bad Parenting 1",href:"games/Bad Parenting 1.html",cover:166,tags:["action"]},
-{name:"Baldi's Basics Plus",href:"games/Baldi's Basics Plus.html",cover:467,tags:["horror"]},
-{name:"Bendy and the Ink Machine",href:"games/Bendy and the Ink Machine.html",cover:215,tags:["horror"]},
-{name:"Buckshot Roulette",href:"games/Buckshot Roulette.html",cover:205,tags:["horror"]},
 {name:"Celeste",href:"games/Celeste.html",cover:623,tags:["platformer"]},
-{name:"Cuphead",href:"games/Cuphead.html",cover:465,tags:["action", "platformer"]},
 {name:"Five Nights at Epsteins",href:"games/Five Nights at Epsteins.html",cover:710,tags:["horror"]},
-{name:"Five Nights at Freddy's Pizza Simulator",href:"games/Five Nights at Freddy's_ Pizza Simulator.html",cover:191,tags:["horror"]},
-{name:"Five Nights at Freddy's Sister Location",href:"games/Five Nights at Freddy's_ Sister Location.html",cover:185,tags:["horror"]},
 {name:"Half Life",href:"games/Half Life.html",cover:262,tags:["shooter", "action"]},
 {name:"Hollow Knight",href:"games/Hollow Knight.html",cover:468,tags:["platformer", "action"]},
-{name:"Hotline Miami",href:"games/Hotline Miami.html",cover:217,tags:["action", "shooter"]},
-{name:"Jelly Drift",href:"games/Jelly Drift.html",cover:543,tags:["racing"]},
-{name:"Karlson",href:"games/Karlson.html",cover:542,tags:["shooter", "platformer"]},
-{name:"Kindergarten",href:"games/Kindergarten.html",cover:445,tags:["puzzle"]},
-{name:"Kindergarten 2",href:"games/Kindergarten 2.html",cover:446,tags:["puzzle"]},
 {name:"OMORI",href:"games/OMORI.html",cover:427,tags:["puzzle"]},
 {name:"Oneshot (LEGACY)",href:"games/Oneshot (LEGACY).html",cover:622,tags:["puzzle"]},
-{name:"People Playground",href:"games/People Playground.html",cover:194,tags:["action"]},
-{name:"Pizza Tower",href:"games/Pizza Tower.html",cover:267,tags:["platformer", "action"]},
-{name:"Quake III Arena",href:"games/Quake III Arena.html",cover:263,tags:["shooter"]},
-{name:"R.E.P.O",href:"games/REPO.html",cover:195,tags:["horror"]},
-{name:"Tattletail",href:"games/Tattletail.html",cover:607,tags:["horror"]},
-{name:"Schoolboy Runaway",href:"games/Schoolboy Runaway.html",cover:605,tags:["action", "platformer"]},
-{name:"Slime Rancher",href:"games/Slime Rancher.html",cover:591,tags:["action", "idle"]},
-{name:"Soundboard",href:"games/Soundboard.html",cover:179,tags:[]},
-{name:"That's Not My Neighbor",href:"games/That's Not My Neighbor.html",cover:216,tags:["horror", "puzzle"]},
-{name:"ULTRAKILL",href:"games/ULTRAKILL.html",cover:196,tags:["shooter", "action"]},
-{name:"WebFishing",href:"games/WebFishing.html",cover:423,tags:["idle"]},
-{name:"Yume Nikki",href:"games/Yume Nikki.html",cover:433,tags:["puzzle"]},
 {name:"1v1.lol",href:"games/1v1LoL.html",cover:58,tags:["shooter"]},
 {name:"2048",href:"games/2048.html",cover:114,tags:["puzzle"]},
-{name:"2048 Merge Run",href:"games/2048 Merge Run.html",cover:375,tags:["puzzle", "platformer"]},
 {name:"8 Ball Pool",href:"games/8 Ball Pool.html",cover:115,tags:["sport"]},
-{name:"A Bite at Freddy's",href:"games/A Bite at Freddy's.html",cover:258,tags:["horror"]},
 {name:"Abandoned",href:"games/Abandoned.html",cover:432,tags:["horror"]},
 {name:"Achievement Unlocked",href:"games/Achievement Unlocked.html",cover:60,tags:["puzzle"]},
 {name:"Achievement Unlocked 2",href:"games/Achievement Unlocked 2.html",cover:61,tags:["puzzle"]},
@@ -1152,96 +1167,51 @@ const BASE_GAMES = [
 {name:"Angry Birds Chrome",href:"games/Angry Birds Chrome.html",cover:316,tags:["puzzle"]},
 {name:"Awesome Tanks",href:"games/Awesome Tanks.html",cover:436,tags:["shooter", "action"]},
 {name:"Awesome Tanks 2",href:"games/Awesome Tanks 2.html",cover:438,tags:["shooter", "action"]},
-{name:"Backrooms",href:"games/Backrooms.html",cover:64,tags:["horror"]},
-{name:"Bad Ice Cream",href:"games/Bad Ice Cream.html",cover:269,tags:["puzzle", "action"]},
-{name:"Bad Ice Cream 2",href:"games/Bad Ice Cream 2.html",cover:270,tags:["puzzle", "action"]},
-{name:"Bad Ice Cream 3",href:"games/Bad Ice Cream 3.html",cover:271,tags:["puzzle", "action"]},
 {name:"Basket Random",href:"games/Basket Random.html",cover:66,tags:["sport"]},
-{name:"Basketball Stars",href:"games/Basketball Stars.html",cover:272,tags:["sport"]},
 {name:"Big Tower Tiny Square",href:"games/Big Tower Tiny Square.html",cover:67,tags:["platformer"]},
 {name:"Big Tower Tiny Square 2",href:"games/Big Tower Tiny Square 2.html",cover:170,tags:["platformer"]},
 {name:"BitLife",href:"games/BitLife.html",cover:70,tags:["idle"]},
-{name:"BitPlanes",href:"games/BitPlanes.html",cover:330,tags:["action"]},
-{name:"Block Blast",href:"games/Block Blast.html",cover:6,tags:["puzzle"]},
 {name:"BlockPost",href:"games/BlockPost.html",cover:273,tags:["shooter"]},
-{name:"Bob The Robber 2",href:"games/Bob The Robber 2.html",cover:76,tags:["action", "puzzle"]},
 {name:"Boxing Random",href:"games/Boxing Random.html",cover:77,tags:["sport", "action"]},
-{name:"Brawl Guys.io",href:"games/Brawl Guysio.html",cover:121,tags:["action"]},
-{name:"CircloO",href:"games/CircloO.html",cover:274,tags:["puzzle"]},
 {name:"CircloO 2",href:"games/CircloO 2.html",cover:275,tags:["puzzle"]},
 {name:"Cluster Rush",href:"games/Cluster Rush.html",cover:81,tags:["platformer", "action"]},
-{name:"Cookie Clicker",href:"games/Cookie Clicker.html",cover:82,tags:["idle"]},
 {name:"Crazy Cars",href:"games/Crazy Cars.html",cover:331,tags:["racing"]},
 {name:"Crossy Road",href:"games/Crossy Road.html",cover:24,tags:["action"]},
 {name:"Cut the Rope",href:"games/Cut the Rope.html",cover:85,tags:["puzzle"]},
 {name:"Doom",href:"games/DOOM.html",cover:203,tags:["shooter", "action"]},
 {name:"Doom 2",href:"games/Doom 2.html",cover:602,tags:["shooter", "action"]},
 {name:"Doom 3",href:"games/Doom 3.html",cover:626,tags:["shooter", "action"]},
-{name:"Drift Boss",href:"games/Drift Boss.html",cover:276,tags:["racing"]},
-{name:"Draw Joust",href:"games/Draw Joust.html",cover:387,tags:["action", "puzzle"]},
 {name:"Drift Hunters",href:"games/Drift Hunters.html",cover:173,tags:["racing"]},
-{name:"Duck Life",href:"games/Duck Life.html",cover:234,tags:["sport", "action"]},
-{name:"Duck Life 2",href:"games/Duck Life 2.html",cover:235,tags:["sport", "action"]},
-{name:"Duck Life 3",href:"games/Duck Life 3.html",cover:236,tags:["sport", "action"]},
-{name:"Duck Life 4",href:"games/Duck Life 4.html",cover:237,tags:["sport", "action"]},
-{name:"Duck Life 5",href:"games/Duck Life 5.html",cover:238,tags:["sport", "action"]},
 {name:"Geometry Dash Lite",href:"games/Geometry Dash Lite.html",cover:27,tags:["platformer", "action"]},
 {name:"Google Feud",href:"games/Google Feud.html",cover:361,tags:["puzzle"]},
-{name:"Jetpack Joyride",href:"games/Jetpack Joyride.html",cover:7,tags:["action", "platformer"]},
-{name:"Learn to Fly",href:"games/Learn to Fly.html",cover:340,tags:["action", "idle"]},
-{name:"Learn to Fly 2",href:"games/Learn to Fly 2.html",cover:341,tags:["action", "idle"]},
-{name:"Learn to Fly 3",href:"games/Learn to Fly 3.html",cover:342,tags:["action", "idle"]},
-{name:"Learn to Fly Idle",href:"games/Learn to Fly Idle.html",cover:343,tags:["idle"]},
 {name:"Line Rider",href:"games/Line Rider.html",cover:95,tags:["puzzle"]},
-{name:"Melon Playground",href:"games/Melon Playground.html",cover:172,tags:["action"]},
 {name:"Moto X3M",href:"games/Moto X3M.html",cover:96,tags:["racing", "action"]},
 {name:"OvO",href:"games/OvO.html",cover:1,tags:["platformer", "action"]},
 {name:"Pixel Gun Survival",href:"games/Pixel Gun Survival.html",cover:281,tags:["shooter"]},
-{name:"Poly Track",href:"games/Poly Track.html",cover:123,tags:["racing"]},
-{name:"Rooftop Snipers",href:"games/Rooftop Snipers.html",cover:283,tags:["shooter", "action"]},
 {name:"Rooftop Snipers 2",href:"games/Rooftop Snipers 2.html",cover:490,tags:["shooter", "action"]},
-{name:"Run",href:"games/Run 1.html",cover:175,tags:["platformer", "action"]},
-{name:"Sandboxels",href:"games/Sandboxels.html",cover:309,tags:["puzzle", "idle"]},
-{name:"Sandtris",href:"games/Sandtris.html",cover:311,tags:["puzzle"]},
-{name:"Slope",href:"games/Slope.html",cover:198,tags:["action", "racing"]},
 {name:"Slope 2",href:"games/Slope 2.html",cover:368,tags:["action", "racing"]},
 {name:"Slowroads",href:"games/Slowroads.html",cover:369,tags:["racing", "idle"]},
 {name:"Smash Karts",href:"games/Smash Karts.html",cover:370,tags:["racing", "action"]},
-{name:"Stone Grass Mowing Simulator",href:"games/Stone Grass Mowing Simulator.html",cover:584,tags:["idle"]},
-{name:"Temple Run 2",href:"games/Temple Run 2.html",cover:10,tags:["action"]},
 {name:"The World's Hardest Game",href:"games/The World's Hardest Game.html",cover:103,tags:["puzzle", "action"]},
-{name:"World Box",href:"games/World Box.html",cover:174,tags:["idle", "puzzle"]},
 {name:"Crazy Cattle 3D",href:"games/Crazy Cattle 3D.html",cover:164,tags:["action"]},
-{name:"Crazy Chicken 3D",href:"games/Crazy Chicken 3D.html",cover:255,tags:["action"]},
-{name:"Crazy Kitty 3D",href:"games/Crazy Kitty 3D.html",cover:256,tags:["action"]},
-{name:"Fortzone Battle Royale",href:"games/Fortzone Battle Royale.html",cover:120,tags:["shooter", "action"]},
-{name:"Getting Over It",href:"games/Getting Over It with Bennett Foddy.html",cover:557,tags:["platformer", "action"]},
-{name:"Google Baseball",href:"games/Google Baseball.html",cover:257,tags:["sport"]},
 {name:"Going Balls",href:"games/Going Balls.html",cover:662,tags:["action"]},
-{name:"Gorilla Tag",href:"games/Gorilla Tag.html",cover:668,tags:["action"]},
 {name:"Harvest.io",href:"games/Harvestio.html",cover:156,tags:["idle", "action"]},
 {name:"Madalin Stunt Cars 2",href:"games/Madalin Stunt Cars 2.html",cover:278,tags:["racing"]},
 {name:"Madalin Stunt Cars 3",href:"games/Madalin Stunt Cars 3.html",cover:279,tags:["racing"]},
 {name:"Maze Speedrun",href:"games/Maze Speedrun.html",cover:324,tags:["puzzle", "action"]},
 {name:"Moto X3M 2",href:"games/Moto X3M 2.html",cover:97,tags:["racing", "action"]},
 {name:"Moto X3M 3",href:"games/Moto X3M 3.html",cover:98,tags:["racing", "action"]},
-{name:"Moto X3M Pool Party",href:"games/Moto X3M Pool Party.html",cover:124,tags:["racing", "action"]},
 {name:"Moto X3M Spooky",href:"games/Moto X3M Spooky.html",cover:99,tags:["racing", "action", "horror"]},
 {name:"Moto X3M Winter",href:"games/Moto X3M Winter.html",cover:100,tags:["racing", "action"]},
-{name:"OvO 2",href:"games/OvO 2.html",cover:2,tags:["platformer", "action"]},
-{name:"OvO 3 Dimensions",href:"games/OvO 3 Dimensions.html",cover:3,tags:["platformer", "action"]},
 {name:"Ping Pong",href:"games/pingpong.html",tags:["sport"],size:6581,self:1,orig:1},
 {name:"HTML About:Blank Launcher",href:"games/aboutblank.html",tags:[]},
-{name:"Neon Rush 3D",href:"games/neonrush.html",tags:["racing", "action"],size:613829,self:1,orig:1},
-{name:"Gravity Shift",href:"games/gravityshift.html",tags:["platformer", "puzzle"],size:100157,self:1,orig:1},
-{name:"Ethereal Barrage",href:"games/etherealbarrage.html",tags:["shooter", "action"],size:628252,self:1,orig:1},
-{name:"Realm of Echoes",href:"games/realmofechoes.html",tags:["action", "platformer"],size:31780,self:1,orig:1}
+{name:"Neon Rush 3D",href:"games/neonrush.html",tags:["racing", "action"],size:10384,self:1,orig:1},
+{name:"Gravity Shift",href:"games/gravityshift.html",tags:["platformer", "puzzle"],size:19350,self:1,orig:1},
+{name:"Ethereal Barrage",href:"games/etherealbarrage.html",tags:["shooter", "action"],size:24807,self:1,orig:1},
+{name:"Realm of Echoes",href:"games/realmofechoes.html",tags:["action", "platformer"],size:32668,self:1,orig:1}
+
 ];
 const EAGLERCRAFT = [
-{name:"Eaglercraft Indev",href:"eaglercraft/Eaglercraft Indev.html",cls:'',local:1,size:6144},
-{name:"Eaglercraft Alpha 1.2.6",href:"eaglercraft/Eaglercraft Alpha 126.html",cls:'',local:1,size:6159},
-{name:"Eaglercraft Beta 1.3",href:"eaglercraft/Eaglercraft Beta 13.html",cls:'',local:1,size:6146},
-{name:"Eaglercraft Beta 1.7.3",href:"eaglercraft/Eaglercraft Beta 173.html",cls:'',local:1,size:6158},
 {name:"Eaglercraft 1.5.2",href:"eaglercraft/Eaglercraft 152.html",cls:'',local:1,size:16523194,self:1},
 {name:"EaglercraftX 1.8",href:"eaglercraft/Eaglercraft 188.html",cls:'',local:1,size:18454821,self:1},
 {name:"EaglercraftX 1.9.4",href:"eaglercraft/Eaglercraft 194.html",cls:'',local:1,size:26056935,self:1},
@@ -1261,6 +1231,7 @@ const EAGLERCRAFT = [
 {name:"Resent Client 1.8.8",href:"eaglercraft/Resent Client 188.html",cls:'',local:1,size:28569119,self:1},
 {name:"Eclix",href:"https://eaglercrafthub.github.io/index.html",cls:''},
 {name:"Ampler Launcher",href:"https://irv77.github.io/AmplerLauncher/",cls:''}
+
 ];
 const WEBSITES = [{name:"Helios Browser #1",href:"https://helios-browser.vercel.app/",cls:""},{name:"Helios Browser #2",href:"https://helios-main-4-16277712.codehs.me/",cls:""},{name:"Helios Browser #3",href:"https://secret-14830781.codehs.me/",cls:""},{name:"Math Help",href:"https://math-help-10477068.codehs.me/proxies.html",cls:"pageb"},{name:"Falcon Hub",href:"https://falcon-hub-2-14106850.codehs.me/",cls:"blocked"},{name:"Cool Web Browser",href:"https://web-13738023.codehs.me/",cls:"pageb"},{name:"gn-whoknows",href:"https://new-sandbox-program-8-16195494.codehs.me/",cls:""},{name:"Gamers Corner",href:"https://gamerscorner.codehs.me/",cls:"pageb"},{name:"Sigma Drift",href:"https://sigma-drift2-14009523.codehs.me/",cls:"pageb"},{name:"Max D Games",href:"https://html-6835466.codehs.me/games.html",cls:"pageb"},{name:"Wise Educational tools",href:"https://wise-educational-tools-10184503.codehs.me/games.html",cls:"pageb"},{name:"Epic math games",href:"https://epicmathgames-11368087.codehs.me/",cls:""},{name:"Blox Games",href:"https://html-2-11096731.codehs.me/",cls:"pageb"},{name:"Fern #1",href:"https://s3.amazonaws.com/fernisbest/index.html",cls:""},{name:"Fun Games",href:"https://useful-websites-11384316.codehs.me/fun-games-page.html",cls:"pageb"},{name:"Unblocked Web #1",href:"https://unlocked-14104483.codehs.me/links.html",cls:"pageb"},{name:"Greeni's Unblocked Games",href:"https://looker-drive-15229361.codehs.me/index.html",cls:"pageb"},{name:"Talon Games",href:"https://talongames-15869241.codehs.me/projects",cls:""},{name:"Otto's Site",href:"https://superdupercool.codehs.me/",cls:"pageb"},{name:"Untitled 2.0",href:"https://untitledsite2point02.codehs.me/",cls:""},{name:"Private Server",href:"https://private-server-v6-maybe-16143815.codehs.me/",cls:"pageb"},{name:"Hyper Unblocker",href:"https://hype-13705391.codehs.me/",cls:""},{name:"Gaming Zone",href:"https://gamesite-2-9809323.codehs.me/game.html",cls:""},{name:"TalonOS",href:"https://nexusos-15319152.codehs.me/",cls:""},{name:"Elite Games",href:"https://eliteforever-15439918.codehs.me/index.html",cls:""},{name:"toaster",href:"https://funny-cheese-toaster-16543182.codehs.me/",cls:"pageb"},{name:"Story Network",href:"https://story-network-math-16177875.codehs.me/",cls:"pageb"},{name:"Quiz Math 10",href:"https://quiz-math-10.us/",cls:""},{name:"Oregon Trail",href:"https://oregontrail.ws/games/the-oregon-trail-deluxe/play/",cls:""},{name:"Subway Surfers",href:"https://warehouse.galaxydve.com/content/5078462/bin/index.html",cls:""},{name:"Squishy Earth",href:"https://www.byronknoll.com/earth.html",cls:""},{name:"Play Spent",href:"https://playspent.org/",cls:""},{name:"eChalk",href:"https://www.echalk.co.uk/amusements/Games/games.html",cls:""},{name:"gn-math #1",href:"https://eclipzeunbgs.codehs.me",cls:""},{name:"gn-math #2",href:"https://cool-2-15870625.codehs.me/",cls:""},{name:"Encoder/Decoder",href:"https://new-sandbox-program-82-17205112.codehs.me/index.html",cls:""},{name:"Data URL Converter",href:"https://new-sandbox-program-83-17227451.codehs.me/index.html",cls:""},{name:"Doge",href:"https://dogeub-sooty.vercel.app/",cls:""},{name:"Hideout",href:"https://hideout-now.lovable.app/",cls:""},{name:"Semantris",href:"https://research.google.com/semantris/",cls:""},{name:"Lander",href:"https://ehmorris.com/lander/",cls:""},{name:"Games from Photopea",href:"https://www.photopea.com/games/",cls:""},{name:"multiplayer golf",href:"https://multiplayer.golf/",cls:""},{name:"Atom Clicker",href:"https://atom-clicker.ayfri.com/",cls:""},{name:"Roblox",href:"https://rblx-7918337.codehs.me/",cls:"pageb"}];
 const OURLINKS = [{name:"Official Portal #1",href:"https://www.nolangraysongames.com/",cls:""},{name:"Official Portal #2",href:"https://nolansandgraysonsgames.w3spaces.com/index.html",cls:""},{name:"Official Portal #3",href:"https://nolanbetter.github.io/",cls:""},{name:"Official Portal #4",href:"https://nolanbetter-github-io.vercel.app/",cls:""},{name:"Official Proxy #1",href:"https://www.nolansproxy.com/",cls:""},{name:"Official Proxy #2",href:"https://nolansproxygithubio.vercel.app/",cls:""},{name:"Official Proxy #3",href:"https://toolsforlearning.vercel.app/",cls:""}];
@@ -1274,7 +1245,7 @@ const VERSION_LIST = [
   { name: 'v1.7.6', href: 'versions/v176.html', cls: '', desc: 'More links, NGG Eaglercraft' },
   { name: 'Original', href: 'versions/old.html', cls: '', desc: 'The first version of the site' }
 ];
-const FEATURED = ['games/Slope.html', 'games/Cookie Clicker.html', 'games/DOOM.html', 'games/Geometry Dash Lite.html', 'games/ULTRAKILL.html', 'games/Hollow Knight.html', 'games/Smash Karts.html', 'games/1v1LoL.html'];
+const FEATURED = ['games/Hextris.html', 'games/Geometry Dash Lite.html', 'games/DOOM.html', 'games/minesweeper.html', 'games/Celeste.html', 'games/Smash Karts.html', 'games/A Dark Room.html', 'games/1v1LoL.html'];
 const THEMES = [
   ['theme-default', 'NGG', '#17121f', '#eeeaf6', '#8366ff', '#33d4ee'], ['theme-neon', 'Neon', '#07120a', '#e3ffe0', '#45f03a', '#2fe6ff'],
   ['theme-midnight', 'Midnight', '#0b1024', '#e3e8ff', '#7f8cff', '#9ae8ff'], ['theme-sunset', 'Sunset', '#1d0f12', '#ffeee4', '#ff6f61', '#ffc857'],
@@ -1283,7 +1254,7 @@ const THEMES = [
   ['theme-arctic', 'Arctic', '#0c1620', '#ecf7ff', '#a8dcff', '#ffffff'], ['theme-gold', 'Gold', '#17120a', '#fff7e2', '#f2c230', '#ff9f2e'],
   ['theme-toxic', 'Toxic', '#0b1405', '#efffdc', '#8cf21c', '#1cf2b0'], ['theme-blood', 'Blood', '#170607', '#ffe7e7', '#e5252f', '#ff7a7a']
 ];
-const BGS = [['stars', 'Stars'], ['matrix', 'Matrix'], ['geometric', 'Shapes'], ['particles', 'Particles'], ['nebula', 'Nebula'], ['rain', 'Rain'], ['aurora', 'Aurora'], ['vortex', 'Vortex'], ['fire', 'Fire'], ['none', 'None']];
+const BGS = [['stars', 'Stars'], ['matrix', 'Matrix'], ['geometric', 'Shapes'], ['particles', 'Particles'], ['nebula', 'Nebula'], ['rain', 'Rain'], ['aurora', 'Aurora'], ['vortex', 'Vortex'], ['fire', 'Fire'], ['snow', 'Snow'], ['none', 'None']];
 const CLICK_STYLES = [['particles', 'Particles'], ['ripple', 'Ripple'], ['both', 'Both'], ['sparks', 'Sparks'], ['confetti', 'Confetti'], ['stars', 'Stars']];
 const PAGES = { home: 'Home', games: 'Games', websites: 'Websites', eaglercraft: 'Eaglercraft', ourlinks: 'Our links', proxy: 'Proxy', other: 'Other', version: 'Versions', favorites: 'Favorites', collections: 'Collections', offline: 'Offline', settings: 'Settings' };
 const LOCKED_TABS = ['home', 'settings'];
@@ -1577,7 +1548,7 @@ const progress = {
 function toast(msg, type = '') {
   const box = $('#toasts'); const t = document.createElement('div'); t.className = 'toast ' + type; t.textContent = msg; box.appendChild(t);
   while (box.children.length > 3) box.firstChild.remove();
-  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 220); }, type === 'error' ? 4200 : 2600);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 220); }, type === 'error' ? 4200 : type === 'success' ? 3800 : 2600);
 }
 const showToast = toast;
 let promptResolve = null;
@@ -1605,10 +1576,12 @@ function closeDialog(id) { $('#' + id).classList.remove('open'); if (id === 'pro
 /* =====================================================================
    THEMES + HOLIDAYS
    ===================================================================== */
-const ALL_THEME_CLASSES = THEMES.map(t => t[0]);
+const RETRO_THEME = ['theme-retro', 'Retro', '#0f380f', '#e0f8d0', '#9bbc0f', '#8bac0f'];
+const ALL_THEME_CLASSES = THEMES.map(t => t[0]).concat(RETRO_THEME[0]);
+const visibleThemes = () => bool('ngg_egg_retro', false) ? THEMES.concat([RETRO_THEME]) : THEMES;
 let accentCache = { a: '#8366ff', b: '#33d4ee' };
 function applyTheme(theme, save) {
-  if (!ALL_THEME_CLASSES.includes(theme)) theme = 'theme-default';
+  if (!ALL_THEME_CLASSES.includes(theme) || (theme === RETRO_THEME[0] && !bool('ngg_egg_retro', false))) theme = 'theme-default';
   document.body.classList.remove(...ALL_THEME_CLASSES); document.body.classList.add(theme);
   currentTheme = theme; if (save) LS.set('ngg_theme', theme);
   $$('#theme-grid .swatch').forEach(s => s.setAttribute('aria-pressed', s.dataset.theme === theme));
@@ -1616,12 +1589,12 @@ function applyTheme(theme, save) {
   const meta = $('meta[name="theme-color"]'); if (meta) meta.content = getComputedStyle(document.body).getPropertyValue('--bg').trim();
 }
 function setTheme(t) { if (activeSeason) dismissSeason(true); applyTheme(t, true); }
-function refreshAccent() { const cs = getComputedStyle(document.body); accentCache = { a: cs.getPropertyValue('--accent').trim() || '#8366ff', b: cs.getPropertyValue('--accent2').trim() || '#33d4ee', c: cs.getPropertyValue('--gold').trim() || '#ffcf3a' }; if (!isPerfMode) startBg(currentBg); }
+function refreshAccent() { const cs = getComputedStyle(document.body); accentCache = { a: cs.getPropertyValue('--accent').trim() || '#8366ff', b: cs.getPropertyValue('--accent2').trim() || '#33d4ee', c: cs.getPropertyValue('--gold').trim() || '#ffcf3a' }; if (!isPerfMode) startBg(bgNow()); }
 function getSeason(d = new Date()) {
   const m = d.getMonth() + 1, day = d.getDate();
   if (m === 4 && day === 1) return { id: 'aprilfools', msg: 'April Fools. Everything is upside down today.' };
   if (m === 10 && day >= 25) return { id: 'halloween', msg: 'Happy Halloween. The holiday theme is on.' };
-  if (m === 12 && day >= 20) return { id: 'christmas', msg: 'Happy holidays. The holiday theme is on.' };
+  if (m === 12) return { id: 'christmas', msg: 'Happy holidays. The holiday theme and snow are on for all of December.' };
   if (m === 1 && day === 1) return { id: 'newyear', msg: 'Happy New Year. The holiday theme is on.' };
   if (m === 2 && day === 14) return { id: 'valentine', msg: "Happy Valentine's Day. The holiday theme is on." };
   if (m === 3 && day === 17) return { id: 'stpatricks', msg: "Happy St. Patrick's Day. The holiday theme is on." };
@@ -1701,6 +1674,7 @@ function cardHTML(it) {
   const badges = [];
   if (it.isCustom) badges.push(`<span class="badge">Imported</span>`);
   else if (avail) badges.push(`<span class="badge saved">${icon('saved')}${meta && meta.partial ? 'Play once' : 'Saved'}</span>`);
+  if (it.fresh && !recentlyPlayed.some(r => r.href === it.href)) badges.push(`<span class="badge new">New</span>`);
   if (gameNotes[id]) badges.push(`<span class="badge" title="Has a note">${icon('note')}</span>`);
   const tags = (it.tags || []).filter(t => t !== 'custom').join(', ');
   const cls = ['card']; if (!Off.online && !avail) cls.push('needs-net'); if (bulkSelected.has(id)) cls.push('selected');
@@ -1730,6 +1704,8 @@ function filteredGames() {
   else if (currentFilter === 'rated') list = list.filter(g => ratings[getGameId(g)]);
   else if (currentFilter === 'custom') list = list.filter(g => g.isCustom);
   else if (currentFilter === 'saved') list = list.filter(g => Off.isAvailable(g));
+  else if (currentFilter === 'new') list = list.filter(g => g.fresh);
+  else if (currentFilter === 'oss') list = list.filter(g => g.oss);
   else if (currentFilter !== 'all') list = list.filter(g => (g.tags || []).includes(currentFilter));
   list = list.slice();
   if (currentSort === 'alpha') list.sort((a, b) => a.name.localeCompare(b.name));
@@ -1843,7 +1819,7 @@ function hookFrameKeys(f) {
 }
 async function openGameModal(it) {
   current = it; lastFocus = document.activeElement;
-  const kind = it.isCustom ? 'Imported' : it.kind === 'eagler' ? 'Eaglercraft' : 'Game';
+  const kind = it.isCustom ? 'Imported' : it.kind === 'eagler' ? 'Eaglercraft' : it.by ? `By ${it.by}, ${it.lic}` : it.orig ? 'NGG original' : 'Game';
   $('#gm-title').textContent = it.name; $('#gm-kind').textContent = kind;
   $('#game-modal').classList.remove('site-mode'); $$('#game-modal .game-only').forEach(b => b.hidden = false);
   updateModalFav(); updateModalRate(); updateModalNote(); updateModalSave();
@@ -1953,11 +1929,14 @@ function handleSearch(val) {
   const has = all.filter(x => !starts.includes(x) && x.it.name.toLowerCase().includes(q));
   const tag = all.filter(x => !starts.includes(x) && !has.includes(x) && (x.it.tags || []).includes(q));
   const fuzzy = q.length > 2 && starts.length + has.length + tag.length < 5 ? all.filter(x => !starts.includes(x) && !has.includes(x) && !tag.includes(x) && fuzzyMatch(x.it.name, q)) : [];
-  searchHits = [...starts, ...has, ...tag, ...fuzzy].slice(0, 14); searchHl = searchHits.length ? 0 : -1;
+  searchHits = [...starts, ...has, ...tag, ...fuzzy].slice(0, 14);
+  if (SEARCH_EGGS[q]) searchHits.unshift({ egg: q, it: { name: SEARCH_EGGS[q][0] }, cat: 'Secret', id: 'egg:' + q });
+  searchHl = searchHits.length ? 0 : -1;
   panel.innerHTML = `<div class="sp-head"><span>${searchHits.length ? searchHits.length + ' results' : 'No results'}</span></div>` + (searchHits.length ? searchHits.map((h, i) => spItem(h, i)).join('') : `<div class="sp-empty">Nothing matches “${esc(val.trim())}”. Try fewer letters.</div>`);
   panel.classList.add('visible');
 }
 function spItem(h, i) {
+  if (h.egg) return `<button class="sp-item egg${i === searchHl ? ' hl' : ''}" data-hit="${i}" role="option"><span class="th">?</span><span class="nm">${esc(h.it.name)}</span><span class="ct">Secret</span></button>`;
   const it = h.it, playable = isPlayable(it);
   const th = playable && it.cover != null && !customIcons[h.id] ? `<img src="${coverUrl(it.cover)}" alt="" crossorigin="anonymous" onerror="this.remove()">` : '';
   const ic = playable ? (getGameIcon(it) || esc(it.name[0])) : esc((it.name.match(/[A-Za-z0-9]/) || ['?'])[0]);
@@ -1972,6 +1951,7 @@ function showSearchHistory() {
 }
 function pickHit(i) {
   const h = searchHits[i]; if (!h) return;
+  if (h.egg) { closeSearch(true); $('#search').blur(); SEARCH_EGGS[h.egg][1](); return; }
   saveSearchHistory($('#search').value.trim()); closeSearch(true);
   if (isPlayable(h.it)) openGame(h.it); else openLink(h.it);
 }
@@ -2247,8 +2227,11 @@ async function buildOfflineFile() {
 /* =====================================================================
    SETTINGS UI
    ===================================================================== */
+function buildThemeGrid() {
+  $('#theme-grid').innerHTML = visibleThemes().map(([id, name, bg, text, a, b]) => `<button class="swatch" data-theme="${id}" aria-pressed="${id === currentTheme}" style="--sw-bg:${bg};--sw-text:${text};--sw-accent:${a};--sw-accent2:${b}"><span class="sw-art"><i></i><i></i></span><span class="sw-name">${name}</span></button>`).join('');
+}
 function buildSettingsUI() {
-  $('#theme-grid').innerHTML = THEMES.map(([id, name, bg, text, a, b]) => `<button class="swatch" data-theme="${id}" aria-pressed="${id === currentTheme}" style="--sw-bg:${bg};--sw-text:${text};--sw-accent:${a};--sw-accent2:${b}"><span class="sw-art"><i></i><i></i></span><span class="sw-name">${name}</span></button>`).join('');
+  buildThemeGrid();
   $('#bg-grid').innerHTML = BGS.map(([id, n]) => `<button class="chip" data-bg="${id}" aria-pressed="${id === currentBg}">${n}</button>`).join('');
   $('#click-effect-grid').innerHTML = CLICK_STYLES.map(([id, n]) => `<button class="chip" data-ce="${id}" aria-pressed="${id === clickEffectStyle}">${n}</button>`).join('');
   loadSettings(); buildTabOrderList(); renderCustomGamesList();
@@ -2309,7 +2292,14 @@ addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }
 function rgb(hex) { const h = hex.replace('#', ''); const f = h.length === 3 ? h.split('').map(x => x + x).join('') : h; return [parseInt(f.slice(0, 2), 16) || 0, parseInt(f.slice(2, 4), 16) || 0, parseInt(f.slice(4, 6), 16) || 0]; }
 function resizeCanvas() { canvas.width = innerWidth; canvas.height = innerHeight; }
 function stopBg() { if (bgRAF) cancelAnimationFrame(bgRAF); bgRAF = null; ctx.clearRect(0, 0, canvas.width, canvas.height); }
-function setBgEffect(type) { currentBg = BGS.some(b => b[0] === type) ? type : 'stars'; LS.set('ngg_bg', currentBg); $$('#bg-grid .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.bg === currentBg)); startBg(currentBg); }
+// In December the default Stars background turns into snow, unless someone picks a background themselves.
+let tempSnow = 0;
+function bgNow() {
+  if (tempSnow > Date.now() && currentBg !== 'none') return 'snow';
+  if (activeSeason && activeSeason.id === 'christmas' && currentBg === 'stars' && LS.str('ngg_bg_picked', '') !== String(new Date().getFullYear())) return 'snow';
+  return currentBg;
+}
+function setBgEffect(type) { currentBg = BGS.some(b => b[0] === type) ? type : 'stars'; LS.set('ngg_bg', currentBg); if (activeSeason) LS.set('ngg_bg_picked', String(new Date().getFullYear())); $$('#bg-grid .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.bg === currentBg)); startBg(currentBg); }
 function startBg(type) {
   stopBg(); if (isPerfMode || type === 'none' || document.hidden) return;
   const W = () => canvas.width, H = () => canvas.height, R = Math.random;
@@ -2339,6 +2329,10 @@ function startBg(type) {
   } else if (type === 'vortex') {
     const m = () => Math.min(W(), H()), s = Array.from({ length: 110 }, (_, i) => ({ a: i / 110 * 6.283, r: R() * m() * .45, v: .006 + R() * .012, z: R() * 2 + .5, o: R() * .5 + .2 }));
     draw = () => { ctx.clearRect(0, 0, W(), H()); s.forEach((p, i) => { p.a += p.v * (1 - p.r / (m() * .5) * .5); ctx.globalAlpha = p.o * (.4 + .6 * p.r / (m() * .45)); ctx.fillStyle = i % 2 ? A() : B(); ctx.beginPath(); ctx.arc(W() / 2 + Math.cos(p.a) * p.r, H() / 2 + Math.sin(p.a) * p.r, p.z, 0, 6.3); ctx.fill(); }); };
+  } else if (type === 'snow') {
+    const s = Array.from({ length: Math.min(220, Math.round(W() * H() / 7000)) }, () => ({ x: R() * W(), y: R() * H(), r: R() * 2.4 + .6, v: R() * .6 + .35, sw: R() * 6.3, so: R() * .02 + .005, o: R() * .5 + .35 }));
+    let wind = 0;
+    draw = () => { ctx.clearRect(0, 0, W(), H()); ctx.fillStyle = '#fff'; wind += ((mouse.x / W() - .5) * .8 - wind) * .01; s.forEach(p => { p.sw += p.so; p.y += p.v * (p.r / 2); p.x += Math.sin(p.sw) * .4 + wind * p.r * .5; if (p.y > H() + 4) { p.y = -4; p.x = R() * W(); } if (p.x > W() + 4) p.x = -4; if (p.x < -4) p.x = W() + 4; ctx.globalAlpha = p.o; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill(); }); };
   } else if (type === 'fire') {
     const S = 8, cols = Math.ceil(W() / S) + 2, rows = Math.ceil(H() / S / 2.5) + 2; let heat = new Float32Array(cols * rows);
     draw = () => { for (let x = 0; x < cols; x++) heat[(rows - 1) * cols + x] = R() > .3 ? .75 + R() * .25 : R() * .3; const n = new Float32Array(cols * rows); for (let y = 1; y < rows; y++) for (let x = 0; x < cols; x++) { const d = heat[Math.min(rows - 1, y) * cols + x], l = heat[y * cols + Math.max(0, x - 1)], r = heat[y * cols + Math.min(cols - 1, x + 1)], d2 = heat[Math.min(rows - 1, y + 1) * cols + x]; n[(y - 1) * cols + x] = (l + r + d + d2) / 4.12; } heat = n; ctx.clearRect(0, 0, W(), H()); const top = H() - rows * S; for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const v = heat[y * cols + x]; if (v < .03) continue; ctx.globalAlpha = Math.min(1, v * .9); ctx.fillStyle = v < .4 ? `rgb(${200 * v / .4 | 0},20,10)` : v < .7 ? `rgb(230,${(v - .4) / .3 * 140 | 0},20)` : `rgb(255,${140 + (v - .7) / .3 * 100 | 0},60)`; ctx.fillRect(x * S, top + y * S, S + 1, S + 1); } };
@@ -2350,13 +2344,13 @@ function startBg(type) {
 /* =====================================================================
    PERFORMANCE, CLICK EFFECTS, SOUND
    ===================================================================== */
-function applyPerfMode(on) { isPerfMode = on; LS.set('ngg_perf', on); document.body.classList.toggle('perf-mode', on); $('#perf-toggle').checked = on; if (on) stopBg(); else startBg(currentBg); }
+function applyPerfMode(on) { isPerfMode = on; LS.set('ngg_perf', on); document.body.classList.toggle('perf-mode', on); $('#perf-toggle').checked = on; if (on) stopBg(); else startBg(bgNow()); }
 let fps = { n: 0, t: 0, slow: 0, ready: false };
 function monitorFPS(now) {
   if (!fps.ready) { fps.t = now; } else { fps.n++; if (now - fps.t >= 2000) { const v = fps.n / ((now - fps.t) / 1000); fps.n = 0; fps.t = now; if (autoPerfEnabled && !isPerfMode && !document.hidden && !$('#game-modal').classList.contains('open') && v < 20) { if (++fps.slow >= 2) { applyPerfMode(true); toast('The page was running slowly, so performance mode is on. Turn it off in Settings.'); } } else fps.slow = 0; } }
   requestAnimationFrame(monitorFPS);
 }
-document.addEventListener('visibilitychange', () => { if (!tabPerfEnabled) return; if (document.hidden) stopBg(); else if (!isPerfMode) startBg(currentBg); });
+document.addEventListener('visibilitychange', () => { if (!tabPerfEnabled) return; if (document.hidden) stopBg(); else if (!isPerfMode) startBg(bgNow()); });
 
 function spawnClickEffect(e) {
   if (isPerfMode || !clickEffectsEnabled || e.target.closest('#game-modal-content') || !e.isTrusted) return;
@@ -2410,10 +2404,12 @@ function resetInactivity() {
    EXPORT / IMPORT / SYNC
    ===================================================================== */
 function exportData() {
-  const data = { version: VERSION, exported: new Date().toISOString(), favorites, ratings, recentlyPlayed, searchHistory, notes: gameNotes, collections, icons: customIcons, theme: currentTheme, bg: currentBg, inactivity: LS.str('ngg_inactivity', '120000'), perf: isPerfMode, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, autoPerf: autoPerfEnabled, tabPerf: tabPerfEnabled, tabOrder, widgetSettings, customCSS, openBehavior, gridDensity, sound: soundEnabled, soundVolume: Math.round(soundVolume * 100), panic: { enabled: panicEnabled, key: panicKey, url: panicURL }, seasonal: seasonalEnabled, confirmLeave };
+  const data = { version: VERSION, exported: new Date().toISOString(), secrets: secretsFound, retro: bool('ngg_egg_retro', false), favorites, ratings, recentlyPlayed, searchHistory, notes: gameNotes, collections, icons: customIcons, theme: currentTheme, bg: currentBg, inactivity: LS.str('ngg_inactivity', '120000'), perf: isPerfMode, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, autoPerf: autoPerfEnabled, tabPerf: tabPerfEnabled, tabOrder, widgetSettings, customCSS, openBehavior, gridDensity, sound: soundEnabled, soundVolume: Math.round(soundVolume * 100), panic: { enabled: panicEnabled, key: panicKey, url: panicURL }, seasonal: seasonalEnabled, confirmLeave };
   download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'ngg-data.json'); toast('Exported ngg-data.json');
 }
 function applyImported(d) {
+  if (Array.isArray(d.secrets)) { secretsFound = d.secrets.filter(x => SECRETS[x]); LS.set('ngg_secrets', secretsFound); }
+  if (d.retro) { LS.set('ngg_egg_retro', 'true'); buildThemeGrid(); }
   if (Array.isArray(d.favorites)) { favorites = d.favorites; LS.set('ngg_favs', favorites); }
   if (d.ratings) { ratings = d.ratings; LS.set('ngg_ratings', ratings); }
   if (Array.isArray(d.recentlyPlayed)) { recentlyPlayed = d.recentlyPlayed; LS.set('ngg_recent', recentlyPlayed); }
@@ -2463,17 +2459,140 @@ function checkSyncHash() {
 }
 
 /* =====================================================================
+   EASTER EGGS
+   Twelve secrets. Found ones are listed by count in Settings > About.
+   ===================================================================== */
+const SECRETS = {
+  konami: 'Konami code. The Retro theme is now in Settings.',
+  logo: 'Dizzy logo.',
+  barrel: 'Do a barrel roll.',
+  snow: 'Let it snow.',
+  flip: 'Upside down.',
+  gravity: 'Gravity works.',
+  ngg: 'You typed the magic word.',
+  keys: 'Found the keyboard shortcuts.',
+  night: "Night owl. Shouldn't you be asleep?",
+  dev: 'Developer mode. The FPS meter is on.',
+  founders: 'Met the founders.',
+  milestone: 'Regular. Thanks for coming back.'
+};
+let secretsFound = LS.get('ngg_secrets', []); if (!Array.isArray(secretsFound)) secretsFound = [];
+const calmMotion = () => isPerfMode || matchMedia('(prefers-reduced-motion: reduce)').matches;
+function secret(id) {
+  if (id && !SECRETS[id]) return;
+  if (id && !secretsFound.includes(id)) {
+    secretsFound.push(id); LS.set('ngg_secrets', secretsFound);
+    toast(`Secret ${secretsFound.length} of ${Object.keys(SECRETS).length}: ${SECRETS[id]}`, 'success');
+    confetti(); playSound('fav');
+  }
+  const el = $('#about-secrets'); if (el) el.textContent = `${secretsFound.length} of ${Object.keys(SECRETS).length}`;
+}
+function confetti(n = 90) {
+  if (calmMotion()) return;
+  const cols = [accentCache.a, accentCache.b, accentCache.c || '#ffcf3a', '#ffffff'];
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div'); d.className = 'egg-confetti';
+    const w = 6 + Math.random() * 6;
+    d.style.cssText = `left:${Math.random() * 100}vw;width:${w}px;height:${w * .45}px;background:${cols[i % cols.length]};--dx:${(Math.random() - .5) * 240}px;--rot:${(Math.random() - .5) * 1440}deg;--dur:${2.2 + Math.random() * 1.8}s;animation-delay:${Math.random() * .4}s`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 4800);
+  }
+}
+function bodyTrick(cls, ms) { if (calmMotion() && cls !== 'egg-flip') return; document.body.classList.add(cls); setTimeout(() => document.body.classList.remove(cls), ms); }
+function letItSnow() { tempSnow = Date.now() + 20000; if (!isPerfMode) startBg('snow'); setTimeout(() => { if (!isPerfMode) startBg(bgNow()); }, 20100); }
+function fallApart() {
+  if (calmMotion()) return;
+  const els = $$('.page.active .card, .page.active .link, .page.active h1, #hero-actions .btn').slice(0, 80);
+  els.forEach(el => { el.style.transition = `transform ${0.9 + Math.random() * .8}s cubic-bezier(.55,0,1,.45), opacity .4s 1.2s`; el.style.transform = `translateY(${innerHeight + 200}px) rotate(${(Math.random() - .5) * 120}deg)`; });
+  setTimeout(() => els.forEach(el => { el.style.transition = 'transform .6s cubic-bezier(.2,.8,.2,1)'; el.style.transform = ''; }), 3600);
+  setTimeout(() => els.forEach(el => { el.style.transition = ''; }), 4400);
+}
+function replayWordmark() { const w = $('#wordmark'); if (!w) return; w.classList.remove('egg-glitch'); void w.offsetWidth; w.classList.add('egg-glitch'); setTimeout(() => w.classList.remove('egg-glitch'), 1300); }
+// Exact phrases typed in search show a secret as the first result.
+const SEARCH_EGGS = {
+  'do a barrel roll': ['Do a barrel roll', () => { bodyTrick('egg-roll', 1300); secret('barrel'); }],
+  'barrel roll': ['Do a barrel roll', () => { bodyTrick('egg-roll', 1300); secret('barrel'); }],
+  'let it snow': ['Let it snow', () => { letItSnow(); secret('snow'); }],
+  'upside down': ['Turn the page upside down', () => { bodyTrick('egg-flip', 5000); secret('flip'); }],
+  'australia': ['Turn the page upside down', () => { bodyTrick('egg-flip', 5000); secret('flip'); }],
+  'google gravity': ['Turn on gravity', () => { fallApart(); secret('gravity'); }],
+  'nolan': ['Say hi to Nolan', () => { toast('Hi from Nolan, co-founder of NGG.', ''); secret('founders'); }],
+  'grayson': ['Say hi to Grayson', () => { toast('Hi from Grayson, the other half of NGG.', ''); secret('founders'); }],
+  'secrets': ['How many secrets are there?', () => toast(`You've found ${secretsFound.length} of ${Object.keys(SECRETS).length}. Press ? for a hint.`, '')],
+  '42': ['The answer', () => { toast('The answer to life, the universe and everything. Now what was the question?', ''); confetti(30); }]
+};
+// Konami code, typing "ngg", and "?" for shortcuts
+const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+let konamiPos = 0, typedBuf = '';
+document.addEventListener('keydown', e => {
+  const typing = e.target.closest && e.target.closest('input,textarea,select,[contenteditable]');
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  konamiPos = k === KONAMI[konamiPos] ? konamiPos + 1 : (k === KONAMI[0] ? 1 : 0);
+  if (konamiPos === KONAMI.length) {
+    konamiPos = 0; LS.set('ngg_egg_retro', 'true'); buildThemeGrid();
+    applyTheme(RETRO_THEME[0], true); if (activeSeason) dismissSeason(true); secret('konami');
+    return;
+  }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '?') { showShortcuts(); return; }
+  if (e.key.length === 1) { typedBuf = (typedBuf + k).slice(-3); if (typedBuf === 'ngg') { replayWordmark(); secret('ngg'); typedBuf = ''; } }
+});
+function showShortcuts() {
+  const rows = [['/ or Ctrl+K', 'Search'], ['Esc', 'Close the game, dialog or search'], ['F', 'Fullscreen while a game is open'], ['Arrow keys', 'Move between game tiles'], ['Shift+F10', 'Menu for the focused tile'], [panicKey || '`', 'Panic key']];
+  const left = Object.keys(SECRETS).length - secretsFound.length;
+  ask({ title: 'Keyboard shortcuts', body: `<table class="kbd-table">${rows.map(([a, b]) => `<tr><td><kbd>${esc(a)}</kbd></td><td>${esc(b)}</td></tr>`).join('')}</table><p class="muted" style="margin:14px 0 0">${left ? `${left} more secret${left === 1 ? ' is' : 's are'} hidden on this site. Some are in the search box.` : 'You found every secret. Nice.'}</p>`, ok: 'Close' });
+  secret('keys');
+}
+let logoClicks = 0, logoTimer = null, versionClicks = 0, versionTimer = null, fpsMeter = null;
+document.addEventListener('click', e => {
+  if (e.target.closest('#brand img')) {
+    logoClicks++; clearTimeout(logoTimer); logoTimer = setTimeout(() => { logoClicks = 0; }, 1500);
+    if (logoClicks >= 7) { logoClicks = 0; const img = $('#brand img'); img.classList.remove('egg-spin'); void img.offsetWidth; img.classList.add('egg-spin'); secret('logo'); }
+  }
+  if (e.target.closest('#about-version, #sidebar-version')) {
+    versionClicks++; clearTimeout(versionTimer); versionTimer = setTimeout(() => { versionClicks = 0; }, 2000);
+    if (versionClicks >= 5) { versionClicks = 0; toggleFpsMeter(); secret('dev'); }
+  }
+}, true);
+function toggleFpsMeter() {
+  if (fpsMeter) { cancelAnimationFrame(fpsMeter.raf); fpsMeter.el.remove(); fpsMeter = null; toast('FPS meter off'); return; }
+  const el = document.createElement('div'); el.id = 'egg-fps'; document.body.appendChild(el);
+  let frames = 0, last = performance.now();
+  const tick = now => { frames++; if (now - last >= 500) { el.textContent = Math.round(frames * 1000 / (now - last)) + ' fps'; frames = 0; last = now; } fpsMeter.raf = requestAnimationFrame(tick); };
+  fpsMeter = { el, raf: requestAnimationFrame(tick) };
+}
+function checkTimeEggs() {
+  const h = new Date().getHours();
+  if (h < 4) secret('night');
+}
+function checkMilestones(views, streak) {
+  const key = 'ngg_milestones', seen = LS.get(key, []) || [];
+  const hit = [[views, [10, 50, 100, 250, 500, 1000], n => `Visit number ${n}. Thanks for sticking around.`], [streak, [7, 30, 100], n => `${n}-day streak. That's dedication.`]];
+  for (const [val, marks, msg] of hit) for (const m of marks) {
+    const tag = (marks.length === 3 ? 's' : 'v') + m;
+    if (val >= m && !seen.includes(tag)) { seen.push(tag); LS.set(key, seen); if (val === m) { toast(msg(m), 'success'); confetti(); } secret('milestone'); }
+  }
+}
+function consoleHello() {
+  try {
+    console.log('%cNGG', 'font:900 42px system-ui;color:#8366ff;text-shadow:-3px -2px 0 #33d4ee,3px 2px 0 #ff3fa4');
+    console.log("%cHey, you opened the console. The whole site is one HTML file, and the code is on GitHub: https://github.com/NolanBetter/nolanbetter.github.io\nThere are " + Object.keys(SECRETS).length + ' secrets hidden on the site. Try the Konami code.', 'font:13px system-ui');
+  } catch (e) {}
+}
+
+/* =====================================================================
    STREAK, VISITS, PROXY, MISC
    ===================================================================== */
 function checkStreak() {
   const today = new Date().toDateString(), last = LS.str('ngg_streak_date', ''); let streak = parseInt(LS.str('ngg_streak', '0'), 10) || 0;
   if (last !== today) { streak = last === new Date(Date.now() - 864e5).toDateString() ? streak + 1 : 1; LS.set('ngg_streak', String(streak)); LS.set('ngg_streak_date', today); }
   const el = $('#streak'); if (streak >= 2) { el.hidden = false; el.textContent = streak + '-day streak'; }
+  return streak;
 }
 function updateVisitorCount() {
   let n = parseInt(LS.str('ngg_views', '0'), 10) || 0;
   try { if (!sessionStorage.getItem('ngg_session')) { n++; LS.set('ngg_views', String(n)); sessionStorage.setItem('ngg_session', '1'); } } catch (e) {}
   $('#stat-views').textContent = n.toLocaleString();
+  return n;
 }
 const PROXY_BASE = 'https://67-blue.vercel.app/api/proxy?url=';
 function proxyLoad(url) {
@@ -2673,7 +2792,7 @@ $('#context-menu').addEventListener('keydown', e => { const items = $$('.ctx-ite
 // "Leave site?" prompt. Browsers write their own wording and only ask after you've clicked or tapped the page.
 addEventListener('beforeunload', e => { if (!confirmLeave || allowLeave) return; e.preventDefault(); e.returnValue = ''; });
 addEventListener('scroll', () => $('#back-to-top').classList.toggle('visible', scrollY > 600), { passive: true });
-addEventListener('resize', () => { resizeCanvas(); if (!isPerfMode) startBg(currentBg); });
+addEventListener('resize', () => { resizeCanvas(); if (!isPerfMode) startBg(bgNow()); });
 ['mousemove', 'keydown', 'scroll', 'click', 'touchstart'].forEach(ev => document.addEventListener(ev, resetInactivity, { passive: true }));
 
 /* =====================================================================
@@ -2687,7 +2806,8 @@ async function init() {
   resizeCanvas();
   applyTabOrder(); makeReorderable($('#sidebar'), '.nav-item', innerWidth > 900); makeReorderable($('#tab-order-list'), '.order-item', true);
   $$('#sidebar .nav-item').forEach(b => { if (!LOCKED_TABS.includes(b.dataset.page)) b.draggable = true; });
-  buildSettingsUI(); renderChangelog(); initAnnouncement(); checkStreak(); updateVisitorCount();
+  buildSettingsUI(); renderChangelog(); initAnnouncement(); const streakNow = checkStreak(), viewsNow = updateVisitorCount();
+  consoleHello(); setTimeout(() => { checkMilestones(viewsNow, streakNow); checkTimeEggs(); secret(null); }, 1500);
   navigate(currentPage, false);
   renderAll(); // first paint with what we know
   try { await Off.init(); } catch (e) { console.warn(e); }
@@ -2695,7 +2815,7 @@ async function init() {
   renderAll(); renderCustomGamesList(); if (currentPage === 'offline') renderOffline();
   checkSyncHash(); checkOfficialSite(); updateNavbarInfo(); setInterval(updateNavbarInfo, 15000);
   resetInactivity(); requestAnimationFrame(monitorFPS); setTimeout(() => { fps.ready = true; }, 4000);
-  if (!isPerfMode) startBg(currentBg);
+  if (!isPerfMode) startBg(bgNow());
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 

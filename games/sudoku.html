@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Sudoku</title>
+<!-- Sudoku, an NGG original (Nolan's and Grayson's Games). Every puzzle is generated on the spot and has exactly one solution. -->
+<style>
+  :root { --bg:#f3f1ec; --paper:#fffdf8; --ink:#1d2433; --given:#1d2433; --entry:#2856d8; --muted:#7a7f8c; --thin:#d5d2c9; --thick:#1d2433; --hi:#e9eefc; --same:#cdd9fb; --sel:#a9c0fa; --bad:#d8283c; --panel:#e6e3db; }
+  @media (prefers-color-scheme:dark) { :root { --bg:#14171f; --paper:#1c202b; --ink:#e7e9ef; --given:#e7e9ef; --entry:#7ea2ff; --muted:#8a90a0; --thin:#2d3241; --thick:#aab1c4; --hi:#232a3b; --same:#2c3a5c; --sel:#3a5394; --bad:#ff5c6c; --panel:#262b38; } }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:15px/1.3 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:12px; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  header, .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; }
+  .seg { display:flex; background:var(--panel); border-radius:10px; padding:3px; }
+  .seg button, .btn { font:inherit; color:var(--muted); background:none; border:0; padding:7px 12px; border-radius:8px; cursor:pointer; }
+  .seg button[aria-pressed="true"] { background:var(--paper); color:var(--ink); }
+  .btn { background:var(--panel); color:var(--ink); }
+  .btn[aria-pressed="true"] { background:var(--entry); color:#fff; }
+  #info { display:flex; gap:16px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  #info b { color:var(--ink); }
+  #grid { --s:min(10.4vw, calc((100vh - 260px) / 9), 58px); display:grid; grid-template-columns:repeat(9, var(--s)); background:var(--paper); border:2px solid var(--thick); border-radius:6px; overflow:hidden; }
+  .cell { width:var(--s); height:var(--s); display:flex; align-items:center; justify-content:center; font-size:calc(var(--s) * .56); border-right:1px solid var(--thin); border-bottom:1px solid var(--thin); position:relative; cursor:pointer; color:var(--entry); }
+  .cell:nth-child(9n) { border-right:0; }
+  .cell.br { border-right:2px solid var(--thick); }
+  .cell.bb { border-bottom:2px solid var(--thick); }
+  .cell.g { color:var(--given); font-weight:650; }
+  .cell.hi { background:var(--hi); }
+  .cell.same { background:var(--same); }
+  .cell.sel { background:var(--sel); }
+  .cell.bad { color:var(--bad); }
+  .notes { position:absolute; inset:2px; display:grid; grid-template-columns:repeat(3, 1fr); font-size:calc(var(--s) * .22); color:var(--muted); line-height:1; }
+  .notes span { display:flex; align-items:center; justify-content:center; }
+  #pad { display:grid; grid-template-columns:repeat(9, 1fr); gap:6px; width:calc(var(--s, 46px) * 9); max-width:96vw; }
+  #pad button { font:inherit; font-size:22px; padding:10px 0; border-radius:10px; border:0; background:var(--paper); color:var(--ink); cursor:pointer; box-shadow:0 1px 0 var(--thin); }
+  #pad button:disabled { opacity:.3; cursor:default; }
+  #done { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.35); }
+  #done.show { display:flex; }
+  #done div { background:var(--paper); padding:24px 28px; border-radius:16px; text-align:center; max-width:320px; }
+  #done h2 { margin:0 0 6px; }
+  #done p { margin:0 0 16px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="seg" role="group" aria-label="Difficulty" id="levels">
+    <button data-l="easy">Easy</button>
+    <button data-l="medium">Medium</button>
+    <button data-l="hard">Hard</button>
+  </div>
+  <button class="btn" id="new">New puzzle</button>
+</header>
+<div id="info"><span>Time <b id="time">0:00</b></span><span>Mistakes <b id="mist">0</b></span></div>
+<div id="grid" role="grid" aria-label="Sudoku grid"></div>
+<div class="bar">
+  <button class="btn" id="notes" aria-pressed="false" title="Pencil marks (P)">✎ Notes</button>
+  <button class="btn" id="erase" title="Erase (Backspace)">Erase</button>
+  <button class="btn" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+  <button class="btn" id="hint" title="Fill in one square">Hint</button>
+</div>
+<div id="pad"></div>
+<div id="done" role="dialog" aria-modal="true"><div><h2>Solved</h2><p id="donetext"></p><button class="btn" id="again">Next puzzle</button></div></div>
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const CLUES = { easy: 40, medium: 32, hard: 26 };
+  let level = 'easy', puzzle, solution, board, notes, given, sel = -1, noteMode = false, mistakes = 0, history = [], t0 = 0, elapsed = 0, timer, solved = false;
+  try { level = localStorage.getItem('ngg_sudoku_level') || 'easy'; if (!CLUES[level]) level = 'easy'; } catch (e) {}
+
+  // ---- generator: fill a grid at random, then take numbers away while the answer stays unique ----
+  const row = i => (i / 9) | 0, col = i => i % 9, box = i => ((row(i) / 3) | 0) * 3 + ((col(i) / 3) | 0);
+  const PEERS = Array.from({ length: 81 }, (_, i) => { const s = new Set(); for (let j = 0; j < 81; j++) if (j !== i && (row(j) === row(i) || col(j) === col(i) || box(j) === box(i))) s.add(j); return [...s]; });
+  function candidates(g, i) { let m = 0x3fe; for (const j of PEERS[i]) if (g[j]) m &= ~(1 << g[j]); return m; }
+  function bits(m) { const out = []; for (let d = 1; d <= 9; d++) if (m & (1 << d)) out.push(d); return out; }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function solveCount(g, limit) {
+    let best = -1, bestN = 10, bestM = 0;
+    for (let i = 0; i < 81; i++) if (!g[i]) { const m = candidates(g, i), n = bits(m).length; if (n < bestN) { best = i; bestN = n; bestM = m; if (n <= 1) break; } }
+    if (best < 0) return 1;
+    if (bestN === 0) return 0;
+    let count = 0;
+    for (const d of bits(bestM)) { g[best] = d; count += solveCount(g, limit - count); if (count >= limit) break; }
+    g[best] = 0; return count;
+  }
+  function fill(g) {
+    let best = -1, bestN = 10, bestM = 0;
+    for (let i = 0; i < 81; i++) if (!g[i]) { const m = candidates(g, i), n = bits(m).length; if (n < bestN) { best = i; bestN = n; bestM = m; } }
+    if (best < 0) return true;
+    for (const d of shuffle(bits(bestM))) { g[best] = d; if (fill(g)) return true; }
+    g[best] = 0; return false;
+  }
+  function generate(clues) {
+    const full = new Array(81).fill(0); fill(full);
+    const p = full.slice();
+    let filled = 81;
+    for (const i of shuffle([...Array(81).keys()])) {
+      if (filled <= clues) break;
+      const keep = p[i]; p[i] = 0;
+      if (solveCount(p.slice(), 2) !== 1) p[i] = keep; else filled--;
+    }
+    return { puzzle: p, solution: full };
+  }
+
+  // ---- UI ----
+  const grid = $('#grid'), pad = $('#pad');
+  for (let i = 0; i < 81; i++) {
+    const c = document.createElement('div'); c.className = 'cell'; c.dataset.i = i; c.setAttribute('role', 'gridcell');
+    if (col(i) === 2 || col(i) === 5) c.classList.add('br');
+    if (row(i) === 2 || row(i) === 5) c.classList.add('bb');
+    grid.appendChild(c);
+  }
+  for (let d = 1; d <= 9; d++) { const b = document.createElement('button'); b.textContent = d; b.dataset.d = d; pad.appendChild(b); }
+  const cellEl = i => grid.children[i];
+
+  function fmt(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function tick() { $('#time').textContent = fmt(Math.floor((elapsed + (t0 ? Date.now() - t0 : 0)) / 1000)); }
+  function newPuzzle() {
+    const g = generate(CLUES[level]);
+    puzzle = g.puzzle; solution = g.solution; board = puzzle.slice(); given = puzzle.map(Boolean);
+    notes = Array.from({ length: 81 }, () => new Set());
+    sel = -1; mistakes = 0; history = []; solved = false; elapsed = 0; t0 = Date.now();
+    clearInterval(timer); timer = setInterval(tick, 500); tick();
+    document.querySelectorAll('#levels button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === level));
+    $('#done').classList.remove('show');
+    render();
+  }
+  function render() {
+    const v = sel >= 0 ? board[sel] : 0;
+    for (let i = 0; i < 81; i++) {
+      const c = cellEl(i);
+      c.className = 'cell' + (col(i) === 2 || col(i) === 5 ? ' br' : '') + (row(i) === 2 || row(i) === 5 ? ' bb' : '');
+      if (given[i]) c.classList.add('g');
+      if (sel >= 0 && (row(i) === row(sel) || col(i) === col(sel) || box(i) === box(sel))) c.classList.add('hi');
+      if (v && board[i] === v) c.classList.add('same');
+      if (i === sel) c.classList.add('sel');
+      if (board[i] && !given[i] && board[i] !== solution[i]) c.classList.add('bad');
+      if (board[i]) c.textContent = board[i];
+      else if (notes[i].size) c.innerHTML = '<div class="notes">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<span>${notes[i].has(d) ? d : ''}</span>`).join('') + '</div>';
+      else c.textContent = '';
+    }
+    for (const b of pad.children) { const d = +b.dataset.d; b.disabled = board.filter(x => x === d).length >= 9 && board.every((x, i) => x !== d || x === solution[i]); }
+    $('#mist').textContent = mistakes;
+  }
+  function snapshot() { history.push({ board: board.slice(), notes: notes.map(s => new Set(s)) }); if (history.length > 200) history.shift(); }
+  function enter(d) {
+    if (sel < 0 || given[sel] || solved) return;
+    snapshot();
+    if (noteMode) { if (board[sel]) return; notes[sel].has(d) ? notes[sel].delete(d) : notes[sel].add(d); }
+    else {
+      board[sel] = board[sel] === d ? 0 : d; notes[sel].clear();
+      if (board[sel]) {
+        if (board[sel] !== solution[sel]) mistakes++;
+        else for (const j of PEERS[sel]) notes[j].delete(d);
+      }
+    }
+    render(); checkDone();
+  }
+  function erase() { if (sel < 0 || given[sel] || solved) return; snapshot(); board[sel] = 0; notes[sel].clear(); render(); }
+  function undo() { const h = history.pop(); if (!h) return; board = h.board; notes = h.notes; render(); }
+  function hint() {
+    if (solved) return;
+    const empty = []; for (let i = 0; i < 81; i++) if (board[i] !== solution[i]) empty.push(i);
+    if (!empty.length) return;
+    const i = sel >= 0 && board[sel] !== solution[sel] ? sel : empty[Math.floor(Math.random() * empty.length)];
+    snapshot(); board[i] = solution[i]; notes[i].clear(); given[i] = true; sel = i; render(); checkDone();
+  }
+  function checkDone() {
+    if (!board.every((v, i) => v === solution[i])) return;
+    solved = true; elapsed += Date.now() - t0; t0 = 0; clearInterval(timer); tick();
+    const secs = Math.floor(elapsed / 1000), key = 'ngg_sudoku_best_' + level;
+    let best = 0; try { best = +localStorage.getItem(key) || 0; if (!best || secs < best) localStorage.setItem(key, secs); } catch (e) {}
+    $('#donetext').textContent = `${level[0].toUpperCase() + level.slice(1)} puzzle in ${fmt(secs)} with ${mistakes} mistake${mistakes === 1 ? '' : 's'}.` + (!best || secs < best ? ' New best time!' : ` Your best is ${fmt(best)}.`);
+    $('#done').classList.add('show');
+  }
+
+  grid.addEventListener('click', e => { const c = e.target.closest('.cell'); if (!c) return; sel = +c.dataset.i; render(); });
+  pad.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) enter(+b.dataset.d); });
+  $('#notes').addEventListener('click', () => { noteMode = !noteMode; $('#notes').setAttribute('aria-pressed', noteMode); });
+  $('#erase').addEventListener('click', erase);
+  $('#undo').addEventListener('click', undo);
+  $('#hint').addEventListener('click', hint);
+  $('#new').addEventListener('click', newPuzzle);
+  $('#again').addEventListener('click', newPuzzle);
+  document.querySelectorAll('#levels button').forEach(b => b.addEventListener('click', () => { level = b.dataset.l; try { localStorage.setItem('ngg_sudoku_level', level); } catch (e) {} newPuzzle(); }));
+  document.addEventListener('visibilitychange', () => { if (solved) return; if (document.hidden && t0) { elapsed += Date.now() - t0; t0 = 0; } else if (!document.hidden && !t0) t0 = Date.now(); });
+  addEventListener('keydown', e => {
+    if (e.key >= '1' && e.key <= '9') { enter(+e.key); return; }
+    if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { erase(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { undo(); e.preventDefault(); return; }
+    if (e.key === 'p' || e.key === 'P' || e.key === 'n' || e.key === 'N') { $('#notes').click(); return; }
+    const mv = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (mv) { e.preventDefault(); if (sel < 0) sel = 40; else { const n = sel + mv; if (n >= 0 && n < 81 && !(mv === 1 && col(sel) === 8) && !(mv === -1 && col(sel) === 0)) sel = n; } render(); }
+  });
+  newPuzzle();
+})();
+</script>
+</body>
+</html>

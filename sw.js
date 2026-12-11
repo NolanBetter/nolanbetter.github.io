@@ -4,7 +4,7 @@
       saves any extra files those games load while you play them online.
    3. Still routes Scramjet proxy traffic for the v1.8.3 build, like before.
 */
-const SHELL_CACHE = 'ngg-shell-v1.9.2';
+const SHELL_CACHE = 'ngg-shell-v1.9.3';
 const ASSET_CACHE = 'ngg-assets-v1';
 const GAME_CACHE = 'ngg-g:';            // one cache per saved game, e.g. "ngg-g:games/Slope.html"
 const ASSET_LIMIT = 250;                // cover images and similar
@@ -84,7 +84,7 @@ function relPath(url) {
 const isShell = url => { const p = relPath(url); return p === '' || p === 'index.html'; };
 const isAsset = url =>
   (url.hostname === 'raw.githubusercontent.com' && url.pathname.startsWith('/gn-math/covers/')) ||
-  (url.origin === SCOPE.origin && /^(lib|icons|fonts)\//.test(relPath(url) || ''));
+  (url.origin === SCOPE.origin && /^(lib|icons|fonts|covers)\//.test(relPath(url) || ''));
 
 self.addEventListener('fetch', event => {
   const req = event.request;
