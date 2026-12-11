@@ -645,7 +645,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.9.4</span>
+    <span id="sidebar-version">v1.9.5</span>
   </div>
 </nav>
 
@@ -930,7 +930,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.4</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.5</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1047,7 +1047,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.9.4';
+const VERSION = '1.9.5';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1121,6 +1121,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.9.5', date: '12/11/26', entries: ['Games are in A to Z order, numbers first', 'Cover art for 953 more games, including box art for console games', 'Every game has an icon, which fills the tile when there is no picture'] },
   { version: '1.9.4', date: '12/11/26', entries: ['2,665 more games from the Ultimate Game Stash: Pokemon ROM hacks, FNF mods, Subway Surfers cities, retro console games and lots more. Search for any of them by name', 'They stream their game files, so they need the internet', 'The games grid loads more tiles as you scroll, so it stays fast with thousands of games'] },
   { version: '1.9.3', date: '12/10/26', entries: ['16 new games: Hextris, A Dark Room, Particle Clicker, Chess, Clumsy Bird, Underrun and more open-source games, plus three NGG originals (Minesweeper, Four in a Row and Sudoku). Every one is a single file, so they all work offline', 'Removed 71 games that stopped loading because their file hosts went down or blocked them', 'The holiday theme now runs for all of December, with snow', 'New and Open source filters on the Games page', 'There are 12 secrets hidden on the site. Press ? if you get stuck'] },
   { version: '1.9.2', date: '12/10/26', entries: ['Every setting saves the moment you change it, Custom CSS included', 'Reloading or closing the site asks first so you don\'t lose a game (turn it off in Settings, under Privacy)'] },
