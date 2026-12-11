@@ -2486,7 +2486,8 @@ function openAboutBlank() {
   if (IS_HTTP) fetch(location.href.split('#')[0]).then(r => r.text()).then(write).catch(() => write(document.documentElement.outerHTML)); else write('<!DOCTYPE html>' + document.documentElement.outerHTML);
 }
 function openBlob() { window.open(URL.createObjectURL(new Blob(['<!DOCTYPE html>' + document.documentElement.outerHTML], { type: 'text/html' })), '_blank'); }
-function checkOfficialSite() { if (!IS_HTTP) return; if (!OFFICIAL.includes(location.hostname)) toast('This is an unofficial copy. The real site is nolangraysongames.com', 'error'); }
+const OFFICIAL_DOMAINS = ['funnysmp.org']; // these and every subdomain under them count as official
+function checkOfficialSite() { if (!IS_HTTP) return; const h = location.hostname; if (!OFFICIAL.includes(h) && !OFFICIAL_DOMAINS.some(d => h === d || h.endsWith('.' + d))) toast('This is an unofficial copy. The real site is nolangraysongames.com', 'error'); }
 function initAnnouncement() { if (!ANNOUNCEMENT_MESSAGE || LS.str('ngg_banner_closed', '') === ANNOUNCEMENT_MESSAGE) return; $('#announcement-text').textContent = ANNOUNCEMENT_MESSAGE; $('#announcement-banner').classList.add('visible'); }
 function openRandomGame() { const list = getAllGames().filter(g => Off.canPlay(g)); if (!list.length) { toast('No games can open right now', 'error'); return; } const g = list[Math.floor(Math.random() * list.length)]; playSound('pop'); openGame(g); }
 
