@@ -5391,7 +5391,7 @@ function openRandomGame() { const list = getAllGames().filter(g => Off.canPlay(g
 // Paste these two values from the Firebase console (Project settings, General, Your apps, Web app).
 // They are public on purpose: every visitor's browser needs them, and the rules decide what anyone can do.
 // With them empty, everything below stays off and the site works as before.
-const FIREBASE = { apiKey: '', databaseURL: '' };
+const FIREBASE = { apiKey: 'AIzaSyA5MYsnqyhUXG8BGAX04I-byxKQNyl1I3E', databaseURL: 'https://nolangraysongames-f850a-default-rtdb.firebaseio.com' };
 const Cloud = (() => {
   const DB = String(FIREBASE.databaseURL || '').trim().replace(/\/+$/, ''), KEY = String(FIREBASE.apiKey || '').trim();
   const on = /^https:\/\/[^/?#]+$/.test(DB) && !!KEY;
