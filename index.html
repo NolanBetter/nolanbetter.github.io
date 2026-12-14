@@ -20,7 +20,7 @@
    ============================================================ */
 :root{
   --bg:#17121f;--text:#eeeaf6;--accent:#8366ff;--accent2:#33d4ee;--on-accent:#ffffff;--gold:#ffcf3a;
-  --danger:#ff6b6b;--ok:#4ad68a;
+  --danger:#ff6b6b;--ok:#4ad68a;--warn:#ffa23a;
   --cyan:#22e1ff;--magenta:#ff2bd6;
   --top-h:60px;--side-w:228px;
   --r-sm:6px;--r-md:10px;--r-lg:16px;
@@ -361,6 +361,14 @@ body.bulk-mode .card .badges{display:none}
 #gm-cr em{font-style:normal;color:var(--text-dim)}
 #gm-bug{gap:5px;padding:0 9px;height:30px;font-variant-numeric:tabular-nums}
 #gm-bug span:empty{display:none}
+/* more than 5 reports in 30 days: orange; more than 30: red */
+#gm-bug.warn{color:var(--warn);border-color:color-mix(in oklab,var(--warn),transparent 50%);background:color-mix(in oklab,var(--warn),transparent 88%)}
+#gm-bug.warn:hover{background:color-mix(in oklab,var(--warn),transparent 78%)}
+#gm-bug.bad{color:var(--danger);border-color:color-mix(in oklab,var(--danger),transparent 45%);background:color-mix(in oklab,var(--danger),transparent 86%)}
+#gm-bug.bad:hover{background:color-mix(in oklab,var(--danger),transparent 76%)}
+.pop-status{display:flex;align-items:center;gap:7px;margin-top:6px}
+.pop-status i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--warn)}
+.pop-status.bad i{background:var(--danger)}
 #ngg-pop{position:fixed;left:0;top:0;z-index:105;width:250px;padding:12px 14px 13px;background:var(--bg2);border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:0 18px 50px -12px rgba(0,0,0,.65);font-size:13px;color:var(--text);pointer-events:none;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .12s,transform .12s,visibility 0s .12s}
 #ngg-pop.show{opacity:1;visibility:visible;transform:none;transition:opacity .12s,transform .12s}
 .pop-title{font-weight:650}
@@ -690,7 +698,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.9.8</span>
+    <span id="sidebar-version">v1.9.9</span>
   </div>
 </nav>
 
@@ -992,7 +1000,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.8</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.9</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1111,7 +1119,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.9.8';
+const VERSION = '1.9.9';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1185,6 +1193,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.9.9', date: '12/14/26', entries: ['The bug button turns orange when a game has more than 5 problem reports in the last 30 days, and red when it has more than 30'] },
   { version: '1.9.8', date: '12/13/26', entries: ['See how everyone rated a game: the number of ratings sits next to the stars, and hovering shows the average and how many people gave each star', 'Report a problem with a game from the game window. Hover the bug button to see the last 30 days of reports', 'Top rated and Most played this week on the home page, and as sorts on the Games page', 'The visit counter counts everyone, on every NGG site', 'Our links can make a random .funnysmp.org link for you'] },
   { version: '1.9.7', date: '12/11/26', entries: ['Games still load on networks that block jsDelivr: their files come from GitHub instead', 'Flash games use NGG\'s own copy of Ruffle when jsDelivr can\'t be reached'] },
   { version: '1.9.6', date: '12/11/26', entries: ['Title-screen pictures for 791 more games, so about two in three games now have a picture'] },
@@ -5464,6 +5473,9 @@ function cloudKey(it) {
   if (!cloudKeys.has(it)) cloudKeys.set(it, it.href.replace(/^games\//, '').replace(/\.html?$/i, '').replace(/\//g, '~').replace(/[^A-Za-z0-9_~-]/g, '_').slice(0, 100) || null);
   return cloudKeys.get(it);
 }
+// How worried the bug button looks: more than 5 reports in the last 30 days is orange, more than 30 is red
+const bugLevel = n => n > 30 ? 'bad' : n > 5 ? 'warn' : '';
+const BUG_LEVEL_TEXT = { warn: 'Some people are having problems with this game', bad: 'Lots of people are having problems with this game' };
 const BUG_TYPES = [['l', "Won't load"], ['c', 'Crashes or freezes'], ['s', 'No sound'], ['k', "Controls don't work"], ['o', 'Something else']];
 const Comm = {
   r: {}, p: {}, rAt: 0, pAt: 0, mean: 3.5, bugs: new Map(), bugLoads: {},
@@ -5603,7 +5615,9 @@ function bugPopHTML(b, inDialog) {
     return `<g><title>${when}: ${n} ${n === 1 ? 'report' : 'reports'}</title><rect x="${x}" y="0" width="${W}" height="${H}" fill="transparent"/>${n ? `<path d="M${x + 1} ${H}V${(H - h + 2).toFixed(1)}q0-2 2-2h2q2 0 2 2V${H}z"/>` : ''}</g>`;
   }).join('');
   const rows = BUG_TYPES.filter(([t]) => b.types[t]).map(([t, l]) => `<div class="pop-row wide"><span>${l}</span><i><u style="width:${(b.types[t] / Math.max(1, b.total) * 100).toFixed(1)}%"></u></i><span>${b.types[t].toLocaleString()}</span></div>`).join('');
+  const lv = bugLevel(b.total);
   return `<div class="pop-big"><b>${b.total.toLocaleString()}</b> <span>${b.total === 1 ? 'bug report' : 'bug reports'} in the last 30 days</span></div>
+${lv ? `<div class="pop-status ${lv}"><i aria-hidden="true"></i>${BUG_LEVEL_TEXT[lv]}</div>` : ''}
 <svg class="pop-graph" viewBox="0 0 240 ${H + 1}" role="img" aria-label="Bug reports per day, last 30 days">${bars}<path class="base" d="M0 ${H + .5}H240"/></svg>
 <div class="pop-axis"><span>30 days ago</span><span>Today</span></div>
 ${b.total ? `<div class="pop-bars">${rows}</div>` : `<div class="pop-note">Nobody has reported a problem${inDialog ? '' : '. Click to report one'}.</div>`}${inDialog ? '' : '<div class="pop-note">Reports disappear after 30 days.</div>'}`;
@@ -5720,8 +5734,10 @@ function updateModalCommunity() {
   const i = Comm.info(k), b = Comm.bugs.get(k);
   cr.dataset.k = bug.dataset.k = k;
   cr.innerHTML = i ? crInner(i) : '<b aria-hidden="true">★</b><em>No ratings</em>'; cr.setAttribute('aria-label', crLabel(i));
+  const lv = bugLevel(b ? b.total : 0);
   $('#gm-bug-n').textContent = b && b.total ? fmtCount(b.total) : '';
-  bug.setAttribute('aria-label', b && b.total ? `Report a problem. ${b.total} ${b.total === 1 ? 'report' : 'reports'} in the last 30 days.` : 'Report a problem');
+  bug.classList.toggle('warn', lv === 'warn'); bug.classList.toggle('bad', lv === 'bad');
+  bug.setAttribute('aria-label', b && b.total ? `Report a problem. ${b.total} ${b.total === 1 ? 'report' : 'reports'} in the last 30 days.${lv ? ' ' + BUG_LEVEL_TEXT[lv] + '.' : ''}` : 'Report a problem');
   if ((!b || Date.now() - b.at > 2 * 6e4) && Off.online) loadBugs(k).then(() => { if (current && cloudKey(current) === k) updateModalCommunity(); }).catch(() => {});
 }
 
