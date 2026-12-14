@@ -1,0 +1,120 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "r": {
+      ".read": true,
+      "$g": {
+        ".validate": "$g.matches(/^[A-Za-z0-9_~-]{1,100}$/)",
+        "s1": {
+          ".write": "auth != null && newData.exists()",
+          ".validate": "newData.isNumber() && ((newData.val() == (data.exists() ? data.val() : 0) + 1 && newData.parent().parent().parent().child('v/' + auth.uid + '/' + $g).val() == 1 && root.child('v/' + auth.uid + '/' + $g).val() != 1) || (data.exists() && newData.val() == data.val() - 1 && root.child('v/' + auth.uid + '/' + $g).val() == 1 && newData.parent().parent().parent().child('v/' + auth.uid + '/' + $g).val() != 1))"
+        },
+        "s2": {
+          ".write": "auth != null && newData.exists()",
+          ".validate": "newData.isNumber() && ((newData.val() == (data.exists() ? data.val() : 0) + 1 && newData.parent().parent().parent().child('v/' + auth.uid + '/' + $g).val() == 2 && root.child('v/' + auth.uid + '/' + $g).val() != 2) || (data.exists() && newData.val() == data.val() - 1 && root.child('v/' + auth.uid + '/' + $g).val() == 2 && newData.parent().parent().parent().child('v/' + auth.uid + '/' + $g).val() != 2))"
+        },
+        "s3": {
+          ".write": "auth != null && newData.exists()",
+          ".validate": "newData.isNumber() && ((newData.val() == (data.exists() ? data.val() : 0) + 1 && newData.parent().parent().parent().child('v/' + auth.uid + '/' + $g).val() == 3 && root.child('v/' + auth.uid + '/' + $g).val() != 3) || (data.exists() && newData.val() == data.val() - 1 && root.child('v/' + auth.uid + '/' + $g).val() == 3 && newData.parent().parent().parent().child('v/' + auth.uid + '/' + $g).val() != 3))"
+        },
+        "s4": {
+          ".write": "auth != null && newData.exists()",
+          ".validate": "newData.isNumber() && ((newData.val() == (data.exists() ? data.val() : 0) + 1 && newData.parent().parent().parent().child('v/' + auth.uid + '/' + $g).val() == 4 && root.child('v/' + auth.uid + '/' + $g).val() != 4) || (data.exists() && newData.val() == data.val() - 1 && root.child('v/' + auth.uid + '/' + $g).val() == 4 && newData.parent().parent().parent().child('v/' + auth.uid + '/' + $g).val() != 4))"
+        },
+        "s5": {
+          ".write": "auth != null && newData.exists()",
+          ".validate": "newData.isNumber() && ((newData.val() == (data.exists() ? data.val() : 0) + 1 && newData.parent().parent().parent().child('v/' + auth.uid + '/' + $g).val() == 5 && root.child('v/' + auth.uid + '/' + $g).val() != 5) || (data.exists() && newData.val() == data.val() - 1 && root.child('v/' + auth.uid + '/' + $g).val() == 5 && newData.parent().parent().parent().child('v/' + auth.uid + '/' + $g).val() != 5))"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "v": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "$g": {
+          ".write": "auth != null && auth.uid == $uid && (newData.exists() || (data.val() == 1 && newData.parent().parent().parent().child('r/' + $g + '/s1').val() == root.child('r/' + $g + '/s1').val() - 1) || (data.val() == 2 && newData.parent().parent().parent().child('r/' + $g + '/s2').val() == root.child('r/' + $g + '/s2').val() - 1) || (data.val() == 3 && newData.parent().parent().parent().child('r/' + $g + '/s3').val() == root.child('r/' + $g + '/s3').val() - 1) || (data.val() == 4 && newData.parent().parent().parent().child('r/' + $g + '/s4').val() == root.child('r/' + $g + '/s4').val() - 1) || (data.val() == 5 && newData.parent().parent().parent().child('r/' + $g + '/s5').val() == root.child('r/' + $g + '/s5').val() - 1))",
+          ".validate": "$g.matches(/^[A-Za-z0-9_~-]{1,100}$/) && newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 == 0 && (newData.val() != 1 || data.val() == 1 || newData.parent().parent().parent().child('r/' + $g + '/s1').val() == (root.child('r/' + $g + '/s1').exists() ? root.child('r/' + $g + '/s1').val() : 0) + 1) && (newData.val() != 2 || data.val() == 2 || newData.parent().parent().parent().child('r/' + $g + '/s2').val() == (root.child('r/' + $g + '/s2').exists() ? root.child('r/' + $g + '/s2').val() : 0) + 1) && (newData.val() != 3 || data.val() == 3 || newData.parent().parent().parent().child('r/' + $g + '/s3').val() == (root.child('r/' + $g + '/s3').exists() ? root.child('r/' + $g + '/s3').val() : 0) + 1) && (newData.val() != 4 || data.val() == 4 || newData.parent().parent().parent().child('r/' + $g + '/s4').val() == (root.child('r/' + $g + '/s4').exists() ? root.child('r/' + $g + '/s4').val() : 0) + 1) && (newData.val() != 5 || data.val() == 5 || newData.parent().parent().parent().child('r/' + $g + '/s5').val() == (root.child('r/' + $g + '/s5').exists() ? root.child('r/' + $g + '/s5').val() : 0) + 1) && (!data.exists() || data.val() != 1 || newData.val() == 1 || newData.parent().parent().parent().child('r/' + $g + '/s1').val() == root.child('r/' + $g + '/s1').val() - 1) && (!data.exists() || data.val() != 2 || newData.val() == 2 || newData.parent().parent().parent().child('r/' + $g + '/s2').val() == root.child('r/' + $g + '/s2').val() - 1) && (!data.exists() || data.val() != 3 || newData.val() == 3 || newData.parent().parent().parent().child('r/' + $g + '/s3').val() == root.child('r/' + $g + '/s3').val() - 1) && (!data.exists() || data.val() != 4 || newData.val() == 4 || newData.parent().parent().parent().child('r/' + $g + '/s4').val() == root.child('r/' + $g + '/s4').val() - 1) && (!data.exists() || data.val() != 5 || newData.val() == 5 || newData.parent().parent().parent().child('r/' + $g + '/s5').val() == root.child('r/' + $g + '/s5').val() - 1)"
+        }
+      }
+    },
+    "b": {
+      ".read": true,
+      "$g": {
+        ".validate": "$g.matches(/^[A-Za-z0-9_~-]{1,100}$/)",
+        "$day": {
+          ".write": "auth != null && !newData.exists() && $day < 'd' + (((now - now % 86400000) / 86400000) - 31)",
+          "n": {
+            ".write": "auth != null && $day == 'd' + ((now - now % 86400000) / 86400000) && newData.exists()",
+            ".validate": "newData.isNumber() && newData.val() == (data.exists() ? data.val() : 0) + 1 && root.child('bu/' + auth.uid + '/' + $g).val() != ((now - now % 86400000) / 86400000) && newData.parent().parent().parent().parent().child('bu/' + auth.uid + '/' + $g).val() == ((now - now % 86400000) / 86400000) && newData.val() == (newData.parent().child('l').exists() ? newData.parent().child('l').val() : 0) + (newData.parent().child('c').exists() ? newData.parent().child('c').val() : 0) + (newData.parent().child('s').exists() ? newData.parent().child('s').val() : 0) + (newData.parent().child('k').exists() ? newData.parent().child('k').val() : 0) + (newData.parent().child('o').exists() ? newData.parent().child('o').val() : 0)"
+          },
+          "l": {
+            ".write": "auth != null && $day == 'd' + ((now - now % 86400000) / 86400000) && newData.exists()",
+            ".validate": "newData.isNumber() && newData.val() == (data.exists() ? data.val() : 0) + 1 && newData.parent().child('n').val() == (data.parent().child('n').exists() ? data.parent().child('n').val() : 0) + 1"
+          },
+          "c": {
+            ".write": "auth != null && $day == 'd' + ((now - now % 86400000) / 86400000) && newData.exists()",
+            ".validate": "newData.isNumber() && newData.val() == (data.exists() ? data.val() : 0) + 1 && newData.parent().child('n').val() == (data.parent().child('n').exists() ? data.parent().child('n').val() : 0) + 1"
+          },
+          "s": {
+            ".write": "auth != null && $day == 'd' + ((now - now % 86400000) / 86400000) && newData.exists()",
+            ".validate": "newData.isNumber() && newData.val() == (data.exists() ? data.val() : 0) + 1 && newData.parent().child('n').val() == (data.parent().child('n').exists() ? data.parent().child('n').val() : 0) + 1"
+          },
+          "k": {
+            ".write": "auth != null && $day == 'd' + ((now - now % 86400000) / 86400000) && newData.exists()",
+            ".validate": "newData.isNumber() && newData.val() == (data.exists() ? data.val() : 0) + 1 && newData.parent().child('n').val() == (data.parent().child('n').exists() ? data.parent().child('n').val() : 0) + 1"
+          },
+          "o": {
+            ".write": "auth != null && $day == 'd' + ((now - now % 86400000) / 86400000) && newData.exists()",
+            ".validate": "newData.isNumber() && newData.val() == (data.exists() ? data.val() : 0) + 1 && newData.parent().child('n').val() == (data.parent().child('n').exists() ? data.parent().child('n').val() : 0) + 1"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "bu": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "$g": {
+          ".write": "auth != null && auth.uid == $uid && newData.exists()",
+          ".validate": "newData.val() == ((now - now % 86400000) / 86400000) && newData.parent().parent().parent().child('b/' + $g + '/d' + ((now - now % 86400000) / 86400000) + '/n').val() == (root.child('b/' + $g + '/d' + ((now - now % 86400000) / 86400000) + '/n').exists() ? root.child('b/' + $g + '/d' + ((now - now % 86400000) / 86400000) + '/n').val() : 0) + 1"
+        }
+      }
+    },
+    "p": {
+      ".read": true,
+      "$day": {
+        ".write": "auth != null && !newData.exists() && $day < 'd' + (((now - now % 86400000) / 86400000) - 31)",
+        "$g": {
+          ".write": "auth != null && $day == 'd' + ((now - now % 86400000) / 86400000) && newData.exists()",
+          ".validate": "$g.matches(/^[A-Za-z0-9_~-]{1,100}$/) && newData.isNumber() && newData.val() == (data.exists() ? data.val() : 0) + 1 && root.child('pu/' + auth.uid + '/' + $g).val() != ((now - now % 86400000) / 86400000) && newData.parent().parent().parent().child('pu/' + auth.uid + '/' + $g).val() == ((now - now % 86400000) / 86400000)"
+        }
+      }
+    },
+    "pu": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "$g": {
+          ".write": "auth != null && auth.uid == $uid && newData.exists()",
+          ".validate": "newData.val() == ((now - now % 86400000) / 86400000) && newData.parent().parent().parent().child('p/d' + ((now - now % 86400000) / 86400000) + '/' + $g).val() == (root.child('p/d' + ((now - now % 86400000) / 86400000) + '/' + $g).exists() ? root.child('p/d' + ((now - now % 86400000) / 86400000) + '/' + $g).val() : 0) + 1"
+        }
+      }
+    },
+    "visits": {
+      ".read": true,
+      ".write": "auth != null",
+      ".validate": "newData.isNumber() && newData.val() == (data.exists() ? data.val() : 0) + 1 && (!root.child('vu/' + auth.uid).exists() || root.child('vu/' + auth.uid).val() < now - 1800000) && newData.parent().child('vu/' + auth.uid).val() == now"
+    },
+    "vu": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid && newData.exists()",
+        ".validate": "newData.val() == now && newData.parent().parent().child('visits').val() == (root.child('visits').exists() ? root.child('visits').val() : 0) + 1"
+      }
+    }
+  }
+}

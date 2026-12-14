@@ -246,9 +246,18 @@ h2.sec .more:hover{color:var(--text)}
 .stars button{width:15px;height:18px;display:grid;place-items:center;color:var(--border-strong);font-size:13px;line-height:1}
 .stars button.on{color:var(--gold)}
 .stars:not(.rated){display:none}
-.card:hover .stars,.card:focus-within .stars{display:inline-flex}
+@media (hover:hover){.card:hover .stars{display:inline-flex}}
+.card:has(:focus-visible) .stars{display:inline-flex}
 .stars:hover button{color:var(--gold)}
 .stars button:hover~button{color:var(--border-strong)}
+.cr{position:relative;z-index:2;flex:none;margin-left:auto;display:inline-flex;align-items:baseline;gap:3px;padding:1px 3px;border-radius:4px;font-size:12px;line-height:1.3;color:var(--text-muted);font-variant-numeric:tabular-nums;cursor:help}
+.cr b{color:var(--gold);font-weight:400}
+.cr span{color:var(--text-dim)}
+.cr span::before{content:'('}
+.cr span::after{content:')'}
+.cr:hover,.cr:focus-visible{background:var(--surface);color:var(--text)}
+.cr.none{display:none}
+.cr:not(.none)+.stars{margin-left:0}
 .card .fav{position:absolute;top:8px;right:8px;z-index:3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in oklab,#000,transparent 45%);color:#fff;opacity:0;transition:opacity .15s}
 .card .fav svg{width:16px;height:16px}
 .card .fav.on{opacity:1;color:var(--gold)}
@@ -348,6 +357,41 @@ body.bulk-mode .card .badges{display:none}
 #gm-actions{margin-left:auto;display:flex;align-items:center;gap:4px;flex:none}
 #gm-actions .btn.icon{width:34px;height:34px}
 #gm-save.saved{color:var(--ok)}
+#gm-cr{margin-left:0;padding:3px 6px;font-size:13px}
+#gm-cr em{font-style:normal;color:var(--text-dim)}
+#gm-bug{gap:5px;padding:0 9px;height:30px;font-variant-numeric:tabular-nums}
+#gm-bug span:empty{display:none}
+#ngg-pop{position:fixed;left:0;top:0;z-index:105;width:250px;padding:12px 14px 13px;background:var(--bg2);border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:0 18px 50px -12px rgba(0,0,0,.65);font-size:13px;color:var(--text);pointer-events:none;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .12s,transform .12s,visibility 0s .12s}
+#ngg-pop.show{opacity:1;visibility:visible;transform:none;transition:opacity .12s,transform .12s}
+.pop-title{font-weight:650}
+.pop-big{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
+.pop-big b{font-size:26px;font-weight:760;line-height:1;font-variant-numeric:tabular-nums}
+.pop-big span{color:var(--text-muted)}
+.pop-big .pop-stars{font-size:15px;letter-spacing:1px;color:transparent;background:linear-gradient(90deg,var(--gold) var(--v),var(--border-strong) var(--v));-webkit-background-clip:text;background-clip:text}
+.pop-sub{color:var(--text-muted);margin-top:4px}
+.pop-bars{margin-top:10px;display:grid;gap:5px}
+.pop-row{display:grid;grid-template-columns:30px 1fr 36px;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.pop-row.wide{grid-template-columns:118px 1fr 28px}
+.pop-row i{height:6px;border-radius:3px;background:var(--surface);overflow:hidden}
+.pop-row u{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.pop-row.wide u{background:var(--accent)}
+.pop-row span:last-child{text-align:right;color:var(--text)}
+.pop-note{color:var(--text-dim);font-size:12px;margin-top:10px}
+.pop-graph{display:block;width:100%;height:auto;margin-top:12px}
+.pop-graph path{fill:var(--accent)}
+.pop-graph path.base{fill:none;stroke:var(--border-strong);stroke-width:1}
+.pop-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--text-dim);margin-top:3px}
+.bug-summary{padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);font-size:13px}
+.bug-summary .pop-row i{background:var(--bg2)}
+.bug-q{font-weight:650;margin:16px 0 8px}
+.bug-types{display:flex;flex-wrap:wrap;gap:8px}
+.bug-fine{color:var(--text-dim);font-size:12.5px;margin-top:12px}
+.rand-link{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;padding:16px 18px;margin-bottom:22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md)}
+.rand-link .rl-text{flex:1 1 260px;min-width:0}
+.rand-link h2.sec{margin-bottom:4px}
+.rand-link p{font-size:13.5px;color:var(--text-muted)}
+.rl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rl-url{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);user-select:all;overflow-wrap:anywhere}
 #gm-body{position:relative;flex:1;background:#000}
 #game-modal-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;transition:opacity .25s}
 #game-modal-frame.ready{opacity:1}
@@ -531,7 +575,7 @@ body.season-aprilfools{transform:rotate(180deg)}
   #gm-actions .wide{display:none}
   #game-modal{padding:0}
   #game-modal-content{width:100%;height:100%;border-radius:0;border:0}
-  #gm-rate{display:none}
+  #gm-rate,#gm-cr{display:none}
 }
 @media (max-width:520px){
   .toolbar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}
@@ -573,6 +617,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="m3.5 7.5 8.5 4 8.5-4M12 11.5v9"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><path d="M9 7.5V6.5a3 3 0 0 1 6 0v1"/><rect x="7" y="7.5" width="10" height="12.5" rx="5"/><path d="M12 11.5V20M7 13H3.5M20.5 13H17M7.3 17l-2.8 2M16.7 17l2.8 2M7.5 9 5 6.5M16.5 9 19 6.5"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4v4.5H8M12 7.5V12l3 2"/></symbol>
@@ -645,7 +690,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.9.7</span>
+    <span id="sidebar-version">v1.9.8</span>
   </div>
 </nav>
 
@@ -669,7 +714,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
     <div id="hero-facts">
       <div><b id="stat-games">0</b> games</div>
       <div><b id="stat-sites">0</b> websites</div>
-      <div>Visit number <b id="stat-views">0</b></div>
+      <div id="views-fact">Visit number <b id="stat-views">0</b></div>
       <div id="streak" hidden></div>
     </div>
   </div>
@@ -678,6 +723,14 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
       <div class="shelf" id="recent-shelf">
         <h2 class="sec">Continue playing <a href="#" class="more" data-action="clear-recent-home" id="recent-clear-link" hidden>Clear</a></h2>
         <div class="shelf-row" id="recently-list"></div>
+      </div>
+      <div class="shelf" id="top-shelf" hidden>
+        <h2 class="sec">Top rated <a href="#" class="more" data-action="sort-games" data-sort="top">See more</a></h2>
+        <div class="shelf-row" id="top-grid"></div>
+      </div>
+      <div class="shelf" id="played-shelf" hidden>
+        <h2 class="sec">Most played this week <a href="#" class="more" data-action="sort-games" data-sort="played">See more</a></h2>
+        <div class="shelf-row" id="played-grid"></div>
       </div>
       <div class="shelf">
         <h2 class="sec">Quick picks <a href="#" class="more" data-action="nav" data-page="games">All games</a></h2>
@@ -724,7 +777,9 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
     </div>
     <select class="select" id="games-sort" aria-label="Sort">
       <option value="alpha">A to Z</option>
-      <option value="rating">Top rated</option>
+      <option value="top" data-cloud>Top rated</option>
+      <option value="played" data-cloud>Most played this week</option>
+      <option value="rating">My ratings</option>
       <option value="recent">Recently played</option>
     </select>
     <div class="seg" role="group" aria-label="View">
@@ -761,6 +816,13 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 </section>
 <section id="page-ourlinks" class="page" aria-label="Our links">
   <div class="page-head"><h1>Our links</h1><p>Official NGG mirrors. If one is blocked, try the next.</p></div>
+  <div class="rand-link">
+    <div class="rl-text"><h2 class="sec">Make your own link</h2><p>Every name that ends in .funnysmp.org opens NGG. Press New for a random one you can share.</p></div>
+    <div class="rl-row"><code class="rl-url" id="rl-url">funnysmp.org</code>
+      <button class="btn sm" data-action="rl-new"><svg class="i"><use href="#i-dice"/></svg>New</button>
+      <button class="btn sm" data-action="rl-copy"><svg class="i"><use href="#i-copy"/></svg>Copy</button>
+      <button class="btn sm primary" data-action="rl-open"><svg class="i"><use href="#i-ext"/></svg>Open</button></div>
+  </div>
   <div class="links" id="ourlinks-grid"></div>
 </section>
 <section id="page-other" class="page" aria-label="Other">
@@ -930,7 +992,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.7</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.8</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -951,6 +1013,8 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
       <span id="gm-title">Game</span>
       <span id="gm-kind"></span>
       <div id="gm-rate" aria-label="Rate this game"></div>
+      <button type="button" class="cr" id="gm-cr" data-pop="r" hidden></button>
+      <button type="button" class="btn ghost sm" id="gm-bug" data-action="modal-bug" data-pop="b" hidden aria-label="Report a problem"><svg class="i"><use href="#i-bug"/></svg><span id="gm-bug-n"></span></button>
       <div id="gm-actions">
         <button class="btn ghost icon game-only" id="modal-fav-btn" data-action="modal-fav" title="Favorite" aria-label="Favorite"><svg class="i"><use href="#i-star"/></svg></button>
         <button class="btn ghost icon game-only" id="modal-note-btn" data-action="modal-note" title="Notes" aria-label="Notes"><svg class="i"><use href="#i-note"/></svg></button>
@@ -1047,7 +1111,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.9.7';
+const VERSION = '1.9.8';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1121,6 +1185,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.9.8', date: '12/13/26', entries: ['See how everyone rated a game: the number of ratings sits next to the stars, and hovering shows the average and how many people gave each star', 'Report a problem with a game from the game window. Hover the bug button to see the last 30 days of reports', 'Top rated and Most played this week on the home page, and as sorts on the Games page', 'The visit counter counts everyone, on every NGG site', 'Our links can make a random .funnysmp.org link for you'] },
   { version: '1.9.7', date: '12/11/26', entries: ['Games still load on networks that block jsDelivr: their files come from GitHub instead', 'Flash games use NGG\'s own copy of Ruffle when jsDelivr can\'t be reached'] },
   { version: '1.9.6', date: '12/11/26', entries: ['Title-screen pictures for 791 more games, so about two in three games now have a picture'] },
   { version: '1.9.5', date: '12/11/26', entries: ['Games are in A to Z order, numbers first', 'Cover art for 953 more games, including box art for console games', 'Every game has an icon, which fills the tile when there is no picture'] },
@@ -4359,7 +4424,7 @@ function cardHTML(it) {
   return `<div class="${cls.join(' ')}" data-id="${esc(id)}"${gameNotes[id] ? ` title="Note: ${esc(gameNotes[id].slice(0, 120))}"` : ''}>
 <button class="play" aria-label="Play ${esc(it.name)}"></button>${coverHTML(it)}<div class="badges">${badges.join('')}</div><span class="check">${icon('check')}</span>
 <button class="fav${fav ? ' on' : ''}" aria-label="${fav ? 'Remove from favorites' : 'Add to favorites'}" aria-pressed="${fav}">${icon('star')}</button>
-<div class="card-meta"><div class="card-title" title="${esc(it.name)}">${esc(it.name)}</div><div class="card-sub"><span class="tags">${esc(tags || (it.kind === 'eagler' ? 'Eaglercraft' : 'Game'))}</span>${starsHTML(id)}</div></div></div>`;
+<div class="card-meta"><div class="card-title" title="${esc(it.name)}">${esc(it.name)}</div><div class="card-sub"><span class="tags">${esc(tags || (it.kind === 'eagler' ? 'Eaglercraft' : 'Game'))}</span>${crHTML(it)}${starsHTML(id)}</div></div></div>`;
 }
 function linkHTML(item, prefix) {
   const id = prefix + item.href, fav = favorites.includes(id), local = item.kind === 'eagler';
@@ -4388,6 +4453,8 @@ function filteredGames() {
   list = list.slice();
   if (currentSort === 'alpha' || currentSort === 'default') list.sort(byName);
   else if (currentSort === 'rating') list.sort((a, b) => (ratings[getGameId(b)] || 0) - (ratings[getGameId(a)] || 0));
+  else if (currentSort === 'top') { const sc = new Map(list.map(g => [g, Comm.score(cloudKey(g))])); list.sort((a, b) => sc.get(b) - sc.get(a) || byName(a, b)); }
+  else if (currentSort === 'played') list.sort((a, b) => Comm.plays(cloudKey(b)) - Comm.plays(cloudKey(a)) || byName(a, b));
   else if (currentSort === 'recent') { const idx = h => { const i = recentlyPlayed.findIndex(r => r.href === h); return i < 0 ? 1e9 : i; }; list.sort((a, b) => idx(a.href) - idx(b.href)); }
   return list;
 }
@@ -4429,6 +4496,7 @@ function renderShelves() {
   $('#featured-grid').innerHTML = FEATURED.map(findPlayable).filter(Boolean).map(cardHTML).join('');
   const orig = BASE_GAMES.filter(g => g.orig);
   $('#originals-grid').innerHTML = orig.map(cardHTML).join('');
+  renderCommunityShelves();
 }
 function renderEagler() {
   renderLinks('eaglercraft-grid', EAGLER_LOCAL, 'link:');
@@ -4476,8 +4544,9 @@ async function openGame(it, mode) {
   trackPlay(it);
   if (mode === 'newtab' || mode === 'aboutblank') {
     const embedded = it.isCustom || EMBEDS.has(it.href) || (!CAN_CACHE && Off.saved.has(it.href));
-    if (mode === 'newtab' && !embedded) { window.open(siteUrl(it.href), '_blank'); return; }
+    if (mode === 'newtab' && !embedded) { watchPlay(it, window.open(siteUrl(it.href), '_blank')); return; }
     const w = window.open('about:blank', '_blank'); if (!w) { toast('Your browser blocked the new tab. Allow pop-ups for this site.', 'error'); return; }
+    watchPlay(it, w);
     try {
       const html = embedded ? await Off.storedHtml(it) : await (await fetch(siteUrl(it.href))).text();
       const base = embedded ? '' : `<base href="${esc(siteUrl(it.href))}">`;
@@ -4520,7 +4589,8 @@ async function openGameModal(it) {
   const kind = it.isCustom ? 'Imported' : it.kind === 'eagler' ? 'Eaglercraft' : it.by ? `By ${it.by}, ${it.lic}` : it.orig ? 'NGG original' : 'Game';
   $('#gm-title').textContent = it.name; $('#gm-kind').textContent = kind;
   $('#game-modal').classList.remove('site-mode'); $$('#game-modal .game-only').forEach(b => b.hidden = false);
-  updateModalFav(); updateModalRate(); updateModalNote(); updateModalSave();
+  updateModalFav(); updateModalRate(); updateModalNote(); updateModalSave(); updateModalCommunity();
+  modalOpenedAt = Date.now(); watchPlay(it, null);
   $('#gm-loading-text').textContent = (it.size || 0) > 3e6 ? `Loading ${fmtBytes(it.size)}. Big builds take a few seconds.` : 'Loading';
   $('#game-modal').classList.add('open'); document.body.classList.add('modal-open');
   document.title = it.name + ' | NGG';
@@ -4536,7 +4606,7 @@ async function openGameModal(it) {
 function openSiteModal(item) {
   current = Object.assign({}, item, { isSite: true }); lastFocus = document.activeElement;
   $('#gm-title').textContent = item.name; $('#gm-kind').textContent = domainOf(item.href);
-  $$('#game-modal .game-only').forEach(b => b.hidden = true); $('#gm-rate').innerHTML = '';
+  $$('#game-modal .game-only').forEach(b => b.hidden = true); $('#gm-rate').innerHTML = ''; updateModalCommunity();
   $('#game-modal').classList.add('open'); document.body.classList.add('modal-open');
   loadIntoFrame(item.href);
 }
@@ -4545,7 +4615,7 @@ function closeGameModal() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   $('#game-modal').classList.remove('open', 'full'); document.body.classList.remove('modal-open');
   const { old, f } = freshFrame(); old.replaceWith(f);
-  current = null; clearTimeout(completeTimer);
+  current = null; clearTimeout(completeTimer); Pop.hide();
   document.title = "Nolan & Grayson's Games"; playSound('close');
   if (lastFocus && lastFocus.focus) lastFocus.focus();
   resetInactivity();
@@ -4583,7 +4653,7 @@ function setRating(id, n) {
   if (ratings[id] === n) delete ratings[id]; else ratings[id] = n;
   LS.set('ngg_ratings', ratings);
   $$(`[data-id="${CSS.escape(id)}"] .stars`).forEach(s => { const r = ratings[id] || 0; s.classList.toggle('rated', !!r); s.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i < r)); });
-  updateModalRate();
+  updateModalRate(); votesChanged();
   if (currentFilter === 'rated' || currentSort === 'rating') renderGames();
   toast(ratings[id] ? `Rated ${ratings[id]} of 5` : 'Rating cleared');
 }
@@ -4792,7 +4862,7 @@ async function bulkAction(kind) {
   if (!bulkSelected.size) { toast('Select some games first. Click their tiles.', 'error'); return; }
   const ids = [...bulkSelected], n = ids.length;
   if (kind === 'fav') { ids.forEach(id => { if (!favorites.includes(id)) favorites.push(id); }); LS.set('ngg_favs', favorites); renderGames(); renderFavorites(); toast(`Added ${n} games to favorites`); }
-  if (kind === 'rate') { const r = await askRating(n + ' games'); if (r) { ids.forEach(id => ratings[id] = r); LS.set('ngg_ratings', ratings); renderGames(); toast(`Rated ${n} games ${r} of 5`); } }
+  if (kind === 'rate') { const r = await askRating(n + ' games'); if (r) { ids.forEach(id => ratings[id] = r); LS.set('ngg_ratings', ratings); votesChanged(); renderGames(); toast(`Rated ${n} games ${r} of 5`); } }
   if (kind === 'collect') openCollectionsModal(null, ids);
   if (kind === 'save') { for (const id of ids) { const it = itemById(id); if (it && !Off.isAvailable(it)) await Off.save(it); } }
 }
@@ -5110,7 +5180,7 @@ function applyImported(d) {
   if (Array.isArray(d.secrets)) { secretsFound = d.secrets.filter(x => SECRETS[x]); LS.set('ngg_secrets', secretsFound); }
   if (d.retro) { LS.set('ngg_egg_retro', 'true'); buildThemeGrid(); }
   if (Array.isArray(d.favorites)) { favorites = d.favorites; LS.set('ngg_favs', favorites); }
-  if (d.ratings) { ratings = d.ratings; LS.set('ngg_ratings', ratings); }
+  if (d.ratings) { ratings = d.ratings; LS.set('ngg_ratings', ratings); votesChanged(); }
   if (Array.isArray(d.recentlyPlayed)) { recentlyPlayed = d.recentlyPlayed; LS.set('ngg_recent', recentlyPlayed); }
   if (Array.isArray(d.searchHistory)) { searchHistory = d.searchHistory; LS.set('ngg_search_hist', searchHistory); }
   if (d.notes) { gameNotes = d.notes; LS.set('ngg_notes', gameNotes); }
@@ -5143,6 +5213,8 @@ function importData(file) {
 }
 async function clearAllData() {
   if (!(await confirmBox('Reset everything?', 'Favorites, ratings, notes, settings, imported games and saved offline games will be deleted from this browser.', 'Reset'))) return;
+  // take your votes out of everyone's ratings first, since this browser forgets which ones were yours
+  await Promise.race([votesQ.then(() => syncVotes(true)), new Promise(r => setTimeout(r, 4000))]).catch(() => {});
   try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
   try { await DB.clear('custom'); await DB.clear('saved'); } catch (e) {}
   if (CAN_CACHE) { for (const k of await caches.keys()) if (k.startsWith(GAME_CACHE)) await caches.delete(k); }
@@ -5310,6 +5382,420 @@ function initAnnouncement() { if (!ANNOUNCEMENT_MESSAGE || LS.str('ngg_banner_cl
 function openRandomGame() { const list = getAllGames().filter(g => Off.canPlay(g)); if (!list.length) { toast('No games can open right now', 'error'); return; } const g = list[Math.floor(Math.random() * list.length)]; playSound('pop'); openGame(g); }
 
 /* =====================================================================
+   COMMUNITY  (everyone's ratings, bug reports, plays and visits)
+   The numbers live in a Firebase Realtime Database, reached through its REST API, so there's
+   no SDK to load. The rules in firebase/database.rules.json keep them honest: one vote per
+   person per game, one bug report and one play per person per game per day, and a visit at
+   most every 30 minutes per person. firebase/README.md says how to set it up.
+   ===================================================================== */
+// Paste these two values from the Firebase console (Project settings, General, Your apps, Web app).
+// They are public on purpose: every visitor's browser needs them, and the rules decide what anyone can do.
+// With them empty, everything below stays off and the site works as before.
+const FIREBASE = { apiKey: 'AIzaSyA5MYsnqyhUXG8BGAX04I-byxKQNyl1I3E', databaseURL: 'https://nolangraysongames-f850a-default-rtdb.firebaseio.com' };
+const Cloud = (() => {
+  const DB = String(FIREBASE.databaseURL || '').trim().replace(/\/+$/, ''), KEY = String(FIREBASE.apiKey || '').trim();
+  const on = /^https:\/\/[^/?#]+$/.test(DB) && !!KEY;
+  let session = LS.get('ngg_cloud', null), pending = null, skew = parseInt(LS.str('ngg_cloud_skew', '0'), 10) || 0;
+  const body = async r => { try { return await r.json(); } catch (e) { return null; } };
+  const keep = (uid, token, refresh, secs) => { session = { uid, token, refresh, exp: Date.now() + (+secs || 3600) * 1000 }; LS.set('ngg_cloud', session); };
+  async function signUp() {
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(KEY), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' });
+    const b = await body(r);
+    if (!r.ok || !b || !b.idToken) throw new Error('Firebase sign-in failed (' + r.status + ')');
+    keep(b.localId, b.idToken, b.refreshToken, b.expiresIn);
+  }
+  async function refresh() {
+    const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(KEY), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(session.refresh) });
+    const b = await body(r);
+    if (r.ok && b && b.id_token) return keep(b.user_id, b.id_token, b.refresh_token, b.expires_in);
+    if (r.status === 400) { session = null; LS.del('ngg_cloud'); return signUp(); } // this anonymous account is gone
+    throw new Error('Firebase token refresh failed (' + r.status + ')');
+  }
+  // A token for writes. The first time, this signs the visitor in anonymously (no account, no email);
+  // the session stays in localStorage so they keep the same anonymous ID.
+  async function token(fresh) {
+    if (!on) throw new Error('Firebase is not set up');
+    if (!fresh && session && session.token && session.exp > Date.now() + 60e3) return session.token;
+    if (!pending) pending = (session && session.refresh ? refresh() : signUp()).finally(() => { pending = null; });
+    await pending;
+    return session.token;
+  }
+  const url = (path, q) => DB + '/' + path + '.json' + (q ? '?' + q : '');
+  const expired = b => /expired|token/i.test((b && b.error) || '');
+  async function get(path, q) {
+    const r = await fetch(url(path, q), { cache: 'no-store' });
+    if (!r.ok) throw new Error('Firebase read failed (' + r.status + ')');
+    return body(r);
+  }
+  // Reads something only this visitor may read (their own votes, for example)
+  async function getMine(path) {
+    for (let i = 0; i < 2; i++) {
+      const r = await fetch(url(path, 'auth=' + encodeURIComponent(await token(i > 0))), { cache: 'no-store' });
+      if (r.ok) return body(r);
+      if (r.status !== 401 || i || !expired(await body(r))) throw new Error('Firebase read failed (' + r.status + ')');
+    }
+  }
+  // Writes several paths at once: all of them or none. True when saved, false when the rules said no.
+  async function patch(data) {
+    for (let i = 0; i < 2; i++) {
+      const r = await fetch(url('', 'auth=' + encodeURIComponent(await token(i > 0))), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      if (r.ok) return true;
+      const b = await body(r);
+      if (r.status === 401 && !i && expired(b)) continue; // the token ran out early: get a new one and try once more
+      if (r.status === 401 || r.status === 403) return false;
+      throw new Error('Firebase write failed (' + r.status + ')');
+    }
+    return false;
+  }
+  return {
+    on, get, getMine, patch, token,
+    INC: n => ({ '.sv': { increment: n } }), NOW: { '.sv': 'timestamp' },
+    uid: () => session && session.uid,
+    signedIn: () => !!(session && session.refresh),
+    day: (o = 0) => Math.floor((Date.now() + skew) / 864e5) + o, // days since 1970 in UTC, by the database's clock
+    setSkew(ms) { skew = Math.round(ms); LS.set('ngg_cloud_skew', String(skew)); }
+  };
+})();
+
+// A game's key in the database: its file path, made safe for a key. Imported games stay on this device.
+const cloudKeys = new WeakMap();
+function cloudKey(it) {
+  if (!it || it.isCustom || it.isSite || typeof it.href !== 'string' || /^[a-z]+:/i.test(it.href)) return null;
+  if (!cloudKeys.has(it)) cloudKeys.set(it, it.href.replace(/^games\//, '').replace(/\.html?$/i, '').replace(/\//g, '~').replace(/[^A-Za-z0-9_~-]/g, '_').slice(0, 100) || null);
+  return cloudKeys.get(it);
+}
+const BUG_TYPES = [['l', "Won't load"], ['c', 'Crashes or freezes'], ['s', 'No sound'], ['k', "Controls don't work"], ['o', 'Something else']];
+const Comm = {
+  r: {}, p: {}, rAt: 0, pAt: 0, mean: 3.5, bugs: new Map(), bugLoads: {},
+  load() {
+    const s = LS.get('ngg_cloud_stats', null) || {};
+    this.r = s.r || {}; this.p = s.p || {}; this.rAt = s.rAt || 0; this.pAt = s.pAt || 0; this.calcMean();
+  },
+  save() { LS.set('ngg_cloud_stats', { r: this.r, p: this.p, rAt: this.rAt, pAt: this.pAt }); },
+  // The average star across every rating on the site (3.5 until there are 20 ratings)
+  calcMean() {
+    let n = 0, sum = 0;
+    for (const k in this.r) for (let s = 1; s <= 5; s++) { const c = Math.max(0, +(this.r[k] || {})['s' + s] || 0); n += c; sum += c * s; }
+    this.mean = n >= 20 ? sum / n : 3.5;
+  },
+  info(k) {
+    const r = k && this.r[k]; if (!r) return null;
+    const c = [1, 2, 3, 4, 5].map(s => Math.max(0, +r['s' + s] || 0)), n = c.reduce((a, b) => a + b, 0);
+    return n ? { c, n, avg: c.reduce((a, x, i) => a + x * (i + 1), 0) / n } : null;
+  },
+  // Ranking score, a Bayesian average: every game starts with 5 pretend votes at the site's average,
+  // so a game needs several good ratings to rank high. One 5-star vote scores 3.75 (with an average
+  // of 3.5); nine 5s and a 4 score 4.43, so that game ranks higher.
+  score(k) { const i = this.info(k); return i ? (5 * this.mean + i.avg * i.n) / (5 + i.n) : 0; },
+  plays(k) { return (k && this.p[k]) || 0; },
+  bump(k, from, to) {
+    const r = this.r[k] || (this.r[k] = {});
+    if (from) r['s' + from] = Math.max(0, (+r['s' + from] || 0) - 1);
+    if (to) r['s' + to] = (+r['s' + to] || 0) + 1;
+  },
+  // Everyone's ratings (every 10 minutes at most) and plays for the last 7 days (every 30 minutes)
+  async refresh(force) {
+    if (!Cloud.on || !Off.online) return;
+    const t = Date.now(), first = !this.rAt && !this.pAt, jobs = [];
+    if (force || t - this.rAt > 10 * 6e4) jobs.push(Cloud.get('r').then(d => { this.r = d && typeof d === 'object' ? d : {}; this.rAt = Date.now(); this.calcMean(); }));
+    if (force || t - this.pAt > 30 * 6e4) {
+      const q = 'orderBy=' + encodeURIComponent('"$key"') + '&startAt=' + encodeURIComponent('"d' + Cloud.day(-6) + '"');
+      jobs.push(Cloud.get('p', q).then(d => {
+        const p = {};
+        for (const day in d || {}) for (const k in d[day] || {}) p[k] = (p[k] || 0) + Math.max(0, +d[day][k] || 0);
+        this.p = p; this.pAt = Date.now();
+      }));
+    }
+    if (!jobs.length) return;
+    const res = await Promise.allSettled(jobs);
+    if (res.some(x => x.status === 'fulfilled')) { this.save(); paintCommunity(first); }
+  }
+};
+
+/* ---------- ratings: chips, hover card, syncing your votes ---------- */
+const fmtCount = n => n < 1000 ? String(n) : (n / 1000).toFixed(n < 1e4 ? 1 : 0) + 'k';
+function crInner(i) { return i ? `<b aria-hidden="true">★</b>${i.avg.toFixed(1)}<span>${fmtCount(i.n)}</span>` : ''; }
+function crLabel(i) { return i ? `Rated ${i.avg.toFixed(1)} of 5 by ${i.n.toLocaleString()} ${i.n === 1 ? 'person' : 'people'}` : 'No ratings yet'; }
+function crHTML(it) {
+  const k = Cloud.on && cloudKey(it); if (!k) return '';
+  const i = Comm.info(k);
+  return `<button type="button" class="cr${i ? '' : ' none'}" data-pop="r" data-k="${esc(k)}" aria-label="${crLabel(i)}">${crInner(i)}</button>`;
+}
+function ratingPopHTML(k, id) {
+  const i = Comm.info(k), mine = id ? ratings[id] || 0 : 0, pl = Comm.plays(k);
+  const playLine = pl ? `${pl.toLocaleString()} ${pl === 1 ? 'play' : 'plays'} this week` : '';
+  const you = `<div class="pop-note">${mine ? `You gave it ${mine} ${mine === 1 ? 'star' : 'stars'}.` : "You haven't rated it yet."}</div>`;
+  if (!i) return `<div class="pop-title">No ratings yet</div>${playLine ? `<div class="pop-sub">${playLine}</div>` : ''}${you}`;
+  const rows = [5, 4, 3, 2, 1].map(s => { const c = i.c[s - 1]; return `<div class="pop-row"><span>${s} ★</span><i><u style="width:${(c / i.n * 100).toFixed(1)}%"></u></i><span>${c.toLocaleString()}</span></div>`; }).join('');
+  return `<div class="pop-big"><b>${i.avg.toFixed(1)}</b><span class="pop-stars" style="--v:${(i.avg / 5 * 100).toFixed(1)}%" aria-hidden="true">★★★★★</span></div>
+<div class="pop-sub">${i.n.toLocaleString()} ${i.n === 1 ? 'rating' : 'ratings'}${playLine ? ' · ' + playLine : ''}</div><div class="pop-bars">${rows}</div>${you}`;
+}
+function paintCommunity(resort) {
+  $$('.card .cr[data-k]').forEach(el => { const i = Comm.info(el.dataset.k); el.classList.toggle('none', !i); el.innerHTML = crInner(i); el.setAttribute('aria-label', crLabel(i)); });
+  updateModalCommunity(); renderCommunityShelves();
+  if (resort && currentPage === 'games' && (currentSort === 'top' || currentSort === 'played')) renderGames(true);
+  if (Pop.a && Pop.a.isConnected && Pop.a.dataset.pop === 'r') Pop.show(Pop.a);
+}
+// Your ratings stay in localStorage as before. This sends the changes since last time: your vote
+// under v/<you>/<game>, plus one up for the new star count and one down for the old one.
+let votesQ = Promise.resolve(), votesTimer = 0;
+function votesChanged() { if (!Cloud.on) return; clearTimeout(votesTimer); votesTimer = setTimeout(() => { votesQ = votesQ.then(() => syncVotes()).catch(e => console.warn(e)); }, 600); }
+async function syncVotes(clearAll) {
+  if (!Cloud.on || !Off.online) return;
+  const want = {};
+  if (!clearAll) for (const id in ratings) { const n = ratings[id], k = n >= 1 && n <= 5 && n % 1 === 0 ? cloudKey(itemById(id)) : null; if (k) want[k] = n; }
+  const saved = LS.get('ngg_cloud_votes', null);
+  if (!saved && !Object.keys(want).length) return; // never rated anything here, so there's nothing to send
+  await Cloud.token();
+  const uid = Cloud.uid();
+  let mine = saved && saved.uid === uid ? saved.votes || {} : (await Cloud.getMine('v/' + uid)) || {};
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const changed = [...new Set([...Object.keys(want), ...Object.keys(mine)])].filter(k => (want[k] || 0) !== (mine[k] || 0));
+    let refused = false;
+    for (let i = 0; i < changed.length && !refused; i += 40) {
+      const part = changed.slice(i, i + 40), data = {};
+      for (const k of part) {
+        const from = mine[k] || 0, to = want[k] || 0;
+        data[`v/${uid}/${k}`] = to || null;
+        if (to) data[`r/${k}/s${to}`] = Cloud.INC(1);
+        if (from) data[`r/${k}/s${from}`] = Cloud.INC(-1);
+      }
+      if (await Cloud.patch(data)) for (const k of part) { Comm.bump(k, mine[k] || 0, want[k] || 0); if (want[k]) mine[k] = want[k]; else delete mine[k]; }
+      else refused = true;
+    }
+    LS.set('ngg_cloud_votes', { uid, votes: mine });
+    if (!refused) break;
+    mine = (await Cloud.getMine('v/' + uid)) || {}; // the database has something else; start again from what it has
+  }
+  Comm.calcMean(); Comm.save(); paintCommunity(false);
+}
+
+/* ---------- bug reports ---------- */
+async function loadBugs(k) {
+  if (Comm.bugLoads[k]) return Comm.bugLoads[k];
+  return (Comm.bugLoads[k] = (async () => {
+    try {
+      const d = (await Cloud.get('b/' + k)) || {}, T = Cloud.day(), days = new Array(30).fill(0), types = {}, old = [];
+      let total = 0;
+      BUG_TYPES.forEach(([t]) => types[t] = 0);
+      for (const dk in d) {
+        const n = parseInt(dk.slice(1), 10), v = d[dk] || {};
+        if (!(n > 0)) continue;
+        if (n < T - 32) { old.push(dk); continue; }
+        if (n <= T - 30 || n > T) continue;
+        const c = Math.max(0, +v.n || 0); days[29 - (T - n)] += c; total += c;
+        for (const t in types) types[t] += Math.max(0, +v[t] || 0);
+      }
+      const res = { at: Date.now(), days, types, total };
+      Comm.bugs.set(k, res);
+      // Days past 30 may be deleted by anyone signed in, so whoever looks first clears them
+      if (old.length && Cloud.signedIn()) Cloud.patch(Object.fromEntries(old.map(x => ['b/' + k + '/' + x, null]))).catch(() => {});
+      return res;
+    } finally { delete Comm.bugLoads[k]; }
+  })());
+}
+function bugPopHTML(b, inDialog) {
+  if (!b) return '<div class="pop-sub">Loading reports…</div>';
+  const W = 8, H = 40, max = Math.max(1, ...b.days);
+  const bars = b.days.map((n, i) => {
+    const h = n ? Math.max(4, n / max * H) : 0, x = i * W, when = i === 29 ? 'Today' : i === 28 ? 'Yesterday' : (29 - i) + ' days ago';
+    // a 6px bar with a rounded top, square at the baseline, and a full-height target for its tooltip
+    return `<g><title>${when}: ${n} ${n === 1 ? 'report' : 'reports'}</title><rect x="${x}" y="0" width="${W}" height="${H}" fill="transparent"/>${n ? `<path d="M${x + 1} ${H}V${(H - h + 2).toFixed(1)}q0-2 2-2h2q2 0 2 2V${H}z"/>` : ''}</g>`;
+  }).join('');
+  const rows = BUG_TYPES.filter(([t]) => b.types[t]).map(([t, l]) => `<div class="pop-row wide"><span>${l}</span><i><u style="width:${(b.types[t] / Math.max(1, b.total) * 100).toFixed(1)}%"></u></i><span>${b.types[t].toLocaleString()}</span></div>`).join('');
+  return `<div class="pop-big"><b>${b.total.toLocaleString()}</b> <span>${b.total === 1 ? 'bug report' : 'bug reports'} in the last 30 days</span></div>
+<svg class="pop-graph" viewBox="0 0 240 ${H + 1}" role="img" aria-label="Bug reports per day, last 30 days">${bars}<path class="base" d="M0 ${H + .5}H240"/></svg>
+<div class="pop-axis"><span>30 days ago</span><span>Today</span></div>
+${b.total ? `<div class="pop-bars">${rows}</div>` : `<div class="pop-note">Nobody has reported a problem${inDialog ? '' : '. Click to report one'}.</div>`}${inDialog ? '' : '<div class="pop-note">Reports disappear after 30 days.</div>'}`;
+}
+async function reportBug(it) {
+  const k = Cloud.on && cloudKey(it); if (!k) return;
+  Pop.hide();
+  const sent = LS.get('ngg_bugs_sent', {}) || {}, T = Cloud.day();
+  if (sent[k] === T) { toast('You already reported this game today. Thanks!'); return; }
+  let pick = null;
+  const body = `<div id="bug-summary" class="bug-summary">${bugPopHTML(Comm.bugs.get(k), true)}</div>
+<p class="bug-q">What went wrong?</p><div class="bug-types">${BUG_TYPES.map(([t, l]) => `<button type="button" class="chip" data-bug="${t}" aria-pressed="false">${l}</button>`).join('')}</div>
+<p class="bug-fine">Reports are anonymous. Each one disappears after 30 days.</p>`;
+  const p = ask({ title: 'Report a problem', desc: it.name, body, ok: 'Send report', read: () => pick });
+  const okBtn = $('#prompt-ok'); okBtn.disabled = true;
+  $('#prompt-body .bug-types').addEventListener('click', e => {
+    const b = e.target.closest('[data-bug]'); if (!b) return;
+    pick = b.dataset.bug; $$('#prompt-body [data-bug]').forEach(x => x.setAttribute('aria-pressed', x === b)); okBtn.disabled = false;
+  });
+  loadBugs(k).then(b => { const s = $('#bug-summary'); if (s) s.innerHTML = bugPopHTML(b, true); }).catch(() => { const s = $('#bug-summary'); if (s) s.innerHTML = '<div class="pop-sub">Couldn\'t load the reports.</div>'; });
+  const t = await p; okBtn.disabled = false;
+  if (!t) return;
+  try {
+    await Cloud.token();
+    const uid = Cloud.uid();
+    let ok = false;
+    for (const d of [T, T - 1, T + 1]) { // only the database's "today" is accepted; the others cover a clock that's a little off
+      ok = await Cloud.patch({ [`b/${k}/d${d}/n`]: Cloud.INC(1), [`b/${k}/d${d}/${t}`]: Cloud.INC(1), [`bu/${uid}/${k}`]: d });
+      if (ok) break;
+    }
+    for (const x in sent) if (sent[x] !== T) delete sent[x];
+    sent[k] = T; LS.set('ngg_bugs_sent', sent);
+    if (!ok) { toast('You already reported this game today. Thanks!'); return; }
+    const b = Comm.bugs.get(k); if (b) { b.days[29]++; b.total++; b.types[t]++; }
+    updateModalCommunity(); toast('Thanks. Your report was sent.', 'success');
+  } catch (e) { toast("Couldn't send the report. Check your internet and try again.", 'error'); }
+}
+
+/* ---------- plays: one per person per game per day, after a minute in the game ---------- */
+let modalOpenedAt = 0;
+function watchPlay(it, win) {
+  const k = Cloud.on && cloudKey(it); if (!k) return;
+  const opened = Date.now();
+  setTimeout(() => {
+    const still = win ? !win.closed : current === it && modalOpenedAt <= opened + 5e3 && $('#game-modal').classList.contains('open');
+    if (still) countPlay(k);
+  }, 60e3);
+}
+async function countPlay(k) {
+  const T = Cloud.day(), sent = LS.get('ngg_plays_sent', {}) || {};
+  if (sent[k] === T || !Off.online) return;
+  try {
+    await Cloud.token();
+    const uid = Cloud.uid();
+    let ok = false;
+    for (const d of [T, T - 1, T + 1]) { ok = await Cloud.patch({ [`p/d${d}/${k}`]: Cloud.INC(1), [`pu/${uid}/${k}`]: d }); if (ok) break; }
+    for (const x in sent) if (sent[x] !== T) delete sent[x];
+    sent[k] = T; LS.set('ngg_plays_sent', sent);
+    if (ok) { Comm.p[k] = (Comm.p[k] || 0) + 1; Comm.save(); renderCommunityShelves(); }
+  } catch (e) {}
+}
+// Days of plays older than a month aren't needed. About 1 visitor in 10 checks once a day and clears them.
+async function prunePlays() {
+  if (!Cloud.signedIn() || !Off.online) return;
+  const T = Cloud.day(); if (LS.str('ngg_cloud_pruned', '') === String(T)) return;
+  LS.set('ngg_cloud_pruned', String(T));
+  if (Math.random() > 0.1) return;
+  try {
+    const d = await Cloud.get('p', 'shallow=true'), old = Object.keys(d || {}).filter(x => parseInt(x.slice(1), 10) < T - 32);
+    if (old.length) await Cloud.patch(Object.fromEntries(old.map(x => ['p/' + x, null])));
+  } catch (e) {}
+}
+
+/* ---------- visits: one total for every NGG site ---------- */
+async function countVisit() {
+  if (!Cloud.on || !Off.online) return;
+  let first = true;
+  try { first = !sessionStorage.getItem('ngg_cloud_visit'); sessionStorage.setItem('ngg_cloud_visit', '1'); } catch (e) {}
+  try {
+    if (first) {
+      await Cloud.token();
+      const uid = Cloud.uid();
+      if (await Cloud.patch({ visits: Cloud.INC(1), ['vu/' + uid]: Cloud.NOW })) {
+        const ts = await Cloud.getMine('vu/' + uid); // the database's clock, which decides what "today" is
+        if (typeof ts === 'number') Cloud.setSkew(ts - Date.now());
+      }
+    }
+    const n = await Cloud.get('visits');
+    if (typeof n === 'number' && n > 0) { LS.set('ngg_cloud_visits', String(n)); showVisits(n); }
+  } catch (e) {}
+}
+function showVisits(n) {
+  const el = $('#views-fact'); if (!el) return;
+  el.innerHTML = `<b>${n.toLocaleString()}</b> visits, all sites`;
+  el.title = `Everyone's visits to every NGG site. This is your visit number ${(parseInt(LS.str('ngg_views', '0'), 10) || 0).toLocaleString()}.`;
+}
+
+/* ---------- home shelves ---------- */
+function renderCommunityShelves() {
+  const ts = $('#top-shelf'), ps = $('#played-shelf'); if (!ts || !ps) return;
+  if (!Cloud.on) { ts.hidden = ps.hidden = true; return; }
+  const games = getAllGames().filter(g => cloudKey(g));
+  const top = games.filter(g => Comm.info(cloudKey(g))).map(g => [g, Comm.score(cloudKey(g))]).sort((a, b) => b[1] - a[1] || byName(a[0], b[0])).slice(0, 12).map(x => x[0]);
+  const most = games.filter(g => Comm.plays(cloudKey(g))).sort((a, b) => Comm.plays(cloudKey(b)) - Comm.plays(cloudKey(a)) || byName(a, b)).slice(0, 12);
+  $('#top-grid').innerHTML = top.map(cardHTML).join(''); ts.hidden = !top.length;
+  $('#played-grid').innerHTML = most.map(cardHTML).join(''); ps.hidden = !most.length;
+}
+
+/* ---------- game window: everyone's rating and the bug button ---------- */
+function updateModalCommunity() {
+  const cr = $('#gm-cr'), bug = $('#gm-bug'); if (!cr || !bug) return;
+  const k = Cloud.on && current && !current.isSite ? cloudKey(current) : null;
+  cr.hidden = bug.hidden = !k; if (!k) return;
+  const i = Comm.info(k), b = Comm.bugs.get(k);
+  cr.dataset.k = bug.dataset.k = k;
+  cr.innerHTML = i ? crInner(i) : '<b aria-hidden="true">★</b><em>No ratings</em>'; cr.setAttribute('aria-label', crLabel(i));
+  $('#gm-bug-n').textContent = b && b.total ? fmtCount(b.total) : '';
+  bug.setAttribute('aria-label', b && b.total ? `Report a problem. ${b.total} ${b.total === 1 ? 'report' : 'reports'} in the last 30 days.` : 'Report a problem');
+  if ((!b || Date.now() - b.at > 2 * 6e4) && Off.online) loadBugs(k).then(() => { if (current && cloudKey(current) === k) updateModalCommunity(); }).catch(() => {});
+}
+
+/* ---------- the hover card ---------- */
+const Pop = {
+  el: null, a: null, t: 0,
+  box() {
+    if (!this.el) { this.el = document.createElement('div'); this.el.id = 'ngg-pop'; this.el.setAttribute('role', 'tooltip'); document.body.appendChild(this.el); }
+    return this.el;
+  },
+  show(a) {
+    const k = a.dataset.k; if (!k) return;
+    const el = this.box(); this.a = a;
+    if (a.dataset.pop === 'r') {
+      const card = a.closest('[data-id]');
+      el.innerHTML = ratingPopHTML(k, card ? card.dataset.id : current && !current.isSite ? getGameId(current) : null);
+    } else {
+      el.innerHTML = bugPopHTML(Comm.bugs.get(k));
+      if (!Comm.bugs.get(k)) loadBugs(k).then(b => { if (this.a === a) { el.innerHTML = bugPopHTML(b); this.place(); } })
+        .catch(() => { if (this.a === a) { el.innerHTML = '<div class="pop-sub">Couldn\'t load the reports.</div>'; this.place(); } });
+    }
+    el.classList.add('show'); this.place();
+  },
+  place() {
+    const el = this.el, a = this.a; if (!el || !a) return;
+    if (!a.isConnected) return this.hide();
+    const r = a.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    let y = r.bottom + 8; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 8);
+    el.style.left = Math.round(Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8)) + 'px';
+    el.style.top = Math.round(y) + 'px';
+  },
+  hide() { clearTimeout(this.t); this.a = null; if (this.el) this.el.classList.remove('show'); }
+};
+document.addEventListener('pointerover', e => {
+  if (e.pointerType === 'touch') return;
+  const a = e.target.closest && e.target.closest('[data-pop]'); if (!a || a === Pop.a) return;
+  clearTimeout(Pop.t); Pop.t = setTimeout(() => Pop.show(a), 150);
+});
+document.addEventListener('pointerout', e => {
+  const a = e.target.closest && e.target.closest('[data-pop]'); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+  clearTimeout(Pop.t); if (Pop.a === a) Pop.hide();
+});
+document.addEventListener('focusin', e => { const a = e.target.closest && e.target.closest('[data-pop]'); if (a && a.matches(':focus-visible')) Pop.show(a); });
+document.addEventListener('focusout', e => { if (Pop.a && e.target === Pop.a) Pop.hide(); });
+document.addEventListener('scroll', () => { if (Pop.a) Pop.hide(); }, { capture: true, passive: true });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && Pop.a) Pop.hide(); });
+
+/* ---------- a random link on the wildcard domain ---------- */
+const WILDCARD_DOMAIN = 'funnysmp.org'; // every name under it opens NGG
+function randomLabel(len = 10) {
+  const abc = 'abcdefghijklmnopqrstuvwxyz0123456789', out = [];
+  if (!(self.crypto && crypto.getRandomValues)) { while (out.length < len) out.push(abc[Math.floor(Math.random() * 36)]); return out.join(''); }
+  const buf = new Uint8Array(len * 2);
+  while (out.length < len) { crypto.getRandomValues(buf); for (const b of buf) if (b < 252 && out.length < len) out.push(abc[b % 36]); } // 252 = 7 × 36, so every character is equally likely
+  return out.join('');
+}
+function newRandLink() { const el = $('#rl-url'); if (el) el.textContent = randomLabel() + '.' + WILDCARD_DOMAIN; }
+const randLinkUrl = () => 'https://' + $('#rl-url').textContent.trim() + '/';
+
+function initCommunity() {
+  newRandLink();
+  if (!Cloud.on) { $$('#games-sort option[data-cloud]').forEach(o => o.remove()); return; }
+  Comm.load();
+  const v = parseInt(LS.str('ngg_cloud_visits', '0'), 10); if (v > 0) showVisits(v);
+}
+function startCommunity() {
+  if (!Cloud.on) return;
+  Comm.refresh(); countVisit(); prunePlays();
+  votesQ = votesQ.then(() => syncVotes()).catch(e => console.warn(e)); // also sends ratings made before this existed
+  setInterval(() => { if (!document.hidden) Comm.refresh(); }, 5 * 6e4);
+  addEventListener('online', () => { Comm.refresh(); votesChanged(); });
+}
+
+/* =====================================================================
    EVENTS
    ===================================================================== */
 function cardFromEvent(e) { const card = e.target.closest('.card, .link'); if (!card || !card.dataset.id) return null; return { card, id: card.dataset.id, it: itemById(card.dataset.id) }; }
@@ -5317,6 +5803,9 @@ document.addEventListener('click', async e => {
   spawnClickEffect(e);
   if (!e.target.closest('#context-menu')) hideContextMenu();
   if (!e.target.closest('#searchbox')) closeSearch();
+  const crChip = e.target.closest('.cr[data-pop]'); // tap or click a rating chip to show everyone's ratings
+  if (crChip) { e.preventDefault(); if (Pop.a === crChip) Pop.hide(); else Pop.show(crChip); return; }
+  if (Pop.a && !e.target.closest('[data-pop]')) Pop.hide();
 
   const ctxBtn = e.target.closest('[data-ctx]'); if (ctxBtn) { ctxAction(ctxBtn.dataset.ctx); return; }
   // search panel
@@ -5362,13 +5851,18 @@ document.addEventListener('click', async e => {
   switch (a.dataset.action) {
     case 'nav': navigate(a.dataset.page); break;
     case 'random': openRandomGame(); break;
+    case 'modal-bug': if (current && !current.isSite) reportBug(current); break;
+    case 'sort-games': currentSort = a.dataset.sort; $('#games-sort').value = currentSort; currentFilter = 'all'; $$('#games-filter-bar [data-filter]').forEach(c => c.setAttribute('aria-pressed', c.dataset.filter === 'all')); navigate('games'); renderGames(true); break;
+    case 'rl-new': newRandLink(); break;
+    case 'rl-copy': { const ok = await copyText(randLinkUrl()); toast(ok ? 'Link copied' : "Couldn't copy the link", ok ? undefined : 'error'); break; }
+    case 'rl-open': window.open(randLinkUrl(), '_blank', 'noopener'); break;
     case 'clear-search': closeSearch(true); $('#search').focus(); break;
     case 'search-hist-clear': searchHistory = []; LS.set('ngg_search_hist', []); closeSearch(); break;
     case 'close-banner': $('#announcement-banner').classList.remove('visible'); LS.set('ngg_banner_closed', ANNOUNCEMENT_MESSAGE); break;
     case 'season-off': dismissSeason(); break;
     case 'toggle-changelog': { const hidden = $$('#changelog .cl.hidden').length; $$('#changelog .cl').forEach((x, i) => x.classList.toggle('hidden', !hidden && i > 1)); a.textContent = hidden ? 'Fewer updates' : 'Older updates'; break; }
     case 'clear-recent-home': case 'clear-recent': if (await confirmBox('Clear recently played?', 'Your Continue playing list will be emptied.', 'Clear')) { recentlyPlayed = []; LS.set('ngg_recent', []); renderShelves(); renderGames(); toast('Recently played cleared'); } break;
-    case 'clear-ratings': if (await confirmBox('Clear all ratings?', '', 'Clear')) { ratings = {}; LS.set('ngg_ratings', {}); renderAll(); toast('Ratings cleared'); } break;
+    case 'clear-ratings': if (await confirmBox('Clear all ratings?', '', 'Clear')) { ratings = {}; LS.set('ngg_ratings', {}); votesChanged(); renderAll(); toast('Ratings cleared'); } break;
     case 'clear-favs': if (await confirmBox('Clear all favorites?', '', 'Clear')) { favorites = []; LS.set('ngg_favs', []); renderAll(); toast('Favorites cleared'); } break;
     case 'clear-all': clearAllData(); break;
     case 'modal-close': closeGameModal(); break;
@@ -5507,12 +6001,14 @@ async function init() {
   $$('#sidebar .nav-item').forEach(b => { if (!LOCKED_TABS.includes(b.dataset.page)) b.draggable = true; });
   buildSettingsUI(); renderChangelog(); initAnnouncement(); const streakNow = checkStreak(), viewsNow = updateVisitorCount();
   consoleHello(); setTimeout(() => { checkMilestones(viewsNow, streakNow); checkTimeEggs(); secret(null); }, 1500);
+  initCommunity();
   navigate(currentPage, false);
   renderAll(); // first paint with what we know
   try { await Off.init(); } catch (e) { console.warn(e); }
   await loadCustomGames().catch(e => console.warn(e));
   renderAll(); renderCustomGamesList(); if (currentPage === 'offline') renderOffline();
   checkSyncHash(); checkOfficialSite(); updateNavbarInfo(); setInterval(updateNavbarInfo, 15000);
+  setTimeout(startCommunity, 400);
   resetInactivity(); requestAnimationFrame(monitorFPS); setTimeout(() => { fps.ready = true; }, 4000);
   if (!isPerfMode) startBg(bgNow());
 }
