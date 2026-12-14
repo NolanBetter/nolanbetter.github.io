@@ -20,7 +20,7 @@
    ============================================================ */
 :root{
   --bg:#17121f;--text:#eeeaf6;--accent:#8366ff;--accent2:#33d4ee;--on-accent:#ffffff;--gold:#ffcf3a;
-  --danger:#ff6b6b;--ok:#4ad68a;
+  --danger:#ff6b6b;--ok:#4ad68a;--warn:#ffa23a;
   --cyan:#22e1ff;--magenta:#ff2bd6;
   --top-h:60px;--side-w:228px;
   --r-sm:6px;--r-md:10px;--r-lg:16px;
@@ -361,6 +361,14 @@ body.bulk-mode .card .badges{display:none}
 #gm-cr em{font-style:normal;color:var(--text-dim)}
 #gm-bug{gap:5px;padding:0 9px;height:30px;font-variant-numeric:tabular-nums}
 #gm-bug span:empty{display:none}
+/* more than 5 reports in 30 days: orange; more than 30: red */
+#gm-bug.warn{color:var(--warn);border-color:color-mix(in oklab,var(--warn),transparent 50%);background:color-mix(in oklab,var(--warn),transparent 88%)}
+#gm-bug.warn:hover{background:color-mix(in oklab,var(--warn),transparent 78%)}
+#gm-bug.bad{color:var(--danger);border-color:color-mix(in oklab,var(--danger),transparent 45%);background:color-mix(in oklab,var(--danger),transparent 86%)}
+#gm-bug.bad:hover{background:color-mix(in oklab,var(--danger),transparent 76%)}
+.pop-status{display:flex;align-items:center;gap:7px;margin-top:6px}
+.pop-status i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--warn)}
+.pop-status.bad i{background:var(--danger)}
 #ngg-pop{position:fixed;left:0;top:0;z-index:105;width:250px;padding:12px 14px 13px;background:var(--bg2);border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:0 18px 50px -12px rgba(0,0,0,.65);font-size:13px;color:var(--text);pointer-events:none;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .12s,transform .12s,visibility 0s .12s}
 #ngg-pop.show{opacity:1;visibility:visible;transform:none;transition:opacity .12s,transform .12s}
 .pop-title{font-weight:650}
@@ -690,7 +698,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.9.8</span>
+    <span id="sidebar-version">v1.9.9</span>
   </div>
 </nav>
 
@@ -981,8 +989,8 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-data">
         <h2>Your data</h2>
-        <p>Favorites, ratings, notes and settings live in this browser only.</p>
-        <div class="row"><div class="lbl"><b>Back up</b><span>Download everything as a file you can import later.</span></div><button class="btn" data-action="export"><svg class="i"><use href="#i-download"/></svg>Export</button><button class="btn" data-action="import-data"><svg class="i"><use href="#i-upload"/></svg>Import</button><input type="file" id="import-file" accept=".json" hidden></div>
+        <p>Favorites, ratings, notes, settings and game saves live in this browser only.</p>
+        <div class="row"><div class="lbl"><b>Back up</b><span>Download everything, game saves included, as a file you can import later.</span></div><button class="btn" data-action="export"><svg class="i"><use href="#i-download"/></svg>Export</button><button class="btn" data-action="import-data"><svg class="i"><use href="#i-upload"/></svg>Import</button><input type="file" id="import-file" accept=".json" hidden></div>
         <div class="row"><div class="lbl"><b>Sync link</b><span>Move your theme and settings to another device with a link.</span></div><button class="btn" data-action="sync-open"><svg class="i"><use href="#i-link"/></svg>Get link</button></div>
         <div class="row"><div class="lbl"><b>Clear recently played</b></div><button class="btn danger" data-action="clear-recent">Clear</button></div>
         <div class="row"><div class="lbl"><b>Clear ratings</b></div><button class="btn danger" data-action="clear-ratings">Clear</button></div>
@@ -992,7 +1000,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.8</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.9</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1111,7 +1119,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.9.8';
+const VERSION = '1.9.9';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1185,6 +1193,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.9.9', date: '12/14/26', entries: ['The bug button turns orange when a game has more than 5 problem reports in the last 30 days, and red when it has more than 30', 'Export now saves your game progress too, so importing the file on another device or NGG site brings your saves with it'] },
   { version: '1.9.8', date: '12/13/26', entries: ['See how everyone rated a game: the number of ratings sits next to the stars, and hovering shows the average and how many people gave each star', 'Report a problem with a game from the game window. Hover the bug button to see the last 30 days of reports', 'Top rated and Most played this week on the home page, and as sorts on the Games page', 'The visit counter counts everyone, on every NGG site', 'Our links can make a random .funnysmp.org link for you'] },
   { version: '1.9.7', date: '12/11/26', entries: ['Games still load on networks that block jsDelivr: their files come from GitHub instead', 'Flash games use NGG\'s own copy of Ruffle when jsDelivr can\'t be reached'] },
   { version: '1.9.6', date: '12/11/26', entries: ['Title-screen pictures for 791 more games, so about two in three games now have a picture'] },
@@ -5169,12 +5178,175 @@ function resetInactivity() {
   }, lim);
 }
 
+/* ---------- game saves ----------
+   Games run on this site's own address, so they keep their saves in the same browser storage as the site:
+   localStorage (Flash, HTML5 and GameMaker games) and IndexedDB (Unity, emulators, Construct and others).
+   Everything there that isn't NGG's own (ngg_ keys, the ngg database) or a download cache goes into the backup. */
+const SAVE_SKIP_DB = /^(ngg|UnityCache|EmulatorJS-(roms|bios|cores?))$/i;
+const SAVE_DB_LIMIT = 64 * 1048576; // a database bigger than this holds downloaded game files, not saves
+const SAVE_ARRAYS = ['Int8Array', 'Uint8Array', 'Uint8ClampedArray', 'Int16Array', 'Uint16Array', 'Int32Array', 'Uint32Array', 'Float32Array', 'Float64Array', 'BigInt64Array', 'BigUint64Array', 'Float16Array'];
+const Saves = {
+  b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); },
+  unb64(s) { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; },
+  // Turn anything IndexedDB can hold into plain JSON. Blobs are read afterwards (st.blobs), since that is async.
+  enc(v, st, seen = new Set()) {
+    if (v === null || typeof v === 'boolean') return v;
+    if (typeof v === 'string') { st.bytes += v.length; return v; }
+    if (typeof v === 'number') return Number.isFinite(v) ? v : { $t: 'num', v: String(v) };
+    if (v === undefined) return { $t: 'undef' };
+    if (typeof v === 'bigint') return { $t: 'big', v: String(v) };
+    if (typeof v !== 'object' || seen.has(v)) return null;
+    if (v instanceof Date) return { $t: 'date', v: v.getTime() };
+    if (v instanceof ArrayBuffer) { st.bytes += v.byteLength; return { $t: 'ab', b: this.b64(new Uint8Array(v)) }; }
+    if (ArrayBuffer.isView(v)) {
+      st.bytes += v.byteLength;
+      const t = v instanceof DataView ? 'DataView' : SAVE_ARRAYS.includes(v.constructor.name) ? v.constructor.name : 'Uint8Array';
+      return { $t: t, b: this.b64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) };
+    }
+    if (typeof Blob !== 'undefined' && v instanceof Blob) {
+      st.bytes += v.size;
+      const o = { $t: 'blob', type: v.type, b: '' };
+      if (typeof File !== 'undefined' && v instanceof File) Object.assign(o, { $t: 'file', name: v.name, lm: v.lastModified });
+      st.blobs.push([o, v]); return o;
+    }
+    if (v instanceof RegExp) return { $t: 're', s: v.source, f: v.flags };
+    seen.add(v);
+    try {
+      if (Array.isArray(v)) return v.map(x => this.enc(x, st, seen));
+      if (v instanceof Map) return { $t: 'map', v: [...v].map(([a, b]) => [this.enc(a, st, seen), this.enc(b, st, seen)]) };
+      if (v instanceof Set) return { $t: 'set', v: [...v].map(x => this.enc(x, st, seen)) };
+      const o = {};
+      for (const k of Object.keys(v)) o[k] = this.enc(v[k], st, seen);
+      return Object.prototype.hasOwnProperty.call(v, '$t') ? { $t: 'obj', v: o } : o;
+    } finally { seen.delete(v); }
+  },
+  dec(v) {
+    if (v === null || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(x => this.dec(x));
+    const t = v.$t;
+    if (t === undefined) { const o = {}; for (const k of Object.keys(v)) o[k] = this.dec(v[k]); return o; }
+    if (t === 'obj') { const o = {}; for (const k of Object.keys(v.v || {})) o[k] = this.dec(v.v[k]); return o; }
+    if (t === 'num') return Number(v.v);
+    if (t === 'undef') return undefined;
+    if (t === 'big') return typeof BigInt === 'function' ? BigInt(v.v) : Number(v.v);
+    if (t === 'date') return new Date(v.v);
+    if (t === 'ab') return this.unb64(v.b).buffer;
+    if (t === 'DataView') return new DataView(this.unb64(v.b).buffer);
+    if (SAVE_ARRAYS.includes(t)) { const C = globalThis[t] || Uint8Array; return new C(this.unb64(v.b).buffer); }
+    if (t === 'blob') return new Blob([this.unb64(v.b)], { type: v.type || '' });
+    if (t === 'file') return new File([this.unb64(v.b)], v.name || 'file', { type: v.type || '', lastModified: v.lm });
+    if (t === 're') { try { return new RegExp(v.s, v.f); } catch (e) { return null; } }
+    if (t === 'map') return new Map((v.v || []).map(([a, b]) => [this.dec(a), this.dec(b)]));
+    if (t === 'set') return new Set((v.v || []).map(x => this.dec(x)));
+    return null;
+  },
+  req(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  // Open a database without ever creating it by accident. With upgrade, a version change runs it.
+  open(name, version, upgrade) {
+    return new Promise((res, rej) => {
+      let r, gaveUp = false, t;
+      try { r = version ? indexedDB.open(name, version) : indexedDB.open(name); } catch (e) { return rej(e); }
+      r.onupgradeneeded = e => { if (upgrade) upgrade(r.result, e.oldVersion); else r.transaction.abort(); };
+      r.onsuccess = () => { clearTimeout(t); if (gaveUp) r.result.close(); else res(r.result); };
+      r.onerror = e => { clearTimeout(t); if (e && e.preventDefault) e.preventDefault(); rej(r.error || new Error('open failed')); };
+      // a game still open in another tab can hold the database; don't wait for it forever
+      r.onblocked = () => { t = setTimeout(() => { gaveUp = true; rej(new Error('blocked')); }, 4000); };
+    });
+  },
+  async names() {
+    if (!window.indexedDB || !indexedDB.databases) return null;
+    try { return (await indexedDB.databases()).map(d => d.name).filter(Boolean); } catch (e) { return null; }
+  },
+  async readDB(name) {
+    const st = { bytes: 0, blobs: [] };
+    const db = await this.open(name);
+    try {
+      const out = { name, version: db.version, stores: [] };
+      for (const sn of Array.from(db.objectStoreNames)) {
+        const os = db.transaction(sn, 'readonly').objectStore(sn);
+        const s = { name: sn, keyPath: os.keyPath, autoIncrement: os.autoIncrement, rows: [],
+          indexes: Array.from(os.indexNames).map(n => { const ix = os.index(n); return { name: n, keyPath: ix.keyPath, unique: ix.unique, multiEntry: ix.multiEntry }; }) };
+        const [keys, vals] = await Promise.all([this.req(os.getAllKeys()), this.req(os.getAll())]);
+        for (let i = 0; i < keys.length; i++) {
+          s.rows.push([this.enc(keys[i], st), this.enc(vals[i], st)]);
+          if (st.bytes > SAVE_DB_LIMIT) throw new Error('too big');
+        }
+        out.stores.push(s);
+      }
+      for (const [o, b] of st.blobs) o.b = this.b64(new Uint8Array(await b.arrayBuffer()));
+      return out;
+    } finally { db.close(); }
+  },
+  async writeDB(d) {
+    const stores = (d.stores || []).filter(s => s && s.name);
+    const make = (db, s) => {
+      const os = db.createObjectStore(s.name, { keyPath: s.keyPath === undefined ? null : s.keyPath, autoIncrement: !!s.autoIncrement });
+      for (const ix of s.indexes || []) { try { os.createIndex(ix.name, ix.keyPath, { unique: !!ix.unique, multiEntry: !!ix.multiEntry }); } catch (e) {} }
+    };
+    let db = null;
+    const known = await this.names();
+    if (!known || known.includes(d.name)) db = await this.open(d.name).catch(() => null);
+    if (db) {
+      const missing = stores.filter(s => !db.objectStoreNames.contains(s.name));
+      if (missing.length) {
+        // add the missing stores without touching what's there; the version only ever goes up
+        const v = Math.max(db.version + 1, +d.version || 1); db.close();
+        db = await this.open(d.name, v, up => missing.forEach(s => { if (!up.objectStoreNames.contains(s.name)) make(up, s); }));
+      }
+    } else db = await this.open(d.name, Math.max(1, +d.version || 1), up => stores.forEach(s => make(up, s)));
+    try {
+      if (!stores.length) return;
+      await new Promise((res, rej) => {
+        const tx = db.transaction(stores.map(s => s.name), 'readwrite');
+        tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('aborted'));
+        for (const s of stores) {
+          const os = tx.objectStore(s.name);
+          for (const [k, v] of s.rows || []) { const val = this.dec(v); if (os.keyPath === null) os.put(val, this.dec(k)); else os.put(val); }
+        }
+      });
+    } finally { db.close(); }
+  },
+  async collect() {
+    const ls = {}, dbs = [], skipped = [];
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && !k.startsWith('ngg_')) ls[k] = localStorage.getItem(k); } } catch (e) {}
+    for (const name of (await this.names()) || []) {
+      if (SAVE_SKIP_DB.test(name)) continue;
+      try { dbs.push(await this.readDB(name)); } catch (e) { skipped.push(name); }
+    }
+    return { host: location.hostname, localStorage: ls, indexedDB: dbs, skipped };
+  },
+  count(g) { return g && typeof g === 'object' ? Object.keys(g.localStorage || {}).length + (Array.isArray(g.indexedDB) ? g.indexedDB.length : 0) : 0; },
+  // Saves from the file replace this browser's saves with the same name; everything else stays.
+  async restore(g) {
+    let ok = 0, fail = 0;
+    const from = String(g.host || ''), to = location.hostname;
+    for (const [k0, v] of Object.entries(g.localStorage || {})) {
+      if (typeof v !== 'string' || k0.startsWith('ngg_')) continue;
+      // Flash games (Ruffle) name their saves after the site's address, so move them to this one
+      const k = from && from !== to && k0.startsWith(from + '/') ? to + k0.slice(from.length) : k0;
+      try { localStorage.setItem(k, v); ok++; } catch (e) { fail++; }
+    }
+    if (window.indexedDB) for (const d of Array.isArray(g.indexedDB) ? g.indexedDB : []) {
+      if (!d || typeof d.name !== 'string' || SAVE_SKIP_DB.test(d.name)) continue;
+      try { await this.writeDB(d); ok++; } catch (e) { fail++; }
+    }
+    return { ok, fail };
+  }
+};
+
 /* =====================================================================
    EXPORT / IMPORT / SYNC
    ===================================================================== */
-function exportData() {
+async function exportData() {
   const data = { version: VERSION, exported: new Date().toISOString(), secrets: secretsFound, retro: bool('ngg_egg_retro', false), favorites, ratings, recentlyPlayed, searchHistory, notes: gameNotes, collections, icons: customIcons, theme: currentTheme, bg: currentBg, inactivity: LS.str('ngg_inactivity', '120000'), perf: isPerfMode, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, autoPerf: autoPerfEnabled, tabPerf: tabPerfEnabled, tabOrder, widgetSettings, customCSS, openBehavior, gridDensity, sound: soundEnabled, soundVolume: Math.round(soundVolume * 100), panic: { enabled: panicEnabled, key: panicKey, url: panicURL }, seasonal: seasonalEnabled, confirmLeave };
-  download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'ngg-data.json'); toast('Exported ngg-data.json');
+  let saves = null;
+  try { saves = await Saves.collect(); } catch (e) {}
+  // settings stay readable; the saves go on one line, since they can be large
+  let text = JSON.stringify(data, null, 2);
+  if (saves) text = text.slice(0, -2) + ',\n  "gameSaves": ' + JSON.stringify(saves) + '\n}';
+  download(new Blob([text], { type: 'application/json' }), 'ngg-data.json');
+  const n = Saves.count(saves);
+  toast(n ? `Exported ngg-data.json with your game saves${saves.skipped.length ? ' (some very large game data was left out)' : ''}` : 'Exported ngg-data.json');
 }
 function applyImported(d) {
   if (Array.isArray(d.secrets)) { secretsFound = d.secrets.filter(x => SECRETS[x]); LS.set('ngg_secrets', secretsFound); }
@@ -5206,10 +5378,18 @@ function applyImported(d) {
   if (d.perf !== undefined) applyPerfMode(!!d.perf);
   applySeason(); loadSettings(); applyTabOrder(); buildTabOrderList(); renderAll();
 }
-function importData(file) {
-  if (!file) return; const r = new FileReader();
-  r.onload = e => { try { applyImported(JSON.parse(e.target.result)); toast('Imported your data'); } catch (err) { toast("That file isn't an NGG backup", 'error'); } };
-  r.readAsText(file);
+async function importData(file) {
+  if (!file) return;
+  let d;
+  try { d = JSON.parse(await file.text()); if (!d || typeof d !== 'object' || Array.isArray(d)) throw 0; } catch (err) { return toast("That file isn't an NGG backup", 'error'); }
+  try { applyImported(d); } catch (err) { return toast("That file isn't an NGG backup", 'error'); }
+  if (!Saves.count(d.gameSaves)) return toast('Imported your data');
+  const yes = await ask({ title: 'Import game saves too?', desc: 'This file has saves from your games. They replace the saves in this browser for the same games, and saves for other games stay. Close any games open in other tabs first.', ok: 'Import saves' });
+  if (!yes) return toast('Imported your data, without game saves');
+  closeGameModal(); // a running game could write over the save it is replacing
+  const r = await Saves.restore(d.gameSaves).catch(() => ({ ok: 0, fail: 1 }));
+  if (r.fail) toast(`Imported your data. ${r.fail === 1 ? 'One save' : r.fail + ' saves'} couldn't be restored: close other tabs with games open and import again.`, 'error');
+  else toast('Imported your data and game saves');
 }
 async function clearAllData() {
   if (!(await confirmBox('Reset everything?', 'Favorites, ratings, notes, settings, imported games and saved offline games will be deleted from this browser.', 'Reset'))) return;
@@ -5464,6 +5644,9 @@ function cloudKey(it) {
   if (!cloudKeys.has(it)) cloudKeys.set(it, it.href.replace(/^games\//, '').replace(/\.html?$/i, '').replace(/\//g, '~').replace(/[^A-Za-z0-9_~-]/g, '_').slice(0, 100) || null);
   return cloudKeys.get(it);
 }
+// How worried the bug button looks: more than 5 reports in the last 30 days is orange, more than 30 is red
+const bugLevel = n => n > 30 ? 'bad' : n > 5 ? 'warn' : '';
+const BUG_LEVEL_TEXT = { warn: 'Some people are having problems with this game', bad: 'Lots of people are having problems with this game' };
 const BUG_TYPES = [['l', "Won't load"], ['c', 'Crashes or freezes'], ['s', 'No sound'], ['k', "Controls don't work"], ['o', 'Something else']];
 const Comm = {
   r: {}, p: {}, rAt: 0, pAt: 0, mean: 3.5, bugs: new Map(), bugLoads: {},
@@ -5603,7 +5786,9 @@ function bugPopHTML(b, inDialog) {
     return `<g><title>${when}: ${n} ${n === 1 ? 'report' : 'reports'}</title><rect x="${x}" y="0" width="${W}" height="${H}" fill="transparent"/>${n ? `<path d="M${x + 1} ${H}V${(H - h + 2).toFixed(1)}q0-2 2-2h2q2 0 2 2V${H}z"/>` : ''}</g>`;
   }).join('');
   const rows = BUG_TYPES.filter(([t]) => b.types[t]).map(([t, l]) => `<div class="pop-row wide"><span>${l}</span><i><u style="width:${(b.types[t] / Math.max(1, b.total) * 100).toFixed(1)}%"></u></i><span>${b.types[t].toLocaleString()}</span></div>`).join('');
+  const lv = bugLevel(b.total);
   return `<div class="pop-big"><b>${b.total.toLocaleString()}</b> <span>${b.total === 1 ? 'bug report' : 'bug reports'} in the last 30 days</span></div>
+${lv ? `<div class="pop-status ${lv}"><i aria-hidden="true"></i>${BUG_LEVEL_TEXT[lv]}</div>` : ''}
 <svg class="pop-graph" viewBox="0 0 240 ${H + 1}" role="img" aria-label="Bug reports per day, last 30 days">${bars}<path class="base" d="M0 ${H + .5}H240"/></svg>
 <div class="pop-axis"><span>30 days ago</span><span>Today</span></div>
 ${b.total ? `<div class="pop-bars">${rows}</div>` : `<div class="pop-note">Nobody has reported a problem${inDialog ? '' : '. Click to report one'}.</div>`}${inDialog ? '' : '<div class="pop-note">Reports disappear after 30 days.</div>'}`;
@@ -5720,8 +5905,10 @@ function updateModalCommunity() {
   const i = Comm.info(k), b = Comm.bugs.get(k);
   cr.dataset.k = bug.dataset.k = k;
   cr.innerHTML = i ? crInner(i) : '<b aria-hidden="true">★</b><em>No ratings</em>'; cr.setAttribute('aria-label', crLabel(i));
+  const lv = bugLevel(b ? b.total : 0);
   $('#gm-bug-n').textContent = b && b.total ? fmtCount(b.total) : '';
-  bug.setAttribute('aria-label', b && b.total ? `Report a problem. ${b.total} ${b.total === 1 ? 'report' : 'reports'} in the last 30 days.` : 'Report a problem');
+  bug.classList.toggle('warn', lv === 'warn'); bug.classList.toggle('bad', lv === 'bad');
+  bug.setAttribute('aria-label', b && b.total ? `Report a problem. ${b.total} ${b.total === 1 ? 'report' : 'reports'} in the last 30 days.${lv ? ' ' + BUG_LEVEL_TEXT[lv] + '.' : ''}` : 'Report a problem');
   if ((!b || Date.now() - b.at > 2 * 6e4) && Off.online) loadBugs(k).then(() => { if (current && cloudKey(current) === k) updateModalCommunity(); }).catch(() => {});
 }
 
