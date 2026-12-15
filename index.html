@@ -1274,6 +1274,7 @@ const BASE_GAMES = [
 {name:"Minesweeper",href:"games/minesweeper.html",cover:"covers/minesweeper.webp",tags:["puzzle"],size:9706,self:1,orig:1,fresh:1},
 {name:"Four in a Row",href:"games/fourinarow.html",cover:"covers/four-in-a-row.webp",tags:["puzzle"],size:11544,self:1,orig:1,fresh:1},
 {name:"Sudoku",href:"games/sudoku.html",cover:"covers/sudoku.webp",tags:["puzzle"],size:12945,self:1,orig:1,fresh:1},
+{name:"Breach Arena",href:"games/breach-arena/index.html",cover:"covers/breach-arena.webp",icon:"🎯",tags:["shooter", "action"],orig:1,fresh:1},
 {name:"Bad Parenting 1",href:"games/Bad Parenting 1.html",cover:166,tags:["action"]},
 {name:"Celeste",href:"games/Celeste.html",cover:623,tags:["platformer"]},
 {name:"Five Nights at Epsteins",href:"games/Five Nights at Epsteins.html",cover:710,tags:["horror"]},
@@ -5060,7 +5061,7 @@ function renderCustomGamesList() {
 /* =====================================================================
    OFFLINE PAGE + SINGLE-FILE BUILDER
    ===================================================================== */
-const builderPicks = new Set(LS.get('ngg_builder_picks', null) || BASE_GAMES.filter(g => g.orig).map(g => g.href));
+const builderPicks = new Set(LS.get('ngg_builder_picks', null) || BASE_GAMES.filter(g => g.orig && g.self).map(g => g.href));
 async function renderOffline() {
   const online = Off.online;
   $('#off-status-title').textContent = FILE_MODE ? (online ? "You're using the offline file, and you're online" : "You're using the offline file with no internet") : online ? "You're online" : "You're offline";
@@ -5082,7 +5083,7 @@ async function renderOffline() {
 }
 function builderItems() {
   const groups = [];
-  groups.push(['Made by NGG', BASE_GAMES.filter(g => g.orig)]);
+  groups.push(['Made by NGG', BASE_GAMES.filter(g => g.orig && (g.self || EMBEDS.has(g.href)))]); // games of several files (Breach Arena) can't go inside one file
   const other = BASE_GAMES.filter(g => !g.orig && (g.self || EMBEDS.has(g.href)));
   if (other.length) groups.push(['Other single-file games', other]);
   groups.push(['Eaglercraft', EAGLER_LOCAL.filter(e => e.self || EMBEDS.has(e.href))]);

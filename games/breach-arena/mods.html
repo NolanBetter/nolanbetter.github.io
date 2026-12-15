@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mods — BREACH ARENA</title>
+<script src="lib/firebase-app-compat.js"></script>
+<script src="lib/firebase-database-compat.js"></script>
+<script src="lib/firebase-auth-compat.js"></script>
+<script>
+/* ============================================================
+   NGG ONLINE SERVICES — Firebase config (same project as play.html)
+   ============================================================ */
+window.NGG_FIREBASE = {
+  apiKey: "AIzaSyChyQvE-7efCQtTCPuwuIAPiHEKKt5IE2M",
+  authDomain: "breach-arena-46fa3.firebaseapp.com",
+  databaseURL: "https://breach-arena-46fa3-default-rtdb.firebaseio.com",
+  projectId: "breach-arena-46fa3",
+  storageBucket: "breach-arena-46fa3.firebasestorage.app",
+  messagingSenderId: "231754072759",
+  appId: "1:231754072759:web:ec1bdd2f2b147c9fe48332"
+};
+</script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { min-height:100%; background:#14161c; font-family:'Courier New', monospace; color:#b9b5aa; padding:22px 14px 70px; }
+  .head { max-width:1040px; margin:0 auto 16px; display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  h1 { color:#e6e3da; letter-spacing:5px; font-size:22px; }
+  h1 span { color:#d9a86a; }
+  a.back { color:#8f938f; font-size:11px; letter-spacing:2px; text-decoration:none; }
+  a.back:hover { color:#d9a86a; }
+  .bar { max-width:1040px; margin:0 auto 16px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .txt, select { font-family:inherit; font-size:11px; letter-spacing:1px; color:#dcd8cc; background:rgba(24,27,34,.85);
+    border:1px solid rgba(230,227,218,.25); padding:9px 10px; outline:none; }
+  .txt:focus, select:focus { border-color:#d9a86a; }
+  #q { flex:1; min-width:160px; }
+  .btn { font-family:inherit; font-size:11px; letter-spacing:1.5px; padding:10px 14px; cursor:pointer;
+    background:rgba(24,27,34,.85); color:#b9b5aa; border:1px solid rgba(230,227,218,.28); }
+  .btn:hover { border-color:#d9a86a; color:#f0dfc0; }
+  .btn.gold { border-color:#d9a86a; color:#f0dfc0; background:rgba(50,42,28,.55); }
+  .banner { max-width:1040px; margin:0 auto 16px; font-size:10.5px; letter-spacing:1px; line-height:1.8; color:#d9a86a;
+    border:1px solid rgba(217,168,106,.4); background:rgba(50,42,28,.3); padding:12px 14px; }
+  #grid { max-width:1040px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; }
+  .card { background:rgba(24,27,34,.75); border:1px solid rgba(230,227,218,.18); padding:12px; display:flex; gap:12px; cursor:pointer; }
+  .card:hover { border-color:#d9a86a; }
+  .icon { width:64px; height:64px; flex:none; background:#20242b; border:1px solid rgba(230,227,218,.2); object-fit:cover;
+    display:flex; align-items:center; justify-content:center; color:#4b5058; font-size:22px; }
+  .cbody { flex:1; min-width:0; }
+  .ctitle { color:#e6e3da; font-size:13px; letter-spacing:1.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cby { color:#6d7178; font-size:9.5px; letter-spacing:1px; margin:2px 0 5px; }
+  .cshort { font-size:10.5px; line-height:1.55; color:#9a9e97; max-height:34px; overflow:hidden; }
+  .badges { margin-top:7px; display:flex; gap:5px; flex-wrap:wrap; }
+  .bdg { font-size:8.5px; letter-spacing:1px; padding:2px 6px; border:1px solid rgba(230,227,218,.3); color:#b9b5aa; }
+  .bdg.gold { border-color:rgba(217,168,106,.6); color:#e8c98f; }
+  .cstats { margin-top:6px; font-size:9px; letter-spacing:1px; color:#6d7178; }
+  .empty { max-width:1040px; margin:30px auto; text-align:center; font-size:11px; letter-spacing:2px; color:#6d7178; }
+
+  .ovl { position:fixed; inset:0; background:rgba(10,12,16,.82); display:flex; align-items:flex-start; justify-content:center;
+    overflow-y:auto; padding:30px 12px; z-index:20; }
+  .panel { width:min(720px, 96vw); background:#191c23; border:1px solid rgba(230,227,218,.25); padding:20px; }
+  .panel h2 { color:#e6e3da; letter-spacing:3px; font-size:16px; margin-bottom:4px; }
+  .sub { color:#8f938f; font-size:10px; letter-spacing:1.5px; margin-bottom:14px; }
+  .lbl { font-size:9.5px; letter-spacing:1.5px; color:#8f938f; margin:12px 0 5px; }
+  .full { width:100%; }
+  textarea.txt { min-height:120px; resize:vertical; line-height:1.6; }
+  .row2 { display:flex; gap:8px; flex-wrap:wrap; }
+  .row2 > * { flex:1; min-width:130px; }
+  .actions { margin-top:16px; display:flex; gap:8px; flex-wrap:wrap; }
+  .md { font-size:11.5px; line-height:1.75; color:#adb1a9; letter-spacing:.3px; word-wrap:break-word; }
+  .md h1,.md h2,.md h3 { color:#e6e3da; letter-spacing:2px; margin:14px 0 6px; }
+  .md h1 { font-size:16px; } .md h2 { font-size:14px; } .md h3 { font-size:12px; }
+  .md p { margin:8px 0; }
+  .md code { background:rgba(24,27,34,.9); border:1px solid rgba(230,227,218,.18); padding:1px 5px; color:#d9c9a0; }
+  .md pre { background:rgba(24,27,34,.9); border:1px solid rgba(230,227,218,.18); padding:10px; overflow-x:auto; margin:8px 0; }
+  .md pre code { border:0; padding:0; }
+  .md ul { margin:8px 0 8px 20px; }
+  .md a { color:#d9a86a; }
+  .vrow { border:1px solid rgba(230,227,218,.18); background:rgba(24,27,34,.6); padding:10px 12px; margin-top:8px;
+    display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .vname { color:#e6e3da; font-size:12px; letter-spacing:1px; }
+  .vlog { flex:1; min-width:160px; font-size:10px; color:#8f938f; letter-spacing:.5px; }
+  .status { min-height:16px; font-size:10px; letter-spacing:1px; color:#d9a86a; margin-top:10px; }
+  .status.err { color:#c96a5a; }
+  .detect { font-size:9.5px; letter-spacing:1px; color:#7fb069; margin-top:5px; min-height:13px; }
+  .hidden { display:none !important; }
+  .iconprev { width:96px; height:96px; border:1px solid rgba(230,227,218,.25); background:#20242b; object-fit:cover; display:block; }
+  #btn-signin { border-color:#d9a86a; color:#f0dfc0; }
+  #auth-user b { color:#e6e3da; }
+  .claimbar { max-width:1040px; margin:0 auto 16px; font-size:10.5px; letter-spacing:1px; line-height:1.7; color:#7fb069; border:1px solid rgba(127,176,105,.4); background:rgba(28,44,28,.3); padding:10px 14px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .claimbar button { font-family:inherit; font-size:10px; letter-spacing:1px; padding:7px 12px; background:rgba(50,58,42,.6); color:#a9d99a; border:1px solid #7fb069; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>BREACH<span>ARENA</span> — MODS</h1>
+  <a class="back" href="index.html">&larr; BACK TO HOME</a>
+  <div id="authbox" style="margin-left:auto; display:flex; align-items:center; gap:10px;">
+    <span id="auth-user" class="hidden" style="font-size:11px; letter-spacing:1px; color:#9fd0e8;"></span>
+    <button class="btn" id="btn-signin">SIGN IN WITH GOOGLE</button>
+    <button class="btn hidden" id="btn-signout">SIGN OUT</button>
+  </div>
+</div>
+<div id="claimbar" class="claimbar hidden"></div>
+
+<div id="setup" class="banner hidden">
+  MOD SHARING ISN'T CONNECTED. CHECK THE FIREBASE CONFIG AT THE TOP OF THIS FILE.
+</div>
+
+
+<div class="bar">
+  <input class="txt" id="q" placeholder="SEARCH MODS&#8230;" autocomplete="off">
+  <select id="f-ver"></select>
+  <select id="f-loader"></select>
+  <select id="f-side">
+    <option value="">ANY SIDE</option>
+    <option value="client">CLIENT</option>
+    <option value="host">HOST</option>
+    <option value="shared">SHARED</option>
+  </select>
+  <select id="f-sort">
+    <option value="pop">MOST DOWNLOADED</option>
+    <option value="upd">RECENTLY UPDATED</option>
+    <option value="new">NEWEST</option>
+  </select>
+  <button class="btn gold" id="btn-add">+ ADD MOD</button>
+</div>
+
+<div id="grid"></div>
+<div class="empty hidden" id="empty">NO MODS MATCH — BE THE FIRST TO PUBLISH ONE</div>
+
+<div class="ovl hidden" id="ov-detail"><div class="panel">
+  <div style="display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap;">
+    <img class="iconprev" id="d-icon" alt="">
+    <div style="flex:1; min-width:200px;">
+      <h2 id="d-title"></h2>
+      <div class="sub" id="d-by"></div>
+      <div class="badges" id="d-badges"></div>
+      <div class="cstats" id="d-stats" style="margin-top:8px;"></div>
+    </div>
+  </div>
+  <div class="lbl">ABOUT</div>
+  <div class="md" id="d-md"></div>
+  <div class="lbl">VERSIONS</div>
+  <div id="d-versions"></div>
+  <div class="actions">
+    <button class="btn gold hidden" id="d-addver">+ ADD VERSION</button>
+    <button class="btn hidden" id="d-edit">EDIT DETAILS</button>
+    <button class="btn hidden" id="d-del" style="border-color:rgba(201,106,90,.5); color:#c98a7a;">DELETE</button>
+    <button class="btn" id="d-close">CLOSE</button>
+  </div>
+</div></div>
+
+<div class="ovl hidden" id="ov-pub"><div class="panel">
+  <h2 id="p-head">PUBLISH A MOD</h2>
+  <div class="sub">NO ACCOUNT NEEDED — THIS BROWSER REMEMBERS YOUR PROJECTS SO YOU CAN UPDATE THEM LATER.</div>
+
+  <div id="p-details">
+    <div class="lbl">ICON (SQUARE IMAGE, OPTIONAL)</div>
+    <div class="row2" style="align-items:center;">
+      <img class="iconprev" id="p-iconprev" alt="" style="flex:none;">
+      <button class="btn" id="p-iconbtn" style="flex:none;">CHOOSE IMAGE</button>
+      <input type="file" id="p-iconfile" accept="image/*" class="hidden">
+    </div>
+    <div class="lbl">MOD TITLE</div>
+    <input class="txt full" id="p-title" maxlength="40" autocomplete="off">
+    <div class="lbl">YOUR NAME (SHOWN AS AUTHOR)</div>
+    <input class="txt full" id="p-author" maxlength="24" autocomplete="off">
+    <div class="lbl">SHORT DESCRIPTION (SHOWN ON THE CARD)</div>
+    <input class="txt full" id="p-short" maxlength="140" autocomplete="off">
+    <div class="lbl">FULL DESCRIPTION — MARKDOWN SUPPORTED (# HEADERS, **BOLD**, *ITALIC*, `CODE`, - LISTS, [LINKS](URL))</div>
+    <textarea class="txt full" id="p-long"></textarea>
+    <button class="btn" id="p-preview" style="margin-top:6px;">PREVIEW</button>
+    <div class="md hidden" id="p-mdprev" style="border:1px solid rgba(230,227,218,.18); padding:10px; margin-top:8px;"></div>
+  </div>
+
+  <div id="p-verblock">
+    <div class="lbl" style="margin-top:20px; color:#d9a86a;">VERSION</div>
+    <div class="row2">
+      <div><div class="lbl">MOD FILE (.JS)</div><button class="btn full" id="p-filebtn">CHOOSE FILE</button>
+        <input type="file" id="p-file" accept=".js" class="hidden">
+        <div class="sub" id="p-fname" style="margin-top:5px;"></div>
+        <div class="detect" id="p-detect"></div></div>
+      <div><div class="lbl">VERSION NAME</div><input class="txt full" id="p-vname" maxlength="20" placeholder="1.0" autocomplete="off"></div>
+    </div>
+    <div class="row2">
+      <div><div class="lbl">FOR GAME VERSION</div><select class="full" id="p-gamever"></select></div>
+      <div><div class="lbl">MOD LOADER</div><select class="full" id="p-loader"></select></div>
+      <div><div class="lbl">SIDE</div><select class="full" id="p-side">
+        <option value="client">CLIENT (COSMETIC)</option><option value="host">HOST (RULES)</option><option value="shared">SHARED (BOTH NEED IT)</option>
+      </select></div>
+    </div>
+    <div class="lbl">VERSION CHANGELOG (SHORT)</div>
+    <input class="txt full" id="p-vlog" maxlength="140" autocomplete="off">
+  </div>
+
+  <div class="status" id="p-status"></div>
+  <div class="actions">
+    <button class="btn gold" id="p-publish">PUBLISH</button>
+    <button class="btn" id="p-cancel">CANCEL</button>
+  </div>
+</div></div>
+
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const escS = t => String(t == null ? '' : t).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+
+const BASE_GAME_VERSIONS = [10, 9, 8];
+const BASE_LOADERS = ['default'];
+
+let db = null;
+let auth = null, authUser = null;
+function initFirebase(){
+  if (db) return true;
+  try {
+    if (window.NGG_FIREBASE && window.NGG_FIREBASE.databaseURL && window.firebase && firebase.database){
+      if (!firebase.apps.length) firebase.initializeApp(window.NGG_FIREBASE);
+      db = firebase.database();
+      try {
+        auth = firebase.auth();
+        auth.onAuthStateChanged(function(u){
+          authUser = u || null;
+          updateAuthUI();
+          load();
+          if (authUser) offerClaim();
+        });
+      } catch(e){ auth = null; }
+      return true;
+    }
+  } catch(e){ console.warn('[firebase]', e); }
+  return false;
+}
+function updateAuthUI(){
+  const inBtn = $('btn-signin'), outBtn = $('btn-signout'), lbl = $('auth-user');
+  if (!inBtn) return;
+  if (authUser){
+    inBtn.classList.add('hidden');
+    outBtn.classList.remove('hidden');
+    lbl.classList.remove('hidden');
+    lbl.innerHTML = 'SIGNED IN AS <b>' + escS(authUser.displayName || authUser.email || 'USER') + '</b>';
+  } else {
+    inBtn.classList.remove('hidden');
+    outBtn.classList.add('hidden');
+    lbl.classList.add('hidden');
+  }
+}
+function doSignIn(){
+  if (!auth){ alert('Sign-in is not available (auth not initialized). On the live site make sure Google sign-in is enabled in Firebase.'); return; }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).catch(function(e){
+    console.warn('[auth]', e);
+    alert('Sign-in failed: ' + (e && e.message || e));
+  });
+}
+function doSignOut(){ if (auth) auth.signOut(); }
+function offerClaim(){
+  const bar = $('claimbar');
+  if (!bar || !authUser) return;
+  const keys = store.k;
+  const ids = Object.keys(keys);
+  if (!ids.length){ bar.classList.add('hidden'); return; }
+  // find local mods that aren't yet owned by this account
+  const toClaim = MODS.filter(function(m){ return keys[m.id] && (!m.owner || m.owner !== authUser.uid); });
+  if (!toClaim.length){ bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  bar.innerHTML = '<span>YOU HAVE ' + toClaim.length + ' MOD' + (toClaim.length>1?'S':'') +
+    ' PUBLISHED ON THIS BROWSER. CLAIM THEM INTO YOUR ACCOUNT SO YOU CAN EDIT THEM ANYWHERE.</span>';
+  const b = document.createElement('button');
+  b.textContent = 'CLAIM ' + toClaim.length + ' MOD' + (toClaim.length>1?'S':'');
+  b.addEventListener('click', function(){
+    b.disabled = true; b.textContent = 'CLAIMING…';
+    Promise.all(toClaim.map(function(m){
+      // writing owner requires the legacy _k to still match (rules allow it)
+      return db.ref('mods/' + m.id).update({ owner: authUser.uid, _k: store.k[m.id] }).catch(function(e){ console.warn('claim fail', m.id, e); });
+    })).then(function(){ bar.classList.add('hidden'); load(); });
+  });
+  bar.appendChild(b);
+}
+$('btn-signin') && $('btn-signin').addEventListener('click', doSignIn);
+$('btn-signout') && $('btn-signout').addEventListener('click', doSignOut);
+
+const store = {
+  get k(){ try { return JSON.parse(localStorage.getItem('ngg_mod_keys') || '{}'); } catch(e){ return {}; } },
+  set k(v){ try { localStorage.setItem('ngg_mod_keys', JSON.stringify(v)); } catch(e){} },
+  get author(){ try { return localStorage.getItem('ngg_author') || ''; } catch(e){ return ''; } },
+  set author(v){ try { localStorage.setItem('ngg_author', v); } catch(e){} },
+};
+function ownsMod(m){
+  if (!m) return false;
+  if (authUser && m.owner && m.owner === authUser.uid) return true;
+  return !!store.k[m.id];   // legacy local-storage ownership (pre-login mods)
+}
+const randKey = n => Array.from({length:n}, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
+
+function md(src){
+  let t = escS(src);
+  t = t.replace(/```([\s\S]*?)```/g, function(m, c){ return '<pre><code>' + c.trim() + '</code></pre>'; });
+  t = t.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  t = t.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+  t = t.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+  t = t.replace(/^# (.*)$/gm, '<h1>$1</h1>');
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  t = t.replace(/\*([^*\n]+)\*/g, '<i>$1</i>');
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  t = t.replace(/((?:^- .*(?:\n|$))+)/gm, function(m){ return '<ul>' + m.trim().split(/\n/).map(function(l){ return '<li>' + l.replace(/^- /,'') + '</li>'; }).join('') + '</ul>'; });
+  return t.split(/\n{2,}/).map(function(p){ return /^<(h\d|ul|pre)/.test(p.trim()) ? p : '<p>' + p.replace(/\n/g,'<br>') + '</p>'; }).join('');
+}
+
+function detectMeta(code){
+  const at = code.indexOf('BA.register');
+  const win = at >= 0 ? code.slice(at, at + 600) : code.slice(0, 600);
+  const m = {};
+  let g = win.match(/gameVersion\s*:\s*(\d+)/);             if (g) m.gameVersion = +g[1];
+  g = win.match(/loader\s*:\s*['"]([\w-]+)['"]/);           if (g) m.loader = g[1].toLowerCase();
+  g = win.match(/side\s*:\s*['"](client|host|shared)['"]/); if (g) m.side = g[1];
+  g = win.match(/\bname\s*:\s*['"]([^'"]{1,40})['"]/);      if (g) m.name = g[1];
+  g = win.match(/\bversion\s*:\s*['"]([^'"]{1,20})['"]/);   if (g) m.version = g[1];
+  return m;
+}
+
+let MODS = [], DL = {}, current = null, editMode = null;
+const versionsOf = m => Object.values(m.versions || {}).sort(function(a,b){ return (b.t||0) - (a.t||0); });
+
+function knownGameVersions(){
+  const set = new Set(BASE_GAME_VERSIONS.map(String));
+  MODS.forEach(function(m){ versionsOf(m).forEach(function(v){ if (v.gameVersion) set.add(String(v.gameVersion)); }); });
+  return [...set].sort(function(a,b){ return +b - +a; });
+}
+function knownLoaders(){
+  const set = new Set(BASE_LOADERS);
+  MODS.forEach(function(m){ versionsOf(m).forEach(function(v){ if (v.loader) set.add(v.loader); }); });
+  return [...set].sort();
+}
+
+function load(){
+  if (!db){ render(); return; }
+  Promise.all([ db.ref('mods').once('value'), db.ref('downloads').once('value') ]).then(function(res){
+    DL = res[1].val() || {};
+    MODS = [];
+    res[0].forEach(function(ch){
+      const v = ch.val();
+      if (v && !v.deleted && v.title) MODS.push(v);
+    });
+    fillFilters();
+    render();
+  }).catch(function(e){ console.warn(e); $('setup').classList.remove('hidden'); render(); });
+}
+
+function fillFilters(){
+  const fv = $('f-ver'), fl = $('f-loader');
+  const cv = fv.value, cl = fl.value;
+  fv.innerHTML = '<option value="">ALL GAME VERSIONS</option>' +
+    knownGameVersions().map(function(v){ return '<option value="' + v + '">GAME v' + v + '</option>'; }).join('');
+  fl.innerHTML = '<option value="">ALL LOADERS</option>' +
+    knownLoaders().map(function(l){ return '<option value="' + escS(l) + '">' + escS(l.toUpperCase()) + '</option>'; }).join('');
+  fv.value = cv; fl.value = cl;
+}
+fillFilters();
+
+function render(){
+  const q = $('q').value.trim().toLowerCase();
+  const fv = $('f-ver').value, fl = $('f-loader').value, fs = $('f-side').value, sort = $('f-sort').value;
+  let list = MODS.filter(function(m){
+    if (q && !((m.title||'').toLowerCase().includes(q) || (m.short||'').toLowerCase().includes(q))) return false;
+    const vs = versionsOf(m);
+    if (fv && !vs.some(function(v){ return String(v.gameVersion) === fv; })) return false;
+    if (fl && !vs.some(function(v){ return v.loader === fl; })) return false;
+    if (fs && !vs.some(function(v){ return v.side === fs; })) return false;
+    return true;
+  });
+  list.sort(function(a,b){ return sort === 'pop' ? (DL[b.id]||0) - (DL[a.id]||0)
+    : sort === 'upd' ? (b.updated||0) - (a.updated||0)
+    : (b.created||0) - (a.created||0); });
+  const grid = $('grid');
+  grid.innerHTML = '';
+  $('empty').classList.toggle('hidden', !!list.length || !db);
+  list.forEach(function(m){
+    const vs = versionsOf(m);
+    const gvs = [...new Set(vs.map(function(v){ return 'v'+v.gameVersion; }))].slice(0,4).join(' ');
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      (m.icon ? '<img class="icon" src="' + m.icon + '" alt="">' : '<div class="icon">?</div>') +
+      '<div class="cbody"><div class="ctitle">' + escS(m.title) + '</div>' +
+      '<div class="cby">BY ' + escS(m.author || 'ANONYMOUS') + '</div>' +
+      '<div class="cshort">' + escS(m.short || '') + '</div>' +
+      '<div class="badges">' +
+        (vs[0] ? '<span class="bdg gold">' + escS((vs[0].loader||'default').toUpperCase()) + '</span><span class="bdg">' + escS((vs[0].side||'client').toUpperCase()) + '</span>' : '') +
+        (gvs ? '<span class="bdg">' + escS(gvs.toUpperCase()) + '</span>' : '') +
+      '</div>' +
+      '<div class="cstats">&#8681; ' + (DL[m.id]||0) + ' &middot; UPDATED ' + (m.updated ? new Date(m.updated).toLocaleDateString() : '?') + '</div></div>';
+    card.addEventListener('click', function(){ openDetail(m); });
+    grid.appendChild(card);
+  });
+}
+['q','f-ver','f-loader','f-side','f-sort'].forEach(function(id){ $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+
+function openDetail(m){
+  current = m;
+  $('d-icon').src = m.icon || '';
+  $('d-icon').style.visibility = m.icon ? 'visible' : 'hidden';
+  $('d-title').textContent = m.title;
+  $('d-by').textContent = 'BY ' + (m.author || 'ANONYMOUS').toUpperCase();
+  $('d-stats').textContent = '\u21E9 ' + (DL[m.id]||0) + ' DOWNLOADS \u00B7 CREATED ' + new Date(m.created||0).toLocaleDateString() + ' \u00B7 UPDATED ' + new Date(m.updated||0).toLocaleDateString();
+  const vs = versionsOf(m);
+  $('d-badges').innerHTML = vs[0] ? '<span class="bdg gold">' + escS((vs[0].loader||'default').toUpperCase()) + '</span><span class="bdg">' + escS((vs[0].side||'client').toUpperCase()) + '</span>' : '';
+  $('d-md').innerHTML = md(m.long || m.short || '');
+  const box = $('d-versions');
+  box.innerHTML = vs.length ? '' : '<div class="sub">NO VERSIONS YET</div>';
+  vs.forEach(function(v){
+    const row = document.createElement('div');
+    row.className = 'vrow';
+    row.innerHTML = '<div><div class="vname">' + escS(v.name || '?') + '</div>' +
+      '<div class="badges" style="margin-top:4px;"><span class="bdg">GAME v' + escS(String(v.gameVersion||'?')) + '</span>' +
+      '<span class="bdg">' + escS((v.loader||'default').toUpperCase()) + '</span><span class="bdg">' + escS((v.side||'client').toUpperCase()) + '</span></div></div>' +
+      '<div class="vlog">' + escS(v.changelog || '') + '</div>';
+    const dl = document.createElement('button');
+    dl.className = 'btn gold';
+    dl.textContent = 'DOWNLOAD';
+    dl.addEventListener('click', function(){ downloadVersion(m, v); });
+    row.appendChild(dl);
+    box.appendChild(row);
+  });
+  const mine = ownsMod(m);
+  $('d-addver').classList.toggle('hidden', !mine);
+  $('d-edit').classList.toggle('hidden', !mine);
+  $('d-del').classList.toggle('hidden', !mine);
+  $('ov-detail').classList.remove('hidden');
+}
+$('d-close').addEventListener('click', function(){ $('ov-detail').classList.add('hidden'); });
+
+function downloadVersion(m, v){
+  const blob = new Blob([v.file || ''], { type:'text/javascript' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = v.fname || ((m.id||'mod') + '-' + (v.name||'1.0') + '.js');
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  if (db) db.ref('downloads/' + m.id).transaction(function(n){ return (n||0) + 1; }).then(function(){ DL[m.id] = (DL[m.id]||0) + 1; render(); });
+}
+
+let iconData = '', fileData = null;
+
+function fillVerSelects(gv, loader){
+  const gsel = $('p-gamever');
+  const gvers = knownGameVersions();
+  gsel.innerHTML = gvers.map(function(v){ return '<option value="' + v + '"' + (String(gv) === v ? ' selected' : '') + '>GAME v' + v + '</option>'; }).join('');
+  if (gv && gvers.indexOf(String(gv)) < 0){
+    gsel.insertAdjacentHTML('afterbegin', '<option value="' + (+gv) + '" selected>GAME v' + (+gv) + '</option>');
+  }
+  const lsel = $('p-loader');
+  const loaders = knownLoaders();
+  if (loader && loaders.indexOf(loader) < 0) loaders.unshift(loader);
+  lsel.innerHTML = loaders.map(function(l){ return '<option value="' + escS(l) + '"' + (l === (loader || 'default') ? ' selected' : '') + '>' + escS(l.toUpperCase()) + '</option>'; }).join('');
+}
+function resetVersionFields(){
+  fileData = null;
+  $('p-vname').value = '';
+  $('p-vlog').value = '';
+  $('p-fname').textContent = '';
+  $('p-detect').textContent = '';
+  $('p-side').value = 'client';
+  fillVerSelects(9, 'default');
+}
+
+$('btn-add').addEventListener('click', function(){
+  if (!db){ alert('Mod sharing is not connected (Firebase config problem).'); return; }
+  if (!authUser){ alert('Please sign in with Google to publish a mod.'); doSignIn(); return; }
+  editMode = null; iconData = '';
+  $('p-head').textContent = 'PUBLISH A MOD';
+  $('p-title').value = ''; $('p-short').value = ''; $('p-long').value = '';
+  $('p-author').value = (authUser && authUser.displayName) || store.author;
+  $('p-iconprev').src = ''; $('p-iconprev').style.visibility = 'hidden';
+  $('p-mdprev').classList.add('hidden');
+  $('p-details').classList.remove('hidden');
+  $('p-verblock').classList.remove('hidden');
+  resetVersionFields();
+  $('p-status').textContent = ''; $('p-status').className = 'status';
+  $('ov-pub').classList.remove('hidden');
+});
+$('d-edit').addEventListener('click', function(){
+  if (!current) return;
+  editMode = 'edit';
+  iconData = current.icon || '';
+  $('p-head').textContent = 'EDIT: ' + current.title;
+  $('p-title').value = current.title || '';
+  $('p-author').value = current.author || store.author;
+  $('p-short').value = current.short || '';
+  $('p-long').value = current.long || '';
+  $('p-iconprev').src = iconData; $('p-iconprev').style.visibility = iconData ? 'visible' : 'hidden';
+  $('p-mdprev').classList.add('hidden');
+  $('p-details').classList.remove('hidden');
+  $('p-verblock').classList.add('hidden');
+  $('p-status').textContent = ''; $('p-status').className = 'status';
+  $('ov-detail').classList.add('hidden');
+  $('ov-pub').classList.remove('hidden');
+});
+$('d-addver').addEventListener('click', function(){
+  if (!current) return;
+  editMode = 'ver';
+  $('p-head').textContent = 'ADD VERSION: ' + current.title;
+  $('p-details').classList.add('hidden');
+  $('p-verblock').classList.remove('hidden');
+  resetVersionFields();
+  $('p-status').textContent = ''; $('p-status').className = 'status';
+  $('ov-detail').classList.add('hidden');
+  $('ov-pub').classList.remove('hidden');
+});
+$('p-cancel').addEventListener('click', function(){ $('ov-pub').classList.add('hidden'); });
+$('p-preview').addEventListener('click', function(){
+  $('p-mdprev').innerHTML = md($('p-long').value);
+  $('p-mdprev').classList.toggle('hidden');
+});
+$('p-iconbtn').addEventListener('click', function(){ $('p-iconfile').click(); });
+$('p-iconfile').addEventListener('change', function(e){
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = function(){
+    const c = document.createElement('canvas'); c.width = c.height = 96;
+    const x = c.getContext('2d');
+    const s2 = Math.min(img.width, img.height);
+    x.drawImage(img, (img.width-s2)/2, (img.height-s2)/2, s2, s2, 0, 0, 96, 96);
+    iconData = c.toDataURL('image/png');
+    if (iconData.length > 80000) iconData = c.toDataURL('image/jpeg', .8);
+    $('p-iconprev').src = iconData; $('p-iconprev').style.visibility = 'visible';
+  };
+  img.src = URL.createObjectURL(f);
+  e.target.value = '';
+});
+$('p-filebtn').addEventListener('click', function(){ $('p-file').click(); });
+$('p-file').addEventListener('change', function(e){
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 400000){ $('p-status').textContent = 'FILE TOO BIG (400KB MAX)'; $('p-status').className = 'status err'; return; }
+  const r = new FileReader();
+  r.onload = function(){
+    fileData = { text:String(r.result), name:f.name };
+    $('p-fname').textContent = f.name + ' \u00B7 ' + Math.round(f.size/102.4)/10 + 'KB';
+    const meta = detectMeta(fileData.text);
+    const found = [];
+    if (meta.version){ $('p-vname').value = meta.version; found.push('v' + meta.version); }
+    if (meta.gameVersion){ fillVerSelects(meta.gameVersion, meta.loader || $('p-loader').value); found.push('GAME v' + meta.gameVersion); }
+    else if (meta.loader){ fillVerSelects($('p-gamever').value || 9, meta.loader); }
+    if (meta.loader) found.push(meta.loader.toUpperCase() + ' LOADER');
+    if (meta.side){ $('p-side').value = meta.side; found.push(meta.side.toUpperCase()); }
+    if (editMode === null && meta.name && !$('p-title').value.trim()) $('p-title').value = meta.name;
+    $('p-detect').textContent = found.length ? 'DETECTED FROM FILE: ' + found.join(' \u00B7 ') : 'NO BA.register METADATA FOUND \u2014 SET THE FIELDS MANUALLY';
+  };
+  r.readAsText(f);
+  e.target.value = '';
+});
+
+function versionPayload(){
+  return {
+    name: $('p-vname').value.trim() || '1.0',
+    changelog: $('p-vlog').value.trim(),
+    gameVersion: parseInt($('p-gamever').value, 10) || 9,
+    loader: ($('p-loader').value || 'default').toLowerCase(),
+    side: $('p-side').value,
+    file: fileData.text,
+    fname: fileData.name,
+    t: Date.now(),
+  };
+}
+$('p-publish').addEventListener('click', function(){
+  const st = $('p-status'); st.className = 'status';
+  if (!db){ st.textContent = 'NOT CONNECTED'; return; }
+  if (editMode === 'ver'){
+    if (!fileData){ st.className='status err'; st.textContent = 'CHOOSE THE MOD .JS FILE'; return; }
+    st.textContent = 'UPLOADING\u2026';
+    const vid = 'v' + Date.now().toString(36);
+    const versions = Object.assign({}, current.versions || {});
+    versions[vid] = versionPayload();
+    /* rewrite the full node (with _k) so the parent-level rule passes */
+    db.ref('mods/' + current.id).update({ versions: versions, updated: Date.now(), _k: (store.k[current.id] || current._k || null), owner: (authUser ? authUser.uid : current.owner || null) })
+      .then(function(){ $('ov-pub').classList.add('hidden'); load(); })
+      .catch(function(e2){ st.className='status err'; st.textContent = 'UPLOAD FAILED: ' + e2.message; });
+    return;
+  }
+  const title = $('p-title').value.trim();
+  if (!title){ st.className='status err'; st.textContent = 'TITLE REQUIRED'; return; }
+  const author = $('p-author').value.trim() || 'ANONYMOUS';
+  store.author = author;
+  if (editMode === 'edit'){
+    st.textContent = 'SAVING\u2026';
+    db.ref('mods/' + current.id).update({ title:title, author:author, short: $('p-short').value.trim(),
+      long: $('p-long').value, icon: iconData || '', updated: Date.now(), _k: (store.k[current.id] || current._k || null), owner: (authUser ? authUser.uid : current.owner || null) })
+      .then(function(){ $('ov-pub').classList.add('hidden'); load(); })
+      .catch(function(e2){ st.className='status err'; st.textContent = 'SAVE FAILED: ' + e2.message; });
+    return;
+  }
+  if (!authUser){ st.className='status err'; st.textContent = 'SIGN IN TO PUBLISH'; return; }
+  if (!fileData){ st.className='status err'; st.textContent = 'CHOOSE THE MOD .JS FILE'; return; }
+  st.textContent = 'PUBLISHING\u2026';
+  const id = title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24) + '-' + randKey(4);
+  const key = randKey(20);
+  const vid = 'v' + Date.now().toString(36);
+  const versions = {}; versions[vid] = versionPayload();
+  /* write the project AND its first version in ONE set() so the security rule
+     (which re-validates the whole mods/<id> node on any write) sees _k present */
+  const proj = { id:id, _k:key, owner:(authUser ? authUser.uid : null), title:title, author:author,
+    short: $('p-short').value.trim(), long: $('p-long').value,
+    icon: iconData || '', created: Date.now(), updated: Date.now(), versions: versions };
+  db.ref('mods/' + id).set(proj)
+    .then(function(){
+      const k = store.k; k[id] = key; store.k = k;
+      $('ov-pub').classList.add('hidden');
+      load();
+    })
+    .catch(function(e2){ st.className='status err'; st.textContent = 'PUBLISH FAILED: ' + e2.message; });
+});
+
+$('d-del').addEventListener('click', function(){
+  if (!current || !confirm('Delete "' + current.title + '" from the mod hub?')) return;
+  db.ref('mods/' + current.id).set({ id: current.id, _k: store.k[current.id], owner: (authUser ? authUser.uid : current.owner || null), deleted: true, title:'', updated: Date.now() })
+    .then(function(){ $('ov-detail').classList.add('hidden'); load(); });
+});
+
+
+/* The Firebase SDK <script> tags may not have finished loading yet (common on
+   mobile). Poll briefly for the global, then connect and load once it's ready. */
+(function waitForFirebase(tries){
+  if (initFirebase()){ $('setup').classList.add('hidden'); load(); return; }
+  if (tries <= 0){ $('setup').classList.remove('hidden'); render(); return; }
+  setTimeout(function(){ waitForFirebase(tries - 1); }, 150);
+})(40);
+})();
+</script>
+</body>
+</html>
