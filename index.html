@@ -355,6 +355,15 @@ body.bulk-mode .card .badges{display:none}
 @keyframes pop{from{opacity:0;transform:scale(.985)}}
 #game-modal.full{padding:0}
 #game-modal.full #game-modal-content{width:100%;height:100%;border-radius:0;border:0}
+/* fullscreen: the header floats over the game and slides up out of the way; the top edge brings it back */
+#game-modal.full.autohide #gm-head{position:absolute;top:0;left:0;right:0;z-index:6;background:var(--bg2);box-shadow:0 8px 28px -6px rgba(0,0,0,.55);transition:transform .34s cubic-bezier(.2,.8,.2,1),box-shadow .34s}
+#game-modal.full.autohide.head-away #gm-head{transform:translateY(-100%);box-shadow:none}
+#gm-peek{display:none;position:absolute;top:0;left:0;right:0;height:12px;z-index:7}
+#gm-peek::after{content:"";position:absolute;top:4px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:5px;background:rgba(18,18,22,.6);box-shadow:0 0 0 1px rgba(255,255,255,.4);opacity:.55;transition:opacity .2s}
+#gm-peek:hover::after{opacity:1}
+#game-modal.full.autohide.head-away #gm-peek{display:block}
+@media (pointer:coarse){#gm-peek{height:30px}#gm-peek::after{top:8px}}
+@media (prefers-reduced-motion:reduce){#game-modal.full.autohide #gm-head{transition:none}}
 #gm-head{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--border);min-height:52px}
 #gm-title{font-stretch:110%;font-weight:720;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #gm-kind{font-size:12px;color:var(--text-dim);white-space:nowrap}
@@ -729,7 +738,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.10.0</span>
+    <span id="sidebar-version">v1.11.0</span>
   </div>
 </nav>
 
@@ -979,6 +988,10 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
           </div></div>
         </div></div>
         <div class="row"><div class="lbl"><b>Video while a game loads</b><span>If a game is still loading 5 seconds after it opens and you haven't clicked it, a gameplay video slides out. It goes away when you click the game.</span></div><label class="switch"><input type="checkbox" id="load-video-toggle"><span></span></label></div>
+        <div class="row lv-more"><div class="lbl"><b>Keep the video while I play</b><span>The video comes out 5 seconds after a game opens and stays while you play. Minimize or close it at the top of the video.</span></div><label class="switch"><input type="checkbox" id="load-video-keep-toggle"><span></span></label></div>
+        <div class="row lv-more"><div class="lbl"><b>Videos</b></div>
+          <select class="select" id="load-video-kind"><option value="both">Subway Surfers and Minecraft</option><option value="minecraft">Minecraft parkour</option><option value="subway">Subway Surfers</option></select></div>
+        <div class="row"><div class="lbl"><b>Hide the top bar in fullscreen</b><span>In fullscreen the game's top bar slides up out of the way. Move your mouse to the top edge, or tap it, to bring it back.</span></div><label class="switch"><input type="checkbox" id="fs-autohide-toggle"><span></span></label></div>
         <div class="row"><div class="lbl"><b>Import a game file</b><span>Add your own .html game. It shows up under Games with an “Imported” tag and works offline. Up to 50 MB.</span></div>
           <button class="btn" data-action="import-game"><svg class="i"><use href="#i-file"/></svg>Choose file</button><input type="file" id="custom-game-file" accept=".html,.htm" hidden></div>
         <div class="row stack" id="custom-games-row"><div class="mini-list" id="custom-games-list"></div></div>
@@ -1034,7 +1047,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.10.0</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.11.0</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1051,6 +1064,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 <div id="game-modal" role="dialog" aria-modal="true" aria-labelledby="gm-title">
   <div id="game-modal-overlay" data-action="modal-close"></div>
   <div id="game-modal-content">
+    <div id="gm-peek" title="Show the top bar"></div>
     <div id="gm-head">
       <span id="gm-title">Game</span>
       <span id="gm-kind"></span>
@@ -1163,7 +1177,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.10.0';
+const VERSION = '1.11.0';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1237,6 +1251,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.11.0', date: '12/15/26', entries: ['New NGG original: Breach Arena, a multiplayer arena shooter, now part of the site', 'Retro Bowl works again, and loads from NGG itself', 'Games get your keyboard as soon as they load, so you no longer have to press Tab or click first', 'In fullscreen the top bar slides out of the way. Move your mouse to the top edge to bring it back, or turn this off in Settings', 'More Minecraft parkour videos while games load. Pick Minecraft, Subway Surfers or both in Settings, and keep the video open while you play if you like'] },
   { version: '1.10.0', date: '12/15/26', entries: ['Game tiles show how many times each game was played this week. Hover the number for a day-by-day graph', 'See which games have problems: pick Bug reports on the Games page to list games with bug reports from the last 30 days, most reported first', 'If a game is still loading 5 seconds after it opens, a gameplay video slides out. It goes away when you click the game. Turn it off in Settings, under Games and links', 'On phones, games fill the game window again instead of sliding sideways when they open'] },
   { version: '1.9.9', date: '12/14/26', entries: ['The bug button turns orange when a game has more than 5 problem reports in the last 30 days, and red when it has more than 30', 'Export now saves your game progress too, so importing the file on another device or NGG site brings your saves with it'] },
   { version: '1.9.8', date: '12/13/26', entries: ['See how everyone rated a game: the number of ratings sits next to the stars, and hovering shows the average and how many people gave each star', 'Report a problem with a game from the game window. Hover the bug button to see the last 30 days of reports', 'Top rated and Most played this week on the home page, and as sorts on the Games page', 'The visit counter counts everyone, on every NGG site', 'Our links can make a random .funnysmp.org link for you'] },
@@ -1274,6 +1289,7 @@ const BASE_GAMES = [
 {name:"Minesweeper",href:"games/minesweeper.html",cover:"covers/minesweeper.webp",tags:["puzzle"],size:9706,self:1,orig:1,fresh:1},
 {name:"Four in a Row",href:"games/fourinarow.html",cover:"covers/four-in-a-row.webp",tags:["puzzle"],size:11544,self:1,orig:1,fresh:1},
 {name:"Sudoku",href:"games/sudoku.html",cover:"covers/sudoku.webp",tags:["puzzle"],size:12945,self:1,orig:1,fresh:1},
+{name:"Breach Arena",href:"games/breach-arena/index.html",cover:"covers/breach-arena.webp",icon:"🎯",tags:["shooter", "action"],orig:1,fresh:1},
 {name:"Bad Parenting 1",href:"games/Bad Parenting 1.html",cover:166,tags:["action"]},
 {name:"Celeste",href:"games/Celeste.html",cover:623,tags:["platformer"]},
 {name:"Five Nights at Epsteins",href:"games/Five Nights at Epsteins.html",cover:710,tags:["horror"]},
@@ -4636,7 +4652,7 @@ async function loadIntoFrame(src, html) {
   const loading = $('#gm-loading'), err = $('#gm-error');
   loading.classList.remove('hidden'); err.classList.remove('visible');
   let done = false;
-  const finish = () => { if (done) return; done = true; loading.classList.add('hidden'); f.classList.add('ready'); hookFrameKeys(f); LoadVideo.arm(f); };
+  const finish = () => { if (done) return; done = true; loading.classList.add('hidden'); f.classList.add('ready'); hookFrameKeys(f); LoadVideo.arm(f); focusGameSoon(f); };
   f.addEventListener('load', finish, { once: true });
   if (html != null) f.srcdoc = html; else f.src = src;
   old.replaceWith(f);
@@ -4647,18 +4663,28 @@ async function loadIntoFrame(src, html) {
    a ROM), and some take a while. If you haven't clicked or typed in the game 5 seconds after its page
    loaded, a gameplay video slides out. It goes away as soon as you use the game and doesn't come back
    for that game, so it never shows while you play or when you're away. Videos play in YouTube's player. */
+// Vertical gameplay videos on YouTube. kind: s = Subway Surfers, m = Minecraft parkour. long: an hour, so start somewhere random.
 const LOAD_VIDEOS = [
-  { id: 'hJcv2nZ8x84', long: true }, { id: 'wOPAA823UWI', long: true }, { id: 'plUsPpUjOv0', long: true }, // Subway Surfers, an hour each
-  { id: 'UZTHpoc9Zoc' }, { id: 'fGtd9TULFDM' } // Subway Surfers style, Minecraft parkour
+  { id: 'hJcv2nZ8x84', kind: 's', long: true }, { id: 'wOPAA823UWI', kind: 's', long: true }, { id: 'plUsPpUjOv0', kind: 's', long: true },
+  { id: 'UZTHpoc9Zoc', kind: 's' },
+  { id: 'vL7xADaAWlo', kind: 'm', long: true }, { id: '4NJ5RvmvlDc', kind: 'm', long: true },
+  { id: 'fGtd9TULFDM', kind: 'm' }, { id: 'WTNGbkOTi68', kind: 'm' }, { id: '2BFfhOqlUss', kind: 'm' }, { id: 'FtY3lbUY0AY', kind: 'm' },
+  { id: 't3OA3bJawss', kind: 'm' }, { id: 's600FYgI5-s', kind: 'm' }, { id: 'yve_DhR1F8s', kind: 'm' }, { id: 'r5utBFtLtWk', kind: 'm' },
+  { id: 'Geuaf2Nj_zE', kind: 'm' }
 ];
 const LoadVideo = {
   state: 'off', // off, armed (waiting 5 seconds), shown, min (minimized), done (not again for this game)
-  frame: null, timer: 0, poll: 0, parentAct: 0, lastAct: 0, idx: Math.floor(Math.random() * 3), blockedAt: 0,
+  frame: null, timer: 0, poll: 0, parentAct: 0, lastAct: 0, cur: null, errs: 0, blockedAt: 0, hiddenPause: false,
   on() { return bool('ngg_load_video', true); },
+  keep() { return bool('ngg_load_video_keep', false); }, // keep it open while playing
+  kind() { const k = LS.str('ngg_load_video_kind', 'both'); return ['both', 'subway', 'minecraft'].includes(k) ? k : 'both'; },
+  list() { const k = this.kind(); return k === 'both' ? LOAD_VIDEOS : LOAD_VIDEOS.filter(v => v.kind === k[0]); },
   arm(f) {
     this.disarm();
     if (!this.on() || !current || current.isSite || !$('#game-modal').classList.contains('open') || document.hidden) return;
     this.frame = f; this.state = 'armed';
+    // a click from before this game opened (in the last game, say) still counts as recent; ignore it until it wears off
+    this.staleAct = !!(navigator.userActivation && navigator.userActivation.isActive);
     try { const w = f.contentWindow; ['pointerdown', 'keydown', 'touchstart'].forEach(t => w.addEventListener(t, e => { if (e.isTrusted) this.played(); }, true)); } catch (e) { /* another site's page */ }
     this.timer = setTimeout(() => this.show(), 5000);
     this.poll = setInterval(() => this.check(), 300);
@@ -4668,14 +4694,16 @@ const LoadVideo = {
   // this page was clicked or typed in lately (the browser's mark lasts about 5 seconds).
   check() {
     if (this.state === 'off' || this.state === 'done') { clearInterval(this.poll); return; }
+    if (this.keep()) return; // it stays while playing
     if ((this.state === 'shown' || this.state === 'min') && Date.now() - this.lastAct > 5 * 6e4) { this.end(); return; } // away
     const ua = navigator.userActivation;
-    if (!ua || !ua.isActive || Date.now() - this.parentAct < 7000) return;
+    if (ua && this.staleAct && !ua.isActive) this.staleAct = false;
+    if (!ua || !ua.isActive || this.staleAct || Date.now() - this.parentAct < 7000) return;
     const yt = $('#lv iframe');
     if (yt && document.activeElement === yt) return;
     if (document.activeElement === this.frame) this.played();
   },
-  played() { if (this.state !== 'off' && this.state !== 'done') this.end(); },
+  played() { if (this.state !== 'off' && this.state !== 'done' && !this.keep()) this.end(); },
   end() {
     const was = this.state; this.state = 'done'; clearTimeout(this.timer);
     if (was === 'shown' || was === 'min') this.hide();
@@ -4691,23 +4719,28 @@ const LoadVideo = {
   // The first video whose picture loads; none when YouTube is blocked here (then don't try for 10 minutes)
   async pick() {
     if (Date.now() - this.blockedAt < 10 * 6e4) return null;
-    for (let t = 0; t < LOAD_VIDEOS.length; t++) {
-      const i = (this.idx + t) % LOAD_VIDEOS.length;
-      if (await this.reachable(LOAD_VIDEOS[i].id)) { this.idx = i; return LOAD_VIDEOS[i]; }
+    const l = this.list(), start = Math.floor(Math.random() * l.length);
+    for (let t = 0; t < l.length; t++) {
+      const v = l[(start + t) % l.length];
+      if (await this.reachable(v.id)) return v;
       if (this.state !== 'armed') return null;
     }
     this.blockedAt = Date.now(); return null;
   },
   src(v) {
     const start = v.long ? 60 + Math.floor(Math.random() * 2400) : 0;
-    return `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&playsinline=1&controls=1&rel=0&loop=1&playlist=${v.id}&enablejsapi=1${start ? '&start=' + start : ''}`;
+    const origin = /^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '';
+    return `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&playsinline=1&controls=1&rel=0&loop=1&playlist=${v.id}&enablejsapi=1${origin}${start ? '&start=' + start : ''}`;
   },
   async show() {
-    if (this.state !== 'armed' || document.hidden || !current) return;
+    if (this.state !== 'armed' || !current) return;
+    if (document.hidden) { if (this.keep()) this.waitVisible = true; return; }
     const v = await this.pick();
     if (!v || this.state !== 'armed' || document.hidden) return;
     const box = $('#lv');
+    this.cur = v; this.errs = 0;
     $('#lv .lv-video').innerHTML = `<iframe title="Gameplay video" src="${this.src(v)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+    this.listen($('#lv iframe'));
     box.hidden = false; $('#lv-tab').hidden = true;
     this.state = 'shown'; this.lastAct = Date.now();
     requestAnimationFrame(() => requestAnimationFrame(() => { if (this.state === 'shown') box.classList.add('show'); }));
@@ -4716,21 +4749,82 @@ const LoadVideo = {
   cmd(func) { const f = $('#lv iframe'); try { if (f) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); } catch (e) {} },
   minimize() { if (this.state !== 'shown') return; this.state = 'min'; this.cmd('pauseVideo'); $('#lv').classList.remove('show'); $('#lv-tab').hidden = false; $('#lv-tab').focus(); },
   restore() { if (this.state !== 'min') return; this.state = 'shown'; this.lastAct = Date.now(); $('#lv-tab').hidden = true; $('#lv').classList.add('show'); this.cmd('playVideo'); },
-  next() { if (this.state !== 'shown') return; this.idx = (this.idx + 1) % LOAD_VIDEOS.length; const f = $('#lv iframe'); if (f) f.src = this.src(LOAD_VIDEOS[this.idx]); },
+  next() {
+    if (this.state !== 'shown' && this.state !== 'min') return;
+    const l = this.list(), f = $('#lv iframe'); if (!f) return;
+    this.cur = l[(l.indexOf(this.cur) + 1) % l.length]; f.src = this.src(this.cur);
+  },
+  // Ask the player to report errors, so a video that's gone or can't be shown on other sites is skipped
+  listen(f) { if (f) f.addEventListener('load', () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'lv', channel: 'widget' }), '*'); } catch (e) {} }); },
+  failed() {
+    if (++this.errs >= this.list().length) { this.end(); return; } // none of them play here
+    this.next();
+  },
+  // Keeping it while playing: pause on another tab, play again on coming back
+  tab(hidden) {
+    if (this.state === 'off' || this.state === 'done') return;
+    if (!this.keep()) { if (hidden) this.played(); return; }
+    if (hidden) { if (this.state === 'shown') { this.cmd('pauseVideo'); this.hiddenPause = true; } return; }
+    if (this.hiddenPause && this.state === 'shown') this.cmd('playVideo');
+    this.hiddenPause = false;
+    if (this.waitVisible && this.state === 'armed') { this.waitVisible = false; this.show(); }
+  },
   hide() {
     const box = $('#lv'); box.classList.remove('show'); $('#lv-tab').hidden = true;
     setTimeout(() => { if (!box.classList.contains('show')) { $('#lv .lv-video').innerHTML = ''; box.hidden = true; } }, 400);
   },
   disarm() {
     clearTimeout(this.timer); clearInterval(this.poll);
-    this.state = 'off'; this.frame = null;
+    this.state = 'off'; this.frame = null; this.waitVisible = this.hiddenPause = false;
     const box = $('#lv'); if (!box) return;
     box.classList.remove('show'); box.hidden = true; $('#lv .lv-video').innerHTML = ''; $('#lv-tab').hidden = true;
   }
 };
 ['pointerdown', 'mousedown', 'pointerup', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, () => { LoadVideo.parentAct = LoadVideo.lastAct = Date.now(); }, true));
 document.addEventListener('pointermove', () => { LoadVideo.lastAct = Date.now(); }, { passive: true });
-document.addEventListener('visibilitychange', () => { if (document.hidden && LoadVideo.state !== 'off') LoadVideo.played(); }); // away from the tab
+document.addEventListener('visibilitychange', () => LoadVideo.tab(document.hidden)); // away from the tab
+window.addEventListener('message', e => {
+  if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+  const f = $('#lv iframe'); if (!f || e.source !== f.contentWindow) return;
+  let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+  if (d && d.event === 'onError') LoadVideo.failed();
+});
+// Send the keyboard to the game, so nobody has to press Tab or click first.
+// Focuses the game frame, then inside it the game's own frame, Flash player or canvas, the biggest one showing.
+// It only takes focus from nowhere, the frame itself or (after a mouse click there) the header, never from a
+// dialog, the video or a box the person picked.
+function focusGame(f, fromHead) {
+  f = f || $('#game-modal-frame');
+  if (!f || !f.isConnected || !$('#game-modal').classList.contains('open')) return;
+  const a = document.activeElement;
+  if (a && a !== document.body && a !== f && !(fromHead && $('#gm-head').contains(a))) return;
+  try { f.focus({ preventScroll: true }); } catch (e) {}
+  focusInside(f, 0);
+}
+function focusInside(f, depth) {
+  let w, d;
+  try { w = f.contentWindow; w.focus(); d = w.document; } catch (e) { return; } // another site's page: focusing its frame is all we can do
+  if (!d || !d.body || depth > 3) return;
+  const a = d.activeElement;
+  if (a && a !== d.body && a !== d.documentElement && !/^I?FRAME$/.test(a.tagName)) return; // the game already chose
+  let t = a && /^I?FRAME$/.test(a.tagName) ? a : null, best = 0;
+  if (!t) for (const el of d.querySelectorAll('iframe, frame, ruffle-player, ruffle-embed, embed, object, canvas')) {
+    const r = el.getBoundingClientRect(), area = r.width * r.height;
+    if (area <= best || area <= 4000 || r.bottom <= 0 || r.right <= 0) continue;
+    const cs = w.getComputedStyle(el); if (cs.pointerEvents === 'none' || cs.visibility === 'hidden') continue; // a background, not the game
+    best = area; t = el;
+  }
+  if (!t) return;
+  try { t.focus({ preventScroll: true }); } catch (e) {}
+  if (/^I?FRAME$/.test(t.tagName)) focusInside(t, depth + 1);
+}
+function focusGameSoon(f) {
+  focusGame(f);
+  for (const ms of [700, 2000, 5000]) setTimeout(() => { if ($('#game-modal-frame') === f) focusGame(f); }, ms);
+}
+// After a mouse click on a header button that opened nothing (a star, Favorite, Fullscreen), hand the keyboard back
+// to the game, so Space and Enter don't press that button again. Keyboard users keep their place in the header.
+$('#gm-head').addEventListener('click', e => { if (e.detail > 0 && e.target.closest('button')) setTimeout(() => focusGame(null, true), 0); });
 function hookFrameKeys(f) {
   try { const w = f.contentWindow; if (!w || w.__nggHooked) return; w.__nggHooked = true; w.addEventListener('keydown', e => { if (checkPanicKey(e)) return; if (e.key === 'F11') return; }, true); } catch (e) { /* cross-origin */ }
 }
@@ -4745,7 +4839,7 @@ async function openGameModal(it) {
   $('#game-modal').classList.add('open'); document.body.classList.add('modal-open');
   document.title = it.name + ' | NGG';
   playSound('open');
-  setTimeout(() => $('#gm-actions [data-action="modal-close"]').focus(), 30);
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); // the game takes the keyboard once it loads
   const html = await Off.storedHtml(it);
   if (current !== it) return;
   if (html != null) loadIntoFrame(null, withGuard(html)); else loadIntoFrame(siteUrl(it.href));
@@ -4763,7 +4857,7 @@ function openSiteModal(item) {
 function closeGameModal() {
   if (!$('#game-modal').classList.contains('open')) return;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  $('#game-modal').classList.remove('open', 'full'); document.body.classList.remove('modal-open');
+  $('#game-modal').classList.remove('open', 'full'); FsBar.leave(); document.body.classList.remove('modal-open');
   const { old, f } = freshFrame(); old.replaceWith(f);
   current = null; clearTimeout(completeTimer); Pop.hide(); LoadVideo.disarm();
   document.title = "Nolan & Grayson's Games"; playSound('close');
@@ -4784,11 +4878,37 @@ function updateModalSave() {
 function toggleModalFullscreen() {
   const m = $('#game-modal'), c = $('#game-modal-content');
   if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
-  if (m.classList.contains('full')) { m.classList.remove('full'); return; }
-  m.classList.add('full');
+  if (m.classList.contains('full')) { m.classList.remove('full'); FsBar.leave(); return; }
+  m.classList.add('full'); FsBar.enter();
   if (c.requestFullscreen) c.requestFullscreen().catch(() => {});
 }
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('#game-modal').classList.remove('full'); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { $('#game-modal').classList.remove('full'); FsBar.leave(); } });
+
+// In fullscreen the top bar slides up after a moment. Moving the mouse to the top edge (or tapping it, or
+// tabbing into the bar) slides it back down; it goes away again once the mouse leaves it.
+const FsBar = {
+  timer: 0,
+  on() { return bool('ngg_fs_autohide', true); },
+  m() { return $('#game-modal'); },
+  enter() { const m = this.m(); m.classList.remove('head-away'); m.classList.toggle('autohide', this.on()); if (this.on()) this.later(2500); },
+  leave() { clearTimeout(this.timer); this.m().classList.remove('autohide', 'head-away'); },
+  show(stay) { clearTimeout(this.timer); this.m().classList.remove('head-away'); if (!stay) this.later(2500); },
+  later(ms) { clearTimeout(this.timer); this.timer = setTimeout(() => this.hide(), ms); },
+  hide() {
+    const m = this.m(), h = $('#gm-head');
+    if (!m.classList.contains('full') || !m.classList.contains('autohide')) return;
+    // stay while the mouse is on it, a hover card is open from it, or the keyboard is in it
+    if (h.matches(':hover') || (Pop.a && h.contains(Pop.a)) || h.contains(document.activeElement)) { this.later(1200); return; }
+    m.classList.add('head-away');
+  },
+  apply() { if (this.m().classList.contains('full')) this.enter(); else this.leave(); }
+};
+$('#gm-peek').addEventListener('pointerenter', () => FsBar.show(true));
+$('#gm-peek').addEventListener('pointerdown', e => { e.preventDefault(); FsBar.show(); });
+$('#gm-head').addEventListener('pointerenter', () => { if (FsBar.m().classList.contains('autohide')) FsBar.show(true); });
+$('#gm-head').addEventListener('pointerleave', e => { if (FsBar.m().classList.contains('autohide') && e.pointerType === 'mouse') FsBar.later(900); });
+$('#gm-head').addEventListener('focusin', () => { if (FsBar.m().classList.contains('autohide')) FsBar.show(true); });
+$('#gm-head').addEventListener('focusout', () => { if (FsBar.m().classList.contains('autohide')) FsBar.later(1500); });
 
 /* ---------- favorites, ratings ---------- */
 function setFav(id, on) {
@@ -5060,7 +5180,7 @@ function renderCustomGamesList() {
 /* =====================================================================
    OFFLINE PAGE + SINGLE-FILE BUILDER
    ===================================================================== */
-const builderPicks = new Set(LS.get('ngg_builder_picks', null) || BASE_GAMES.filter(g => g.orig).map(g => g.href));
+const builderPicks = new Set(LS.get('ngg_builder_picks', null) || BASE_GAMES.filter(g => g.orig && g.self).map(g => g.href));
 async function renderOffline() {
   const online = Off.online;
   $('#off-status-title').textContent = FILE_MODE ? (online ? "You're using the offline file, and you're online" : "You're using the offline file with no internet") : online ? "You're online" : "You're offline";
@@ -5082,7 +5202,7 @@ async function renderOffline() {
 }
 function builderItems() {
   const groups = [];
-  groups.push(['Made by NGG', BASE_GAMES.filter(g => g.orig)]);
+  groups.push(['Made by NGG', BASE_GAMES.filter(g => g.orig && (g.self || EMBEDS.has(g.href)))]); // games of several files (Breach Arena) can't go inside one file
   const other = BASE_GAMES.filter(g => !g.orig && (g.self || EMBEDS.has(g.href)));
   if (other.length) groups.push(['Other single-file games', other]);
   groups.push(['Eaglercraft', EAGLER_LOCAL.filter(e => e.self || EMBEDS.has(e.href))]);
@@ -5158,7 +5278,7 @@ function buildSettingsUI() {
 function loadSettings() {
   const v = LS.str('ngg_inactivity', '120000'); $('#inactivity-select').value = ['30000', '60000', '120000', '180000', '300000', 'off'].includes(v) ? v : '120000';
   $('#perf-toggle').checked = isPerfMode; $('#auto-perf-toggle').checked = autoPerfEnabled; $('#tab-perf-toggle').checked = tabPerfEnabled;
-  $('#click-effects-toggle').checked = clickEffectsEnabled; $('#seasonal-toggle').checked = seasonalEnabled; $('#confirm-leave-toggle').checked = confirmLeave; $('#load-video-toggle').checked = LoadVideo.on();
+  $('#click-effects-toggle').checked = clickEffectsEnabled; $('#seasonal-toggle').checked = seasonalEnabled; $('#confirm-leave-toggle').checked = confirmLeave; $('#load-video-toggle').checked = LoadVideo.on(); $('#load-video-keep-toggle').checked = LoadVideo.keep(); $('#load-video-kind').value = LoadVideo.kind(); $$('.lv-more').forEach(r => r.hidden = !LoadVideo.on()); $('#fs-autohide-toggle').checked = FsBar.on();
   $$('#bg-grid .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.bg === currentBg));
   $$('#click-effect-grid .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.ce === clickEffectStyle));
   $$('#theme-grid .swatch').forEach(s => s.setAttribute('aria-pressed', s.dataset.theme === currentTheme));
@@ -5479,7 +5599,7 @@ const Saves = {
    EXPORT / IMPORT / SYNC
    ===================================================================== */
 async function exportData() {
-  const data = { version: VERSION, exported: new Date().toISOString(), loadVideo: LoadVideo.on(), secrets: secretsFound, retro: bool('ngg_egg_retro', false), favorites, ratings, recentlyPlayed, searchHistory, notes: gameNotes, collections, icons: customIcons, theme: currentTheme, bg: currentBg, inactivity: LS.str('ngg_inactivity', '120000'), perf: isPerfMode, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, autoPerf: autoPerfEnabled, tabPerf: tabPerfEnabled, tabOrder, widgetSettings, customCSS, openBehavior, gridDensity, sound: soundEnabled, soundVolume: Math.round(soundVolume * 100), panic: { enabled: panicEnabled, key: panicKey, url: panicURL }, seasonal: seasonalEnabled, confirmLeave };
+  const data = { version: VERSION, exported: new Date().toISOString(), loadVideo: LoadVideo.on(), loadVideoKeep: LoadVideo.keep(), loadVideoKind: LoadVideo.kind(), fsAutohide: FsBar.on(), secrets: secretsFound, retro: bool('ngg_egg_retro', false), favorites, ratings, recentlyPlayed, searchHistory, notes: gameNotes, collections, icons: customIcons, theme: currentTheme, bg: currentBg, inactivity: LS.str('ngg_inactivity', '120000'), perf: isPerfMode, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, autoPerf: autoPerfEnabled, tabPerf: tabPerfEnabled, tabOrder, widgetSettings, customCSS, openBehavior, gridDensity, sound: soundEnabled, soundVolume: Math.round(soundVolume * 100), panic: { enabled: panicEnabled, key: panicKey, url: panicURL }, seasonal: seasonalEnabled, confirmLeave };
   let saves = null;
   try { saves = await Saves.collect(); } catch (e) {}
   // settings stay readable; the saves go on one line, since they can be large
@@ -5514,6 +5634,9 @@ function applyImported(d) {
   if (d.panic) { panicEnabled = !!d.panic.enabled; panicKey = d.panic.key || panicKey; panicURL = d.panic.url || panicURL; LS.set('ngg_panic', panicEnabled); LS.set('ngg_panic_key', panicKey); LS.set('ngg_panic_url', panicURL); }
   if (d.seasonal !== undefined) { seasonalEnabled = !!d.seasonal; LS.set('ngg_seasonal', seasonalEnabled); }
   if (d.loadVideo !== undefined) LS.set('ngg_load_video', !!d.loadVideo);
+  if (d.loadVideoKeep !== undefined) LS.set('ngg_load_video_keep', !!d.loadVideoKeep);
+  if (['both', 'subway', 'minecraft'].includes(d.loadVideoKind)) LS.set('ngg_load_video_kind', d.loadVideoKind);
+  if (d.fsAutohide !== undefined) LS.set('ngg_fs_autohide', !!d.fsAutohide);
   if (d.confirmLeave !== undefined) { confirmLeave = !!d.confirmLeave; LS.set('ngg_confirm_leave', confirmLeave); }
   if (d.theme) applyTheme(d.theme, true);
   if (d.bg) setBgEffect(d.bg);
@@ -6315,7 +6438,10 @@ document.addEventListener('change', e => {
   else if (t.id === 'tab-perf-toggle') { tabPerfEnabled = t.checked; LS.set('ngg_tab_perf', tabPerfEnabled); }
   else if (t.id === 'click-effects-toggle') { clickEffectsEnabled = t.checked; LS.set('ngg_click_effects', clickEffectsEnabled); }
   else if (t.id === 'confirm-leave-toggle') { confirmLeave = t.checked; LS.set('ngg_confirm_leave', confirmLeave); }
-  else if (t.id === 'load-video-toggle') { LS.set('ngg_load_video', t.checked); if (!t.checked) LoadVideo.disarm(); }
+  else if (t.id === 'load-video-toggle') { LS.set('ngg_load_video', t.checked); if (!t.checked) LoadVideo.disarm(); $$('.lv-more').forEach(r => r.hidden = !t.checked); }
+  else if (t.id === 'load-video-keep-toggle') LS.set('ngg_load_video_keep', t.checked);
+  else if (t.id === 'load-video-kind') LS.set('ngg_load_video_kind', t.value);
+  else if (t.id === 'fs-autohide-toggle') { LS.set('ngg_fs_autohide', t.checked); FsBar.apply(); }
   else if (t.id === 'seasonal-toggle') { seasonalEnabled = t.checked; LS.set('ngg_seasonal', seasonalEnabled); applySeason(); }
   else if (t.id === 'inactivity-select') { LS.set('ngg_inactivity', t.value); resetInactivity(); }
   else if (t.id === 'sound-toggle') { soundEnabled = t.checked; LS.set('ngg_sound', soundEnabled); }
