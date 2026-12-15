@@ -223,7 +223,7 @@ h2.sec .more:hover{color:var(--text)}
 .grid.density-compact{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:16px 12px}
 .grid.density-compact .card-sub,.grid.density-compact .stars{display:none}
 .grid.density-list{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px 16px}
-.card{position:relative;min-width:0}
+.card{position:relative;min-width:0;container-type:inline-size}
 .card .play{position:absolute;inset:0;z-index:1;border-radius:var(--r-md)}
 .cover{position:relative;aspect-ratio:1;border-radius:var(--r-md);overflow:hidden;background:hsl(var(--h,260) 32% 24%);isolation:isolate}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
@@ -257,7 +257,16 @@ h2.sec .more:hover{color:var(--text)}
 .cr span::after{content:')'}
 .cr:hover,.cr:focus-visible{background:var(--surface);color:var(--text)}
 .cr.none{display:none}
-.cr:not(.none)+.stars{margin-left:0}
+.cr:not(.none)~.cr,.cr:not(.none)~.stars{margin-left:0}
+.cr i{font-style:normal}
+.cr svg.i{width:11px;height:11px;align-self:center;stroke-width:2.2}
+.cr.cp svg.i{width:9px;height:9px;fill:currentColor;stroke:none}
+/* plays this week (or bug reports, in that view) sit on the cover's bottom-left corner, like a view count */
+.card>.cr{position:absolute;left:8px;top:calc(100cqw - 30px);margin:0;padding:2px 8px 2px 7px;border-radius:999px;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:18px;color:#fff;background:color-mix(in oklab,#000,transparent 35%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.card>.cr:hover,.card>.cr:focus-visible{background:color-mix(in oklab,#000,transparent 15%);color:#fff}
+.card>.cr.cb.warn{color:var(--warn)}
+.card>.cr.cb.bad{color:var(--danger)}
+.grid.density-compact .card>.cr{display:none}
 .card .fav{position:absolute;top:8px;right:8px;z-index:3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in oklab,#000,transparent 45%);color:#fff;opacity:0;transition:opacity .15s}
 .card .fav svg{width:16px;height:16px}
 .card .fav.on{opacity:1;color:var(--gold)}
@@ -342,7 +351,7 @@ body.bulk-mode .card .badges{display:none}
 #game-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
 #game-modal.open{display:flex}
 #game-modal-overlay{position:absolute;inset:0;background:color-mix(in oklab,var(--scrim),transparent 8%);backdrop-filter:blur(6px)}
-#game-modal-content{position:relative;width:min(100%,1320px);height:min(100%,880px);background:var(--bg2);border:1px solid var(--border-strong);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 90px -20px rgba(0,0,0,.8);animation:pop .18s ease-out both}
+#game-modal-content{position:relative;width:min(100%,1320px);height:min(100%,880px);background:var(--bg2);border:1px solid var(--border-strong);border-radius:var(--r-lg);overflow:hidden;overflow:clip;display:flex;flex-direction:column;box-shadow:0 30px 90px -20px rgba(0,0,0,.8);animation:pop .18s ease-out both}
 @keyframes pop{from{opacity:0;transform:scale(.985)}}
 #game-modal.full{padding:0}
 #game-modal.full #game-modal-content{width:100%;height:100%;border-radius:0;border:0}
@@ -359,6 +368,8 @@ body.bulk-mode .card .badges{display:none}
 #gm-save.saved{color:var(--ok)}
 #gm-cr{margin-left:0;padding:3px 6px;font-size:13px}
 #gm-cr em{font-style:normal;color:var(--text-dim)}
+#gm-cp{margin-left:0;padding:3px 6px;font-size:13px}
+#gm-cp svg.i{width:10px;height:10px}
 #gm-bug{gap:5px;padding:0 9px;height:30px;font-variant-numeric:tabular-nums}
 #gm-bug span:empty{display:none}
 /* more than 5 reports in 30 days: orange; more than 30: red */
@@ -400,7 +411,22 @@ body.bulk-mode .card .badges{display:none}
 .rand-link p{font-size:13.5px;color:var(--text-muted)}
 .rl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .rl-url{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);user-select:all;overflow-wrap:anywhere}
-#gm-body{position:relative;flex:1;background:#000}
+#gm-body{position:relative;flex:1;background:#000;container-type:size}
+/* the video that slides out while a game loads */
+#lv{position:absolute;right:12px;bottom:12px;z-index:3;width:min(216px,46cqw,calc((100cqh - 66px) * 9 / 16));min-width:150px;display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:0 18px 50px -12px rgba(0,0,0,.7);overflow:hidden;transform:translateX(calc(100% + 24px));visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+#lv.show{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s}
+#lv[hidden]{display:none}
+#lv .lv-head{display:flex;align-items:center;gap:2px;padding:5px 5px 5px 10px;border-bottom:1px solid var(--border)}
+#lv .lv-head span{flex:1;min-width:0;font-size:12px;line-height:1.3;color:var(--text-muted)}
+#lv .lv-btn{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:var(--r-sm);color:var(--text-muted)}
+#lv .lv-btn:hover,#lv .lv-btn:focus-visible{background:var(--surface);color:var(--text)}
+#lv .lv-btn svg.i{width:15px;height:15px}
+#lv .lv-video{position:relative;aspect-ratio:9/16;background:#000}
+#lv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#lv-tab{position:absolute;right:0;bottom:24px;z-index:3;display:flex;align-items:center;gap:6px;padding:8px 10px 8px 12px;border-radius:var(--r-md) 0 0 var(--r-md);background:var(--bg2);border:1px solid var(--border-strong);border-right:0;color:var(--text);font-size:13px;font-weight:560;box-shadow:0 10px 30px -10px rgba(0,0,0,.7)}
+#lv-tab[hidden]{display:none}
+#lv-tab svg.i{width:13px;height:13px;fill:currentColor;stroke:none}
+@media (prefers-reduced-motion:reduce){#lv,#lv.show{transition:none}}
 #game-modal-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;transition:opacity .25s}
 #game-modal-frame.ready{opacity:1}
 #gm-loading,#gm-error{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:var(--bg2);z-index:2}
@@ -583,7 +609,12 @@ body.season-aprilfools{transform:rotate(180deg)}
   #gm-actions .wide{display:none}
   #game-modal{padding:0}
   #game-modal-content{width:100%;height:100%;border-radius:0;border:0}
-  #gm-rate,#gm-cr{display:none}
+  #gm-rate,#gm-cr,#gm-cp{display:none}
+  /* the buttons don't fit on a phone: swipe the header, never the game */
+  #gm-kind{display:none}
+  #gm-head{overflow-x:auto;scrollbar-width:none;gap:6px;padding-left:12px}
+  #gm-head::-webkit-scrollbar{display:none}
+  #gm-title{flex:none;max-width:42vw}
 }
 @media (max-width:520px){
   .toolbar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}
@@ -698,7 +729,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.9.9</span>
+    <span id="sidebar-version">v1.10.0</span>
   </div>
 </nav>
 
@@ -782,11 +813,13 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
       <button class="chip" data-filter="custom">Imported</button>
       <button class="chip" data-filter="played">Played</button>
       <button class="chip" data-filter="rated">Rated</button>
+      <button class="chip" data-filter="bugs" data-cloud>Bug reports</button>
     </div>
     <select class="select" id="games-sort" aria-label="Sort">
       <option value="alpha">A to Z</option>
       <option value="top" data-cloud>Top rated</option>
       <option value="played" data-cloud>Most played this week</option>
+      <option value="bugs" data-cloud>Most bug reports</option>
       <option value="rating">My ratings</option>
       <option value="recent">Recently played</option>
     </select>
@@ -945,6 +978,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
             <button class="choice" data-group="sites" data-val="modal"><span class="dot"></span><div><b>This page</b><span>Some sites refuse to load this way.</span></div></button>
           </div></div>
         </div></div>
+        <div class="row"><div class="lbl"><b>Video while a game loads</b><span>If a game is still loading 5 seconds after it opens and you haven't clicked it, a gameplay video slides out. It goes away when you click the game.</span></div><label class="switch"><input type="checkbox" id="load-video-toggle"><span></span></label></div>
         <div class="row"><div class="lbl"><b>Import a game file</b><span>Add your own .html game. It shows up under Games with an “Imported” tag and works offline. Up to 50 MB.</span></div>
           <button class="btn" data-action="import-game"><svg class="i"><use href="#i-file"/></svg>Choose file</button><input type="file" id="custom-game-file" accept=".html,.htm" hidden></div>
         <div class="row stack" id="custom-games-row"><div class="mini-list" id="custom-games-list"></div></div>
@@ -1000,7 +1034,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.9.9</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.10.0</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1022,6 +1056,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
       <span id="gm-kind"></span>
       <div id="gm-rate" aria-label="Rate this game"></div>
       <button type="button" class="cr" id="gm-cr" data-pop="r" hidden></button>
+      <button type="button" class="cr cp" id="gm-cp" data-pop="p" hidden></button>
       <button type="button" class="btn ghost sm" id="gm-bug" data-action="modal-bug" data-pop="b" hidden aria-label="Report a problem"><svg class="i"><use href="#i-bug"/></svg><span id="gm-bug-n"></span></button>
       <div id="gm-actions">
         <button class="btn ghost icon game-only" id="modal-fav-btn" data-action="modal-fav" title="Favorite" aria-label="Favorite"><svg class="i"><use href="#i-star"/></svg></button>
@@ -1040,6 +1075,15 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
       <div id="gm-error"><h3 id="gm-error-title">This didn't load</h3><p id="gm-error-text">The site may block being shown inside another page.</p><button class="btn primary" data-action="modal-newtab"><svg class="i"><use href="#i-ext"/></svg>Open in new tab</button></div>
       <iframe id="game-modal-frame" title="Game" allow="autoplay *; fullscreen *; gamepad *; clipboard-write *; screen-wake-lock *"
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-downloads allow-modals allow-top-navigation-by-user-activation"></iframe>
+      <aside id="lv" aria-label="Video while the game loads" hidden>
+        <div class="lv-head"><span>Some games take a while to load</span>
+          <button type="button" class="lv-btn" data-action="lv-next" title="Another video" aria-label="Another video"><svg class="i"><use href="#i-refresh"/></svg></button>
+          <button type="button" class="lv-btn" data-action="lv-min" title="Minimize" aria-label="Minimize"><svg class="i"><use href="#i-down"/></svg></button>
+          <button type="button" class="lv-btn" data-action="lv-close" title="Close. Turn these off in Settings, under Games and links." aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="lv-video"></div>
+      </aside>
+      <button type="button" id="lv-tab" data-action="lv-restore" hidden><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Video</button>
     </div>
   </div>
 </div>
@@ -1119,7 +1163,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.9.9';
+const VERSION = '1.10.0';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1193,6 +1237,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.10.0', date: '12/15/26', entries: ['Game tiles show how many times each game was played this week. Hover the number for a day-by-day graph', 'See which games have problems: pick Bug reports on the Games page to list games with bug reports from the last 30 days, most reported first', 'If a game is still loading 5 seconds after it opens, a gameplay video slides out. It goes away when you click the game. Turn it off in Settings, under Games and links', 'On phones, games fill the game window again instead of sliding sideways when they open'] },
   { version: '1.9.9', date: '12/14/26', entries: ['The bug button turns orange when a game has more than 5 problem reports in the last 30 days, and red when it has more than 30', 'Export now saves your game progress too, so importing the file on another device or NGG site brings your saves with it'] },
   { version: '1.9.8', date: '12/13/26', entries: ['See how everyone rated a game: the number of ratings sits next to the stars, and hovering shows the average and how many people gave each star', 'Report a problem with a game from the game window. Hover the bug button to see the last 30 days of reports', 'Top rated and Most played this week on the home page, and as sorts on the Games page', 'The visit counter counts everyone, on every NGG site', 'Our links can make a random .funnysmp.org link for you'] },
   { version: '1.9.7', date: '12/11/26', entries: ['Games still load on networks that block jsDelivr: their files come from GitHub instead', 'Flash games use NGG\'s own copy of Ruffle when jsDelivr can\'t be reached'] },
@@ -4431,7 +4476,7 @@ function cardHTML(it) {
   const tags = (it.tags || []).filter(t => t !== 'custom').join(', ');
   const cls = ['card']; if (!Off.online && !avail) cls.push('needs-net'); if (bulkSelected.has(id)) cls.push('selected');
   return `<div class="${cls.join(' ')}" data-id="${esc(id)}"${gameNotes[id] ? ` title="Note: ${esc(gameNotes[id].slice(0, 120))}"` : ''}>
-<button class="play" aria-label="Play ${esc(it.name)}"></button>${coverHTML(it)}<div class="badges">${badges.join('')}</div><span class="check">${icon('check')}</span>
+<button class="play" aria-label="Play ${esc(it.name)}"></button>${coverHTML(it)}${statHTML(it)}<div class="badges">${badges.join('')}</div><span class="check">${icon('check')}</span>
 <button class="fav${fav ? ' on' : ''}" aria-label="${fav ? 'Remove from favorites' : 'Add to favorites'}" aria-pressed="${fav}">${icon('star')}</button>
 <div class="card-meta"><div class="card-title" title="${esc(it.name)}">${esc(it.name)}</div><div class="card-sub"><span class="tags">${esc(tags || (it.kind === 'eagler' ? 'Eaglercraft' : 'Game'))}</span>${crHTML(it)}${starsHTML(id)}</div></div></div>`;
 }
@@ -4454,6 +4499,7 @@ function filteredGames() {
   let list = getAllGames();
   if (currentFilter === 'played') { const p = new Set(recentlyPlayed.map(r => r.href)); list = list.filter(g => p.has(g.href)); }
   else if (currentFilter === 'rated') list = list.filter(g => ratings[getGameId(g)]);
+  else if (currentFilter === 'bugs') list = list.filter(g => Comm.bt[cloudKey(g)] > 0);
   else if (currentFilter === 'custom') list = list.filter(g => g.isCustom);
   else if (currentFilter === 'saved') list = list.filter(g => Off.isAvailable(g));
   else if (currentFilter === 'new') list = list.filter(g => g.fresh);
@@ -4464,6 +4510,7 @@ function filteredGames() {
   else if (currentSort === 'rating') list.sort((a, b) => (ratings[getGameId(b)] || 0) - (ratings[getGameId(a)] || 0));
   else if (currentSort === 'top') { const sc = new Map(list.map(g => [g, Comm.score(cloudKey(g))])); list.sort((a, b) => sc.get(b) - sc.get(a) || byName(a, b)); }
   else if (currentSort === 'played') list.sort((a, b) => Comm.plays(cloudKey(b)) - Comm.plays(cloudKey(a)) || byName(a, b));
+  else if (currentSort === 'bugs') list.sort((a, b) => (Comm.bt[cloudKey(b)] || 0) - (Comm.bt[cloudKey(a)] || 0) || byName(a, b));
   else if (currentSort === 'recent') { const idx = h => { const i = recentlyPlayed.findIndex(r => r.href === h); return i < 0 ? 1e9 : i; }; list.sort((a, b) => idx(a.href) - idx(b.href)); }
   return list;
 }
@@ -4475,18 +4522,23 @@ function renderGames(reset) {
   if (reset) gamesShown = GRID_CHUNK;
   gamesList = list;
   grid.className = 'grid' + (gridDensity !== 'normal' ? ' density-' + gridDensity : '');
-  grid.innerHTML = list.slice(0, gamesShown).map(cardHTML).join('');
+  grid.innerHTML = gridCards(list.slice(0, gamesShown));
   watchGridEnd();
   const empty = $('#games-empty');
   empty.hidden = list.length > 0;
-  if (!list.length) empty.textContent = { saved: 'No saved games yet. Open a game and press Save offline.', custom: 'No imported games. Add one in Settings, under Games and links.', played: "You haven't played anything yet.", rated: "You haven't rated any games yet. Hover a tile and click a star." }[currentFilter] || 'No games in this category.';
+  if (!list.length) empty.textContent = { saved: 'No saved games yet. Open a game and press Save offline.', custom: 'No imported games. Add one in Settings, under Games and links.', played: "You haven't played anything yet.", bugs: Comm.btAt ? 'No game has a bug report from the last 30 days.' : 'Loading bug reports…', rated: "You haven't rated any games yet. Hover a tile and click a star." }[currentFilter] || 'No games in this category.';
   $('#games-count').textContent = list.length === getAllGames().length ? list.length : `${list.length} of ${getAllGames().length}`;
+  // the bug reports view needs everyone's reports, which load the first time you pick it
+  if (bugView() && Cloud.on) Comm.loadAllBugs().then(fresh => { if (fresh && currentPage === 'games' && bugView()) renderGames(true); });
 }
+const bugView = () => currentFilter === 'bugs' || currentSort === 'bugs';
+let cardBugs = false;
+function gridCards(items) { cardBugs = bugView(); try { return items.map(cardHTML).join(''); } finally { cardBugs = false; } }
 function moreGames() {
   if (gamesShown >= gamesList.length) return;
   const next = gamesList.slice(gamesShown, gamesShown + GRID_CHUNK);
   gamesShown += next.length;
-  $('#games-grid').insertAdjacentHTML('beforeend', next.map(cardHTML).join(''));
+  $('#games-grid').insertAdjacentHTML('beforeend', gridCards(next));
   watchGridEnd();
 }
 function watchGridEnd() {
@@ -4584,12 +4636,101 @@ async function loadIntoFrame(src, html) {
   const loading = $('#gm-loading'), err = $('#gm-error');
   loading.classList.remove('hidden'); err.classList.remove('visible');
   let done = false;
-  const finish = () => { if (done) return; done = true; loading.classList.add('hidden'); f.classList.add('ready'); hookFrameKeys(f); };
+  const finish = () => { if (done) return; done = true; loading.classList.add('hidden'); f.classList.add('ready'); hookFrameKeys(f); LoadVideo.arm(f); };
   f.addEventListener('load', finish, { once: true });
   if (html != null) f.srcdoc = html; else f.src = src;
   old.replaceWith(f);
   setTimeout(finish, 12000);
 }
+/* ---------- a video while a game loads ----------
+   Many games show a second loading screen of their own after their page loads (Unity, emulators fetching
+   a ROM), and some take a while. If you haven't clicked or typed in the game 5 seconds after its page
+   loaded, a gameplay video slides out. It goes away as soon as you use the game and doesn't come back
+   for that game, so it never shows while you play or when you're away. Videos play in YouTube's player. */
+const LOAD_VIDEOS = [
+  { id: 'hJcv2nZ8x84', long: true }, { id: 'wOPAA823UWI', long: true }, { id: 'plUsPpUjOv0', long: true }, // Subway Surfers, an hour each
+  { id: 'UZTHpoc9Zoc' }, { id: 'fGtd9TULFDM' } // Subway Surfers style, Minecraft parkour
+];
+const LoadVideo = {
+  state: 'off', // off, armed (waiting 5 seconds), shown, min (minimized), done (not again for this game)
+  frame: null, timer: 0, poll: 0, parentAct: 0, lastAct: 0, idx: Math.floor(Math.random() * 3), blockedAt: 0,
+  on() { return bool('ngg_load_video', true); },
+  arm(f) {
+    this.disarm();
+    if (!this.on() || !current || current.isSite || !$('#game-modal').classList.contains('open') || document.hidden) return;
+    this.frame = f; this.state = 'armed';
+    try { const w = f.contentWindow; ['pointerdown', 'keydown', 'touchstart'].forEach(t => w.addEventListener(t, e => { if (e.isTrusted) this.played(); }, true)); } catch (e) { /* another site's page */ }
+    this.timer = setTimeout(() => this.show(), 5000);
+    this.poll = setInterval(() => this.check(), 300);
+  },
+  // Pages inside the game, or from another site, don't tell us about clicks. The browser still marks this
+  // page as used when you click or type in them, so count that when the game has focus and nothing on
+  // this page was clicked or typed in lately (the browser's mark lasts about 5 seconds).
+  check() {
+    if (this.state === 'off' || this.state === 'done') { clearInterval(this.poll); return; }
+    if ((this.state === 'shown' || this.state === 'min') && Date.now() - this.lastAct > 5 * 6e4) { this.end(); return; } // away
+    const ua = navigator.userActivation;
+    if (!ua || !ua.isActive || Date.now() - this.parentAct < 7000) return;
+    const yt = $('#lv iframe');
+    if (yt && document.activeElement === yt) return;
+    if (document.activeElement === this.frame) this.played();
+  },
+  played() { if (this.state !== 'off' && this.state !== 'done') this.end(); },
+  end() {
+    const was = this.state; this.state = 'done'; clearTimeout(this.timer);
+    if (was === 'shown' || was === 'min') this.hide();
+  },
+  reachable(id) {
+    return new Promise(res => {
+      const img = new Image(), t = setTimeout(() => res(false), 4000);
+      img.onload = () => { clearTimeout(t); res(img.naturalWidth > 120); }; // a missing video has a 120px stand-in
+      img.onerror = () => { clearTimeout(t); res(false); };
+      img.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+    });
+  },
+  // The first video whose picture loads; none when YouTube is blocked here (then don't try for 10 minutes)
+  async pick() {
+    if (Date.now() - this.blockedAt < 10 * 6e4) return null;
+    for (let t = 0; t < LOAD_VIDEOS.length; t++) {
+      const i = (this.idx + t) % LOAD_VIDEOS.length;
+      if (await this.reachable(LOAD_VIDEOS[i].id)) { this.idx = i; return LOAD_VIDEOS[i]; }
+      if (this.state !== 'armed') return null;
+    }
+    this.blockedAt = Date.now(); return null;
+  },
+  src(v) {
+    const start = v.long ? 60 + Math.floor(Math.random() * 2400) : 0;
+    return `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&playsinline=1&controls=1&rel=0&loop=1&playlist=${v.id}&enablejsapi=1${start ? '&start=' + start : ''}`;
+  },
+  async show() {
+    if (this.state !== 'armed' || document.hidden || !current) return;
+    const v = await this.pick();
+    if (!v || this.state !== 'armed' || document.hidden) return;
+    const box = $('#lv');
+    $('#lv .lv-video').innerHTML = `<iframe title="Gameplay video" src="${this.src(v)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+    box.hidden = false; $('#lv-tab').hidden = true;
+    this.state = 'shown'; this.lastAct = Date.now();
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (this.state === 'shown') box.classList.add('show'); }));
+  },
+  // YouTube's player takes commands by message when the address has enablejsapi=1
+  cmd(func) { const f = $('#lv iframe'); try { if (f) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); } catch (e) {} },
+  minimize() { if (this.state !== 'shown') return; this.state = 'min'; this.cmd('pauseVideo'); $('#lv').classList.remove('show'); $('#lv-tab').hidden = false; $('#lv-tab').focus(); },
+  restore() { if (this.state !== 'min') return; this.state = 'shown'; this.lastAct = Date.now(); $('#lv-tab').hidden = true; $('#lv').classList.add('show'); this.cmd('playVideo'); },
+  next() { if (this.state !== 'shown') return; this.idx = (this.idx + 1) % LOAD_VIDEOS.length; const f = $('#lv iframe'); if (f) f.src = this.src(LOAD_VIDEOS[this.idx]); },
+  hide() {
+    const box = $('#lv'); box.classList.remove('show'); $('#lv-tab').hidden = true;
+    setTimeout(() => { if (!box.classList.contains('show')) { $('#lv .lv-video').innerHTML = ''; box.hidden = true; } }, 400);
+  },
+  disarm() {
+    clearTimeout(this.timer); clearInterval(this.poll);
+    this.state = 'off'; this.frame = null;
+    const box = $('#lv'); if (!box) return;
+    box.classList.remove('show'); box.hidden = true; $('#lv .lv-video').innerHTML = ''; $('#lv-tab').hidden = true;
+  }
+};
+['pointerdown', 'mousedown', 'pointerup', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, () => { LoadVideo.parentAct = LoadVideo.lastAct = Date.now(); }, true));
+document.addEventListener('pointermove', () => { LoadVideo.lastAct = Date.now(); }, { passive: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden && LoadVideo.state !== 'off') LoadVideo.played(); }); // away from the tab
 function hookFrameKeys(f) {
   try { const w = f.contentWindow; if (!w || w.__nggHooked) return; w.__nggHooked = true; w.addEventListener('keydown', e => { if (checkPanicKey(e)) return; if (e.key === 'F11') return; }, true); } catch (e) { /* cross-origin */ }
 }
@@ -4624,7 +4765,7 @@ function closeGameModal() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   $('#game-modal').classList.remove('open', 'full'); document.body.classList.remove('modal-open');
   const { old, f } = freshFrame(); old.replaceWith(f);
-  current = null; clearTimeout(completeTimer); Pop.hide();
+  current = null; clearTimeout(completeTimer); Pop.hide(); LoadVideo.disarm();
   document.title = "Nolan & Grayson's Games"; playSound('close');
   if (lastFocus && lastFocus.focus) lastFocus.focus();
   resetInactivity();
@@ -5017,7 +5158,7 @@ function buildSettingsUI() {
 function loadSettings() {
   const v = LS.str('ngg_inactivity', '120000'); $('#inactivity-select').value = ['30000', '60000', '120000', '180000', '300000', 'off'].includes(v) ? v : '120000';
   $('#perf-toggle').checked = isPerfMode; $('#auto-perf-toggle').checked = autoPerfEnabled; $('#tab-perf-toggle').checked = tabPerfEnabled;
-  $('#click-effects-toggle').checked = clickEffectsEnabled; $('#seasonal-toggle').checked = seasonalEnabled; $('#confirm-leave-toggle').checked = confirmLeave;
+  $('#click-effects-toggle').checked = clickEffectsEnabled; $('#seasonal-toggle').checked = seasonalEnabled; $('#confirm-leave-toggle').checked = confirmLeave; $('#load-video-toggle').checked = LoadVideo.on();
   $$('#bg-grid .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.bg === currentBg));
   $$('#click-effect-grid .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.ce === clickEffectStyle));
   $$('#theme-grid .swatch').forEach(s => s.setAttribute('aria-pressed', s.dataset.theme === currentTheme));
@@ -5338,7 +5479,7 @@ const Saves = {
    EXPORT / IMPORT / SYNC
    ===================================================================== */
 async function exportData() {
-  const data = { version: VERSION, exported: new Date().toISOString(), secrets: secretsFound, retro: bool('ngg_egg_retro', false), favorites, ratings, recentlyPlayed, searchHistory, notes: gameNotes, collections, icons: customIcons, theme: currentTheme, bg: currentBg, inactivity: LS.str('ngg_inactivity', '120000'), perf: isPerfMode, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, autoPerf: autoPerfEnabled, tabPerf: tabPerfEnabled, tabOrder, widgetSettings, customCSS, openBehavior, gridDensity, sound: soundEnabled, soundVolume: Math.round(soundVolume * 100), panic: { enabled: panicEnabled, key: panicKey, url: panicURL }, seasonal: seasonalEnabled, confirmLeave };
+  const data = { version: VERSION, exported: new Date().toISOString(), loadVideo: LoadVideo.on(), secrets: secretsFound, retro: bool('ngg_egg_retro', false), favorites, ratings, recentlyPlayed, searchHistory, notes: gameNotes, collections, icons: customIcons, theme: currentTheme, bg: currentBg, inactivity: LS.str('ngg_inactivity', '120000'), perf: isPerfMode, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, autoPerf: autoPerfEnabled, tabPerf: tabPerfEnabled, tabOrder, widgetSettings, customCSS, openBehavior, gridDensity, sound: soundEnabled, soundVolume: Math.round(soundVolume * 100), panic: { enabled: panicEnabled, key: panicKey, url: panicURL }, seasonal: seasonalEnabled, confirmLeave };
   let saves = null;
   try { saves = await Saves.collect(); } catch (e) {}
   // settings stay readable; the saves go on one line, since they can be large
@@ -5372,6 +5513,7 @@ function applyImported(d) {
   if (d.soundVolume !== undefined) { soundVolume = d.soundVolume / 100; LS.set('ngg_sound_vol', String(d.soundVolume)); }
   if (d.panic) { panicEnabled = !!d.panic.enabled; panicKey = d.panic.key || panicKey; panicURL = d.panic.url || panicURL; LS.set('ngg_panic', panicEnabled); LS.set('ngg_panic_key', panicKey); LS.set('ngg_panic_url', panicURL); }
   if (d.seasonal !== undefined) { seasonalEnabled = !!d.seasonal; LS.set('ngg_seasonal', seasonalEnabled); }
+  if (d.loadVideo !== undefined) LS.set('ngg_load_video', !!d.loadVideo);
   if (d.confirmLeave !== undefined) { confirmLeave = !!d.confirmLeave; LS.set('ngg_confirm_leave', confirmLeave); }
   if (d.theme) applyTheme(d.theme, true);
   if (d.bg) setBgEffect(d.bg);
@@ -5649,12 +5791,12 @@ const bugLevel = n => n > 30 ? 'bad' : n > 5 ? 'warn' : '';
 const BUG_LEVEL_TEXT = { warn: 'Some people are having problems with this game', bad: 'Lots of people are having problems with this game' };
 const BUG_TYPES = [['l', "Won't load"], ['c', 'Crashes or freezes'], ['s', 'No sound'], ['k', "Controls don't work"], ['o', 'Something else']];
 const Comm = {
-  r: {}, p: {}, rAt: 0, pAt: 0, mean: 3.5, bugs: new Map(), bugLoads: {},
+  r: {}, p: {}, pd: {}, rAt: 0, pAt: 0, mean: 3.5, bugs: new Map(), bugLoads: {}, bt: {}, btAt: 0, btLoad: null,
   load() {
     const s = LS.get('ngg_cloud_stats', null) || {};
-    this.r = s.r || {}; this.p = s.p || {}; this.rAt = s.rAt || 0; this.pAt = s.pAt || 0; this.calcMean();
+    this.r = s.r || {}; this.p = s.p || {}; this.pd = s.pd || {}; this.rAt = s.rAt || 0; this.pAt = s.pAt || 0; this.calcMean();
   },
-  save() { LS.set('ngg_cloud_stats', { r: this.r, p: this.p, rAt: this.rAt, pAt: this.pAt }); },
+  save() { LS.set('ngg_cloud_stats', { r: this.r, p: this.p, pd: this.pd, rAt: this.rAt, pAt: this.pAt }); },
   // The average star across every rating on the site (3.5 until there are 20 ratings)
   calcMean() {
     let n = 0, sum = 0;
@@ -5684,14 +5826,34 @@ const Comm = {
     if (force || t - this.pAt > 30 * 6e4) {
       const q = 'orderBy=' + encodeURIComponent('"$key"') + '&startAt=' + encodeURIComponent('"d' + Cloud.day(-6) + '"');
       jobs.push(Cloud.get('p', q).then(d => {
-        const p = {};
-        for (const day in d || {}) for (const k in d[day] || {}) p[k] = (p[k] || 0) + Math.max(0, +d[day][k] || 0);
-        this.p = p; this.pAt = Date.now();
+        const p = {}, pd = {}, T = Cloud.day();
+        for (const day in d || {}) {
+          const i = 6 - (T - parseInt(day.slice(1), 10)); // 0 is six days ago, 6 is today
+          for (const k in d[day] || {}) {
+            const c = Math.max(0, +d[day][k] || 0); p[k] = (p[k] || 0) + c;
+            if (i >= 0 && i <= 6) (pd[k] || (pd[k] = [0, 0, 0, 0, 0, 0, 0]))[i] += c;
+          }
+        }
+        this.p = p; this.pd = pd; this.pAt = Date.now();
       }));
     }
     if (!jobs.length) return;
     const res = await Promise.allSettled(jobs);
     if (res.some(x => x.status === 'fulfilled')) { this.save(); paintCommunity(first); }
+  },
+  // Every game's bug reports, for the Bug reports view (at most every 5 minutes). True when new ones came in.
+  loadAllBugs() {
+    if (!Cloud.on || !Off.online || Date.now() - this.btAt < 5 * 6e4) return Promise.resolve(false);
+    return this.btLoad || (this.btLoad = (async () => {
+      try {
+        const all = await Cloud.get('b'), T = Cloud.day(), bt = {};
+        for (const k in all && typeof all === 'object' ? all : {}) {
+          const { old, ...b } = bugSummary(all[k], T);
+          this.bugs.set(k, b); if (b.total) bt[k] = b.total;
+        }
+        this.bt = bt; this.btAt = Date.now(); return true;
+      } catch (e) { return false; } finally { this.btLoad = null; }
+    })());
   }
 };
 
@@ -5704,6 +5866,30 @@ function crHTML(it) {
   const i = Comm.info(k);
   return `<button type="button" class="cr${i ? '' : ' none'}" data-pop="r" data-k="${esc(k)}" aria-label="${crLabel(i)}">${crInner(i)}</button>`;
 }
+// Plays this week, on tiles and in the game window. In the bug reports view, tiles show reports instead.
+function cpInner(n) { return `<svg class="i" aria-hidden="true"><use href="#i-play"/></svg><i>${fmtCount(n)}</i>`; }
+function cpLabel(n) { return n ? `Played ${n.toLocaleString()} ${n === 1 ? 'time' : 'times'} this week` : 'Not played this week'; }
+function statHTML(it) {
+  const k = Cloud.on && cloudKey(it); if (!k) return '';
+  if (cardBugs) {
+    const n = Comm.bt[k] || 0; if (!n) return '';
+    return `<button type="button" class="cr cb ${bugLevel(n)}" data-pop="b" data-k="${esc(k)}" aria-label="${n.toLocaleString()} bug ${n === 1 ? 'report' : 'reports'} in the last 30 days"><svg class="i" aria-hidden="true"><use href="#i-bug"/></svg><i>${fmtCount(n)}</i></button>`;
+  }
+  const n = Comm.plays(k);
+  return `<button type="button" class="cr cp${n ? '' : ' none'}" data-pop="p" data-k="${esc(k)}" aria-label="${cpLabel(n)}">${n ? cpInner(n) : ''}</button>`;
+}
+function playPopHTML(k) {
+  const n = Comm.plays(k), d = Comm.pd[k] || [0, 0, 0, 0, 0, 0, 0], W = 240 / 7, H = 40, max = Math.max(1, ...d);
+  const bars = d.map((c, i) => {
+    const h = c ? Math.max(5, c / max * H) : 0, x = i * W, when = i === 6 ? 'Today' : i === 5 ? 'Yesterday' : (6 - i) + ' days ago';
+    // a bar with a rounded top, square at the baseline, and a full-height target for its tooltip
+    return `<g><title>${when}: ${c.toLocaleString()} ${c === 1 ? 'play' : 'plays'}</title><rect x="${x.toFixed(1)}" y="0" width="${W.toFixed(1)}" height="${H}" fill="transparent"/>${c ? `<path d="M${(x + 6).toFixed(1)} ${H}V${(H - h + 4).toFixed(1)}q0-4 4-4h${(W - 20).toFixed(1)}q4 0 4 4V${H}z"/>` : ''}</g>`;
+  }).join('');
+  return `<div class="pop-big"><b>${n.toLocaleString()}</b> <span>${n === 1 ? 'play' : 'plays'} this week</span></div>
+<svg class="pop-graph" viewBox="0 0 240 ${H + 1}" role="img" aria-label="Plays per day, last 7 days">${bars}<path class="base" d="M0 ${H + .5}H240"/></svg>
+<div class="pop-axis"><span>6 days ago</span><span>Today</span></div>
+<div class="pop-note">A play counts when someone stays in a game for a minute, once a day each.</div>`;
+}
 function ratingPopHTML(k, id) {
   const i = Comm.info(k), mine = id ? ratings[id] || 0 : 0, pl = Comm.plays(k);
   const playLine = pl ? `${pl.toLocaleString()} ${pl === 1 ? 'play' : 'plays'} this week` : '';
@@ -5714,10 +5900,11 @@ function ratingPopHTML(k, id) {
 <div class="pop-sub">${i.n.toLocaleString()} ${i.n === 1 ? 'rating' : 'ratings'}${playLine ? ' · ' + playLine : ''}</div><div class="pop-bars">${rows}</div>${you}`;
 }
 function paintCommunity(resort) {
-  $$('.card .cr[data-k]').forEach(el => { const i = Comm.info(el.dataset.k); el.classList.toggle('none', !i); el.innerHTML = crInner(i); el.setAttribute('aria-label', crLabel(i)); });
+  $$('.card .cr[data-pop="r"]').forEach(el => { const i = Comm.info(el.dataset.k); el.classList.toggle('none', !i); el.innerHTML = crInner(i); el.setAttribute('aria-label', crLabel(i)); });
+  $$('.card .cr[data-pop="p"]').forEach(el => { const n = Comm.plays(el.dataset.k); el.classList.toggle('none', !n); el.innerHTML = n ? cpInner(n) : ''; el.setAttribute('aria-label', cpLabel(n)); });
   updateModalCommunity(); renderCommunityShelves();
   if (resort && currentPage === 'games' && (currentSort === 'top' || currentSort === 'played')) renderGames(true);
-  if (Pop.a && Pop.a.isConnected && Pop.a.dataset.pop === 'r') Pop.show(Pop.a);
+  if (Pop.a && Pop.a.isConnected && (Pop.a.dataset.pop === 'r' || Pop.a.dataset.pop === 'p')) Pop.show(Pop.a);
 }
 // Your ratings stay in localStorage as before. This sends the changes since last time: your vote
 // under v/<you>/<game>, plus one up for the new star count and one down for the old one.
@@ -5754,22 +5941,26 @@ async function syncVotes(clearAll) {
 }
 
 /* ---------- bug reports ---------- */
+// One game's reports: per day for the last 30 days, by kind, the total, and days old enough to delete
+function bugSummary(d, T) {
+  const days = new Array(30).fill(0), types = {}, old = [];
+  let total = 0;
+  BUG_TYPES.forEach(([t]) => types[t] = 0);
+  for (const dk in d && typeof d === 'object' ? d : {}) {
+    const n = parseInt(dk.slice(1), 10), v = d[dk] || {};
+    if (!(n > 0)) continue;
+    if (n < T - 32) { old.push(dk); continue; }
+    if (n <= T - 30 || n > T) continue;
+    const c = Math.max(0, +v.n || 0); days[29 - (T - n)] += c; total += c;
+    for (const t in types) types[t] += Math.max(0, +v[t] || 0);
+  }
+  return { at: Date.now(), days, types, total, old };
+}
 async function loadBugs(k) {
   if (Comm.bugLoads[k]) return Comm.bugLoads[k];
   return (Comm.bugLoads[k] = (async () => {
     try {
-      const d = (await Cloud.get('b/' + k)) || {}, T = Cloud.day(), days = new Array(30).fill(0), types = {}, old = [];
-      let total = 0;
-      BUG_TYPES.forEach(([t]) => types[t] = 0);
-      for (const dk in d) {
-        const n = parseInt(dk.slice(1), 10), v = d[dk] || {};
-        if (!(n > 0)) continue;
-        if (n < T - 32) { old.push(dk); continue; }
-        if (n <= T - 30 || n > T) continue;
-        const c = Math.max(0, +v.n || 0); days[29 - (T - n)] += c; total += c;
-        for (const t in types) types[t] += Math.max(0, +v[t] || 0);
-      }
-      const res = { at: Date.now(), days, types, total };
+      const { old, ...res } = bugSummary(await Cloud.get('b/' + k), Cloud.day());
       Comm.bugs.set(k, res);
       // Days past 30 may be deleted by anyone signed in, so whoever looks first clears them
       if (old.length && Cloud.signedIn()) Cloud.patch(Object.fromEntries(old.map(x => ['b/' + k + '/' + x, null]))).catch(() => {});
@@ -5901,6 +6092,8 @@ function renderCommunityShelves() {
 function updateModalCommunity() {
   const cr = $('#gm-cr'), bug = $('#gm-bug'); if (!cr || !bug) return;
   const k = Cloud.on && current && !current.isSite ? cloudKey(current) : null;
+  const cp = $('#gm-cp'), pn = k ? Comm.plays(k) : 0;
+  if (cp) { cp.hidden = !pn; if (pn) { cp.dataset.k = k; cp.innerHTML = cpInner(pn); cp.setAttribute('aria-label', cpLabel(pn)); } }
   cr.hidden = bug.hidden = !k; if (!k) return;
   const i = Comm.info(k), b = Comm.bugs.get(k);
   cr.dataset.k = bug.dataset.k = k;
@@ -5925,6 +6118,8 @@ const Pop = {
     if (a.dataset.pop === 'r') {
       const card = a.closest('[data-id]');
       el.innerHTML = ratingPopHTML(k, card ? card.dataset.id : current && !current.isSite ? getGameId(current) : null);
+    } else if (a.dataset.pop === 'p') {
+      el.innerHTML = playPopHTML(k);
     } else {
       el.innerHTML = bugPopHTML(Comm.bugs.get(k));
       if (!Comm.bugs.get(k)) loadBugs(k).then(b => { if (this.a === a) { el.innerHTML = bugPopHTML(b); this.place(); } })
@@ -5970,7 +6165,7 @@ const randLinkUrl = () => 'https://' + $('#rl-url').textContent.trim() + '/';
 
 function initCommunity() {
   newRandLink();
-  if (!Cloud.on) { $$('#games-sort option[data-cloud]').forEach(o => o.remove()); return; }
+  if (!Cloud.on) { $$('[data-cloud]').forEach(o => o.remove()); return; }
   Comm.load();
   const v = parseInt(LS.str('ngg_cloud_visits', '0'), 10); if (v > 0) showVisits(v);
 }
@@ -6020,7 +6215,7 @@ document.addEventListener('click', async e => {
   const bg = e.target.closest('#bg-grid [data-bg]'); if (bg) { setBgEffect(bg.dataset.bg); flashSaved('Background saved'); return; }
   const ce = e.target.closest('#click-effect-grid [data-ce]'); if (ce) { clickEffectStyle = ce.dataset.ce; LS.set('ngg_click_style', clickEffectStyle); $$('#click-effect-grid .chip').forEach(x => x.setAttribute('aria-pressed', x === ce)); if (!clickEffectsEnabled) { clickEffectsEnabled = true; LS.set('ngg_click_effects', true); $('#click-effects-toggle').checked = true; } flashSaved(); return; }
   const ch = e.target.closest('.choice[data-group]'); if (ch) { openBehavior[ch.dataset.group] = ch.dataset.val; LS.set('ngg_open_behavior', openBehavior); $$(`.choice[data-group="${ch.dataset.group}"]`).forEach(x => x.setAttribute('aria-pressed', x === ch)); flashSaved(); return; }
-  const fil = e.target.closest('[data-filter]'); if (fil) { currentFilter = fil.dataset.filter; $$('#games-filter-bar [data-filter]').forEach(x => x.setAttribute('aria-pressed', x === fil)); renderGames(true); return; }
+  const fil = e.target.closest('[data-filter]'); if (fil) { currentFilter = fil.dataset.filter; if (currentFilter === 'bugs') { currentSort = 'bugs'; $('#games-sort').value = 'bugs'; } $$('#games-filter-bar [data-filter]').forEach(x => x.setAttribute('aria-pressed', x === fil)); renderGames(true); return; }
   const den = e.target.closest('[data-density]'); if (den) { setGridDensity(den.dataset.density); return; }
   const em = e.target.closest('[data-emoji]'); if (em) { $('#icon-custom-input').value = em.dataset.emoji; return; }
   const cem = e.target.closest('[data-cemoji]'); if (cem) { $('#coll-emoji-btn').textContent = cem.dataset.cemoji; $('#coll-emoji-picker').hidden = true; return; }
@@ -6039,6 +6234,10 @@ document.addEventListener('click', async e => {
     case 'nav': navigate(a.dataset.page); break;
     case 'random': openRandomGame(); break;
     case 'modal-bug': if (current && !current.isSite) reportBug(current); break;
+    case 'lv-min': LoadVideo.minimize(); break;
+    case 'lv-restore': LoadVideo.restore(); break;
+    case 'lv-close': LoadVideo.end(); break;
+    case 'lv-next': LoadVideo.next(); break;
     case 'sort-games': currentSort = a.dataset.sort; $('#games-sort').value = currentSort; currentFilter = 'all'; $$('#games-filter-bar [data-filter]').forEach(c => c.setAttribute('aria-pressed', c.dataset.filter === 'all')); navigate('games'); renderGames(true); break;
     case 'rl-new': newRandLink(); break;
     case 'rl-copy': { const ok = await copyText(randLinkUrl()); toast(ok ? 'Link copied' : "Couldn't copy the link", ok ? undefined : 'error'); break; }
@@ -6116,6 +6315,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'tab-perf-toggle') { tabPerfEnabled = t.checked; LS.set('ngg_tab_perf', tabPerfEnabled); }
   else if (t.id === 'click-effects-toggle') { clickEffectsEnabled = t.checked; LS.set('ngg_click_effects', clickEffectsEnabled); }
   else if (t.id === 'confirm-leave-toggle') { confirmLeave = t.checked; LS.set('ngg_confirm_leave', confirmLeave); }
+  else if (t.id === 'load-video-toggle') { LS.set('ngg_load_video', t.checked); if (!t.checked) LoadVideo.disarm(); }
   else if (t.id === 'seasonal-toggle') { seasonalEnabled = t.checked; LS.set('ngg_seasonal', seasonalEnabled); applySeason(); }
   else if (t.id === 'inactivity-select') { LS.set('ngg_inactivity', t.value); resetInactivity(); }
   else if (t.id === 'sound-toggle') { soundEnabled = t.checked; LS.set('ngg_sound', soundEnabled); }
