@@ -4,7 +4,8 @@ NGG keeps its shared numbers in a free Firebase Realtime Database:
 
 - everyone's game ratings (how many people gave each star),
 - bug reports from the last 30 days,
-- plays per game per day,
+- plays per game: per day, and an all-time total,
+- the links people make on NGG's wildcard domains,
 - the visit counter for every NGG site.
 
 Everything else (favorites, notes, settings, your own ratings) still stays in each visitor's browser.
@@ -43,6 +44,14 @@ These two values are meant to be public. Every visitor's browser needs them, and
 people do what the rules allow. The rules are what keep the data safe, so never loosen them to
 `".read": true, ".write": true`.
 
+## Updating the rules
+
+When a new version of the site needs new rules (1.13.0 did, for all-time plays and shared links),
+open **Realtime Database → Rules**, replace everything with the new
+[`database.rules.json`](database.rules.json) and click **Publish**. The site keeps working before
+you do: it counts plays the old way and keeps new links on each visitor's device until the rules
+are there.
+
 ## What the rules allow
 
 The database starts locked: nobody can read or write anything except what's listed here, and nobody
@@ -54,8 +63,12 @@ can download the whole database at once.
 | `v/<you>/<game>` | Your vote, 1 to 5 | Only you | Only you, and only together with the matching counts |
 | `b/<game>/d<day>` | Bug reports that day: `n` total, `l` won't load, `c` crashes or freezes, `s` no sound, `k` controls, `o` something else | Anyone | +1 to today's total and +1 to one kind, once per person per game per day. Days more than 31 days old can be deleted by anyone signed in |
 | `bu/<you>/<game>` | The last day you reported that game | Only you | Only you, with a report |
-| `p/d<day>/<game>` | How many people played the game for at least a minute that day | Anyone | +1 for today, once per person per game per day. Days more than 31 days old can be deleted |
+| `p/d<day>/<game>` | How many people played the game for at least a minute that day | Anyone | +1 for today, once per person per game per day. Days more than 31 days old can be deleted, except `ptStart` and the days before it |
 | `pu/<you>/<game>` | The last day you played that game | Only you | Only you, with a play |
+| `pt/<game>` | All-time plays from the day after `ptStart` on | Anyone | +1, only together with a play |
+| `ptStart` | The day all-time totals began | Anyone | Set once, to today |
+| `l/<name>` | A link someone made: `d` which domain (0 funnysmp.org, 1 heavenssmp.net, 2 walkingdown.shop, 3 open2play.online), `t` when | Anyone | New names only, made of the site's word lists (like `brave-teal-otter`), with a free slot. Never changed or deleted |
+| `lu/<you>/d<domain>/s0` … `s4` | Your 5 link slots on each domain: the name and when | Only you | Only you, with a new link. A slot frees up 7 days after it was used, so it's 5 links per domain per week |
 | `visits` | Visits to every NGG site, from everyone | Anyone | +1, at most once every 30 minutes per person |
 | `vu/<you>` | When you last counted as a visit | Only you | Only you, with a visit |
 
@@ -64,7 +77,8 @@ can download the whole database at once.
 Firebase's today, so a visitor can't report or play for another day by changing their clock.
 
 Old bug reports go away on their own: the site deletes a game's reports older than 31 days whenever
-someone opens it, and about one visitor in ten clears plays older than a month once a day.
+someone opens it, and about one visitor in ten clears daily plays older than a month once a day (they're
+already in the all-time totals by then).
 
 ### Rankings
 
@@ -73,7 +87,8 @@ rank high. Every game starts with 5 pretend votes at the site's average rating (
 20 ratings in total). One 5-star vote scores 3.75; nine 5s and one 4 score 4.43, so that game ranks
 higher.
 
-**Most played this week** adds up the last 7 days of plays. Each person counts once per game per day.
+**Most played** uses all-time plays: `pt` plus every day up to `ptStart`, which is the day the first
+visitor arrived after the rules got totals. Each person counts once per game per day.
 
 ## Limits of the free plan
 
