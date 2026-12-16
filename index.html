@@ -137,6 +137,29 @@ kbd{font:inherit;font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:
 #net-pill{display:none;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:color-mix(in oklab,var(--gold),var(--bg) 80%);color:var(--gold);border:1px solid color-mix(in oklab,var(--gold),var(--bg) 60%)}
 body.is-offline #net-pill{display:inline-flex}
 #widget{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;font-variant-numeric:tabular-nums}
+/* the notification bell; important unread ones show as a red number, the rest as a dot */
+#notif{position:relative}
+#notif-btn{position:relative}
+#notif-btn[aria-expanded="true"]{background:var(--surface)}
+#notif-count{position:absolute;top:1px;right:-2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:760;line-height:18px;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--bg);pointer-events:none}
+#notif-count.dot{min-width:0;width:9px;height:9px;padding:0;top:6px;right:6px;background:var(--accent)}
+#notif-panel{position:absolute;top:calc(100% + 10px);right:-8px;width:min(370px,calc(100vw - 20px));max-height:min(72vh,540px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg2);border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:0 18px 50px -10px rgba(0,0,0,.6);z-index:60;animation:pop .16s ease-out}
+.np-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:6px 8px 6px 14px;background:var(--bg2);border-bottom:1px solid var(--border)}
+.np-head b{font-size:14.5px}
+.np-item{display:grid;grid-template-columns:34px 1fr auto;column-gap:12px;padding:13px 8px 13px 14px;border-bottom:1px solid var(--border)}
+.np-item:last-child{border-bottom:0}
+.np-item.unread{background:color-mix(in oklab,var(--accent),var(--bg2) 91%)}
+.np-ic{grid-row:1/span 3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--text-muted)}
+.np-ic .i{width:17px;height:17px}
+.np-item.important .np-ic{background:color-mix(in oklab,var(--danger),var(--bg2) 82%);color:var(--danger)}
+.np-title{font-weight:660;font-size:14px;line-height:1.35;align-self:center}
+.np-title .np-new{margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:750;letter-spacing:.03em;vertical-align:1px}
+.np-item:not(.important) .np-new{background:var(--accent);color:var(--on-accent,#fff)}
+.np-text{grid-column:2;font-size:13px;line-height:1.45;color:var(--text-muted);margin-top:2px}
+.np-foot{grid-column:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--text-dim)}
+.np-x{grid-column:3;grid-row:1;align-self:start;margin-top:-4px;color:var(--text-dim)}
+.np-empty{padding:30px 16px;text-align:center;color:var(--text-dim);font-size:13.5px}
+@media (max-width:640px){#notif-panel{position:fixed;top:calc(var(--top-h) + 6px);left:8px;right:8px;width:auto;max-height:calc(100vh - var(--top-h) - 20px)}}
 #widget span{font-size:12px;color:var(--text-muted)}
 #widget #info-time{font-size:14px;font-weight:650;color:var(--text)}
 
@@ -415,11 +438,16 @@ body.bulk-mode .card .badges{display:none}
 .bug-types{display:flex;flex-wrap:wrap;gap:8px}
 .bug-fine{color:var(--text-dim);font-size:12.5px;margin-top:12px}
 .rand-link{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;padding:16px 18px;margin-bottom:22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md)}
-.rand-link .rl-text{flex:1 1 260px;min-width:0}
+.rand-link .rl-text{flex:1 1 100%;min-width:0}
+.rl-rows{display:flex;flex-direction:column;gap:10px;width:100%}
+.rl-status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-dim);min-width:9.5em}
+.rl-status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--border-strong);flex:none}
+.rl-status.ok{color:var(--text-muted)}.rl-status.ok::before{background:var(--ok)}
+.rl-status.bad::before{background:var(--danger)}
 .rand-link h2.sec{margin-bottom:4px}
 .rand-link p{font-size:13.5px;color:var(--text-muted)}
 .rl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.rl-url{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);user-select:all;overflow-wrap:anywhere}
+.rl-url{flex:1 1 300px;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);user-select:all;overflow-wrap:anywhere}
 #gm-body{position:relative;flex:1;background:#000;container-type:size}
 /* the video that slides out while a game loads */
 #lv{position:absolute;right:12px;bottom:12px;z-index:3;width:min(216px,46cqw,calc((100cqh - 66px) * 9 / 16));min-width:150px;display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:0 18px 50px -12px rgba(0,0,0,.7);overflow:hidden;transform:translateX(calc(100% + 24px));visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
@@ -690,6 +718,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9M7 13.5l5-5 5 5M5 4h14"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5v-5.5a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9.5a1 1 0 0 0 1 1h3.5"/></symbol>
@@ -713,6 +742,13 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   </div>
   <div id="top-right">
     <span id="net-pill" title="No internet connection"><svg class="i" style="width:14px;height:14px"><use href="#i-wifioff"/></svg>Offline</span>
+    <div id="notif">
+      <button class="btn ghost icon" id="notif-btn" data-action="notif-toggle" aria-label="Notifications" aria-expanded="false" aria-controls="notif-panel"><svg class="i"><use href="#i-bell"/></svg><span id="notif-count" hidden></span></button>
+      <div id="notif-panel" role="dialog" aria-label="Notifications" hidden>
+        <div class="np-head"><b>Notifications</b><button class="btn ghost sm" data-action="notif-show-all" id="notif-show-all" hidden>Show hidden</button></div>
+        <div id="notif-list"></div>
+      </div>
+    </div>
     <div id="widget" aria-live="off">
       <span id="info-time">--:--</span>
       <span id="info-date" hidden></span>
@@ -738,7 +774,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.11.0</span>
+    <span id="sidebar-version">v1.12.0</span>
   </div>
 </nav>
 
@@ -867,11 +903,8 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 <section id="page-ourlinks" class="page" aria-label="Our links">
   <div class="page-head"><h1>Our links</h1><p>Official NGG mirrors. If one is blocked, try the next.</p></div>
   <div class="rand-link">
-    <div class="rl-text"><h2 class="sec">Make your own link</h2><p>Every name that ends in .funnysmp.org opens NGG. Press New for a random one you can share.</p></div>
-    <div class="rl-row"><code class="rl-url" id="rl-url">funnysmp.org</code>
-      <button class="btn sm" data-action="rl-new"><svg class="i"><use href="#i-dice"/></svg>New</button>
-      <button class="btn sm" data-action="rl-copy"><svg class="i"><use href="#i-copy"/></svg>Copy</button>
-      <button class="btn sm primary" data-action="rl-open"><svg class="i"><use href="#i-ext"/></svg>Open</button></div>
+    <div class="rl-text"><h2 class="sec">Make your own link</h2><p>Any name in front of these domains opens NGG, so each one is a link of its own. Press New for another random one you can share. If one is blocked, try the next.</p></div>
+    <div class="rl-rows" id="rl-rows"></div>
   </div>
   <div class="links" id="ourlinks-grid"></div>
 </section>
@@ -1047,7 +1080,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.11.0</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.12.0</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1177,7 +1210,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.11.0';
+const VERSION = '1.12.0';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1251,6 +1284,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.12.0', date: '12/16/26', entries: ['Notifications: a bell next to the time lists news like new links, new games and updates. A red number means something important', 'Three new NGG domains: heavenssmp.net, walkingdown.shop and open2play.online. Our links makes a random link on each, and shows which ones open on your network'] },
   { version: '1.11.0', date: '12/15/26', entries: ['New NGG original: Breach Arena, a multiplayer arena shooter, now part of the site', 'Retro Bowl works again, and loads from NGG itself', 'Games get your keyboard as soon as they load, so you no longer have to press Tab or click first', 'In fullscreen the top bar slides out of the way. Move your mouse to the top edge to bring it back, or turn this off in Settings', 'More Minecraft parkour videos while games load. Pick Minecraft, Subway Surfers or both in Settings, and keep the video open while you play if you like'] },
   { version: '1.10.0', date: '12/15/26', entries: ['Game tiles show how many times each game was played this week. Hover the number for a day-by-day graph', 'See which games have problems: pick Bug reports on the Games page to list games with bug reports from the last 30 days, most reported first', 'If a game is still loading 5 seconds after it opens, a gameplay video slides out. It goes away when you click the game. Turn it off in Settings, under Games and links', 'On phones, games fill the game window again instead of sliding sideways when they open'] },
   { version: '1.9.9', date: '12/14/26', entries: ['The bug button turns orange when a game has more than 5 problem reports in the last 30 days, and red when it has more than 30', 'Export now saves your game progress too, so importing the file on another device or NGG site brings your saves with it'] },
@@ -4440,6 +4474,7 @@ function navigate(page, save = true) {
   const act = $('#sidebar .nav-item.active'); if (act && innerWidth <= 900) act.scrollIntoView({ inline: 'center', block: 'nearest' });
   if (page === 'offline') renderOffline();
   if (page === 'collections') showAllCollections();
+  if (page === 'ourlinks') checkRandLinks();
 }
 function applyTabOrder() {
   const side = $('#sidebar'), settings = side.querySelector('[data-page="settings"]');
@@ -5821,7 +5856,7 @@ function openAboutBlank() {
   if (IS_HTTP) fetch(location.href.split('#')[0]).then(r => r.text()).then(write).catch(() => write(document.documentElement.outerHTML)); else write('<!DOCTYPE html>' + document.documentElement.outerHTML);
 }
 function openBlob() { window.open(URL.createObjectURL(new Blob(['<!DOCTYPE html>' + document.documentElement.outerHTML], { type: 'text/html' })), '_blank'); }
-const OFFICIAL_DOMAINS = ['funnysmp.org']; // these and every subdomain under them count as official
+const OFFICIAL_DOMAINS = ['funnysmp.org', 'heavenssmp.net', 'walkingdown.shop', 'open2play.online']; // these and every subdomain under them count as official
 function checkOfficialSite() { if (!IS_HTTP) return; const h = location.hostname; if (!OFFICIAL.includes(h) && !OFFICIAL_DOMAINS.some(d => h === d || h.endsWith('.' + d))) toast('This is an unofficial copy. The real site is nolangraysongames.com', 'error'); }
 function initAnnouncement() { if (!ANNOUNCEMENT_MESSAGE || LS.str('ngg_banner_closed', '') === ANNOUNCEMENT_MESSAGE) return; $('#announcement-text').textContent = ANNOUNCEMENT_MESSAGE; $('#announcement-banner').classList.add('visible'); }
 function openRandomGame() { const list = getAllGames().filter(g => Off.canPlay(g)); if (!list.length) { toast('No games can open right now', 'error'); return; } const g = list[Math.floor(Math.random() * list.length)]; playSound('pop'); openGame(g); }
@@ -6274,8 +6309,88 @@ document.addEventListener('focusout', e => { if (Pop.a && e.target === Pop.a) Po
 document.addEventListener('scroll', () => { if (Pop.a) Pop.hide(); }, { capture: true, passive: true });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && Pop.a) Pop.hide(); });
 
+/* =====================================================================
+   NOTIFICATIONS: the bell in the top bar
+   To post one, put it at the top of NOTIFS with an id that's never been used. important: true makes it count in
+   the red number until it's read. Its button can open a page (nav), a settings section (settings), a game (game,
+   its href) or a web address (href). A site update adds its own notice from the changelog.
+   ===================================================================== */
+const NOTIFS = [
+  { id: 'domains-2026-12', date: '12/16/26', important: true, icon: 'link', title: 'Three new NGG domains',
+    text: 'heavenssmp.net, walkingdown.shop and open2play.online work like funnysmp.org: put any name in front and it opens NGG. Handy when one gets blocked.', btn: 'Make a link', nav: 'ourlinks' },
+  { id: 'breach-arena', date: '12/15/26', icon: 'sword', title: 'New NGG original: Breach Arena',
+    text: 'A multiplayer arena shooter. Play the bots, or friends with a room code.', btn: 'Play', game: 'games/breach-arena/index.html' },
+  { id: 'discord', date: '12/16/26', icon: 'users', title: 'Join the Discord',
+    text: 'Suggest games, report problems and hear about new stuff first.', btn: 'Join', href: 'https://discord.gg/nNCWgRJZ7v' },
+  { id: 'themes', date: '12/16/26', icon: 'brush', title: 'Make NGG yours',
+    text: 'Pick a theme, choose what the top bar shows and more in Settings.', btn: 'Pick a theme', settings: 'set-look' }
+];
+const Notifs = {
+  update() { // the newest changelog entry, as a notice
+    const c = CHANGELOG[0]; if (!c) return null;
+    const more = c.entries.length - 1;
+    return { id: 'v' + c.version, date: c.date, icon: 'refresh', title: 'NGG updated to ' + c.version, text: c.entries[0] + (more > 0 ? ` (and ${more} more)` : ''), btn: "See what's new", changelog: true };
+  },
+  all() { const u = this.update(); return u ? [u, ...NOTIFS] : NOTIFS.slice(); },
+  read() { return new Set(LS.get('ngg_notif_read', [])); },
+  hidden() { return new Set(LS.get('ngg_notif_hidden', [])); },
+  list() { const h = this.hidden(); return this.all().filter(n => !h.has(n.id)); },
+  init() {
+    // The first time, today's update isn't news: start with only the other notices unread
+    if (LS.get('ngg_notif_read', null) === null) { const u = this.update(); LS.set('ngg_notif_read', u ? [u.id] : []); }
+    this.badge();
+  },
+  badge() {
+    const r = this.read(), unread = this.list().filter(n => !r.has(n.id)), imp = unread.filter(n => n.important).length;
+    const el = $('#notif-count'), btn = $('#notif-btn');
+    el.hidden = !unread.length; el.classList.toggle('dot', !imp);
+    el.textContent = imp ? (imp > 9 ? '9+' : String(imp)) : '';
+    btn.setAttribute('aria-label', unread.length ? `Notifications, ${unread.length} new${imp ? `, ${imp} important` : ''}` : 'Notifications');
+    btn.title = unread.length ? `${unread.length} new` : 'Notifications';
+  },
+  render() {
+    const r = this.read(), list = this.list();
+    $('#notif-list').innerHTML = list.length ? list.map(n => {
+      const isNew = !r.has(n.id);
+      return `<div class="np-item${isNew ? ' unread' : ''}${n.important ? ' important' : ''}" data-id="${esc(n.id)}">
+        <span class="np-ic">${icon(n.icon || 'bell')}</span>
+        <div class="np-title">${esc(n.title)}${isNew ? `<span class="np-new">${n.important ? 'Important' : 'New'}</span>` : ''}</div>
+        <button class="btn ghost sm icon np-x" data-action="notif-hide" aria-label="Hide this notification" title="Hide">${icon('x')}</button>
+        <div class="np-text">${esc(n.text)}</div>
+        <div class="np-foot">${n.btn ? `<button class="btn sm${n.important ? ' primary' : ''}" data-action="notif-go">${esc(n.btn)}</button>` : ''}<span>${esc(n.date || '')}</span></div>
+      </div>`;
+    }).join('') : '<div class="np-empty">No notifications</div>';
+    $('#notif-show-all').hidden = !this.hidden().size;
+  },
+  isOpen() { return !$('#notif-panel').hidden; },
+  open() {
+    this.render(); // shows what's new before it's marked read
+    $('#notif-panel').hidden = false; $('#notif-btn').setAttribute('aria-expanded', 'true');
+    const ids = this.all().map(n => n.id); LS.set('ngg_notif_read', ids); this.badge();
+  },
+  close(focusBell) {
+    if (!this.isOpen()) return;
+    $('#notif-panel').hidden = true; $('#notif-btn').setAttribute('aria-expanded', 'false');
+    if (focusBell) $('#notif-btn').focus();
+  },
+  toggle() { this.isOpen() ? this.close() : this.open(); },
+  hide(id) { const h = this.hidden(); h.add(id); LS.set('ngg_notif_hidden', [...h].filter(x => this.all().some(n => n.id === x))); this.render(); this.badge(); },
+  showAll() { LS.set('ngg_notif_hidden', []); this.render(); this.badge(); },
+  go(id) {
+    const n = this.all().find(x => x.id === id); if (!n) return;
+    this.close();
+    if (n.href) window.open(n.href, '_blank', 'noopener');
+    else if (n.game) { const it = findPlayable(n.game); if (it) openGame(it); }
+    else if (n.nav) navigate(n.nav);
+    else if (n.settings) { navigate('settings'); requestAnimationFrame(() => { const sec = $('#' + n.settings); if (sec) sec.scrollIntoView({ block: 'start' }); }); }
+    else if (n.changelog) { navigate('home'); requestAnimationFrame(() => $('#changelog').scrollIntoView({ block: 'start' })); }
+  }
+};
+document.addEventListener('click', e => { if (Notifs.isOpen() && !e.target.closest('#notif')) Notifs.close(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && Notifs.isOpen()) { e.stopImmediatePropagation(); Notifs.close(true); } }, true);
+
 /* ---------- a random link on the wildcard domain ---------- */
-const WILDCARD_DOMAIN = 'funnysmp.org'; // every name under it opens NGG
+const WILDCARD_DOMAINS = ['funnysmp.org', 'heavenssmp.net', 'walkingdown.shop', 'open2play.online']; // every name under each opens NGG
 function randomLabel(len = 10) {
   const abc = 'abcdefghijklmnopqrstuvwxyz0123456789', out = [];
   if (!(self.crypto && crypto.getRandomValues)) { while (out.length < len) out.push(abc[Math.floor(Math.random() * 36)]); return out.join(''); }
@@ -6283,11 +6398,32 @@ function randomLabel(len = 10) {
   while (out.length < len) { crypto.getRandomValues(buf); for (const b of buf) if (b < 252 && out.length < len) out.push(abc[b % 36]); } // 252 = 7 × 36, so every character is equally likely
   return out.join('');
 }
-function newRandLink() { const el = $('#rl-url'); if (el) el.textContent = randomLabel() + '.' + WILDCARD_DOMAIN; }
-const randLinkUrl = () => 'https://' + $('#rl-url').textContent.trim() + '/';
+function renderRandLinks() {
+  $('#rl-rows').innerHTML = WILDCARD_DOMAINS.map((d, i) => `<div class="rl-row" data-rl="${i}"><code class="rl-url"></code>
+    <button class="btn sm" data-action="rl-new" title="Another random name"><svg class="i"><use href="#i-dice"/></svg>New</button>
+    <button class="btn sm" data-action="rl-copy"><svg class="i"><use href="#i-copy"/></svg>Copy</button>
+    <button class="btn sm primary" data-action="rl-open"><svg class="i"><use href="#i-ext"/></svg>Open</button>
+    <span class="rl-status" title="Whether this domain opens on the network you're on now">Not checked</span></div>`).join('');
+  $$('#rl-rows .rl-row').forEach(r => newRandLink(r));
+}
+function newRandLink(row) { row.querySelector('.rl-url').textContent = randomLabel() + '.' + WILDCARD_DOMAINS[+row.dataset.rl]; }
+const randLinkUrl = row => 'https://' + row.querySelector('.rl-url').textContent.trim() + '/';
+// Can this network reach the domain? A blocked or not-yet-working name fails to load at all; any answer counts as working.
+function checkRandLinks() {
+  if (!IS_HTTP || !navigator.onLine || !$('#rl-rows .rl-row')) return;
+  const rlChecked = checkRandLinks.seen || (checkRandLinks.seen = new Map());
+  $$('#rl-rows .rl-row').forEach(row => {
+    const d = WILDCARD_DOMAINS[+row.dataset.rl], st = row.querySelector('.rl-status'), prev = rlChecked.get(d);
+    const show = okay => { st.className = 'rl-status ' + (okay ? 'ok' : 'bad'); st.textContent = okay ? 'Works here' : "Doesn't open here"; };
+    if (prev && Date.now() - prev.at < 10 * 6e4) { show(prev.ok); return; }
+    st.className = 'rl-status'; st.textContent = 'Checking';
+    const ask = fetch('https://' + randomLabel() + '.' + d + '/manifest.webmanifest', { mode: 'no-cors', cache: 'no-store', credentials: 'omit' }).then(() => true, () => false);
+    Promise.race([ask, new Promise(r => setTimeout(() => r(false), 8000))]).then(ok => { rlChecked.set(d, { ok, at: Date.now() }); show(ok); });
+  });
+}
 
 function initCommunity() {
-  newRandLink();
+  renderRandLinks(); Notifs.init();
   if (!Cloud.on) { $$('[data-cloud]').forEach(o => o.remove()); return; }
   Comm.load();
   const v = parseInt(LS.str('ngg_cloud_visits', '0'), 10); if (v > 0) showVisits(v);
@@ -6362,9 +6498,13 @@ document.addEventListener('click', async e => {
     case 'lv-close': LoadVideo.end(); break;
     case 'lv-next': LoadVideo.next(); break;
     case 'sort-games': currentSort = a.dataset.sort; $('#games-sort').value = currentSort; currentFilter = 'all'; $$('#games-filter-bar [data-filter]').forEach(c => c.setAttribute('aria-pressed', c.dataset.filter === 'all')); navigate('games'); renderGames(true); break;
-    case 'rl-new': newRandLink(); break;
-    case 'rl-copy': { const ok = await copyText(randLinkUrl()); toast(ok ? 'Link copied' : "Couldn't copy the link", ok ? undefined : 'error'); break; }
-    case 'rl-open': window.open(randLinkUrl(), '_blank', 'noopener'); break;
+    case 'notif-toggle': Notifs.toggle(); break;
+    case 'notif-go': Notifs.go(a.closest('.np-item').dataset.id); break;
+    case 'notif-hide': Notifs.hide(a.closest('.np-item').dataset.id); break;
+    case 'notif-show-all': Notifs.showAll(); break;
+    case 'rl-new': newRandLink(a.closest('.rl-row')); break;
+    case 'rl-copy': { const ok = await copyText(randLinkUrl(a.closest('.rl-row'))); toast(ok ? 'Link copied' : "Couldn't copy the link", ok ? undefined : 'error'); break; }
+    case 'rl-open': window.open(randLinkUrl(a.closest('.rl-row')), '_blank', 'noopener'); break;
     case 'clear-search': closeSearch(true); $('#search').focus(); break;
     case 'search-hist-clear': searchHistory = []; LS.set('ngg_search_hist', []); closeSearch(); break;
     case 'close-banner': $('#announcement-banner').classList.remove('visible'); LS.set('ngg_banner_closed', ANNOUNCEMENT_MESSAGE); break;
