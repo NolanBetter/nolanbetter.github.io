@@ -805,7 +805,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.14.0</span>
+    <span id="sidebar-version">v1.14.1</span>
   </div>
 </nav>
 
@@ -1119,7 +1119,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.14.0</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.14.1</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1249,7 +1249,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.14.0';
+const VERSION = '1.14.1';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1323,6 +1323,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.14.1', date: '12/17/26', entries: ['Subway Surfers and 17 other Unity games no longer stop at Loading 0% on phones and tablets', 'Retro Bowl College works again, and loads from NGG itself'] },
   { version: '1.14.0', date: '12/17/26', entries: ['The game rows on Home slide by slowly, taking turns left and right. Point at a row to stop it, or turn this off in Settings, under Appearance'] },
   { version: '1.13.0', date: '12/16/26', entries: ['Play counts are all time now, on tiles, in the game window and in Most played. Hover a count for the last 7 days', 'Make your own link names are random phrases like brave-teal-otter. Everyone sees the links people make under Our links, and each person can make 5 a week on each domain', 'Our links and Websites show a dot for each link: green opens on your network, red is blocked or down, and yellow (NGG sites only) opens to an error page', 'The Discord message moved from the banner into the bell'] },
   { version: '1.12.0', date: '12/16/26', entries: ['Notifications: a bell next to the time lists news like new links, new games and updates. A red number means something important', 'Three new NGG domains: heavenssmp.net, walkingdown.shop and open2play.online. Our links makes a random link on each, and shows which ones open on your network'] },
@@ -4959,6 +4960,8 @@ function focusGameSoon(f) {
 // After a mouse click on a header button that opened nothing (a star, Favorite, Fullscreen), hand the keyboard back
 // to the game, so Space and Enter don't press that button again. Keyboard users keep their place in the header.
 $('#gm-head').addEventListener('click', e => { if (e.detail > 0 && e.target.closest('button')) setTimeout(() => focusGame(null, true), 0); });
+// Some Unity games (Poki builds) call this on the page around them when they can't run here
+window.showUnitywebNoSupport = () => { if ($('#game-modal').classList.contains('open')) toast("This game couldn't start on this device. Try reloading it, or pick another game.", 'error'); };
 function hookFrameKeys(f) {
   try { const w = f.contentWindow; if (!w || w.__nggHooked) return; w.__nggHooked = true; w.addEventListener('keydown', e => { if (checkPanicKey(e)) return; if (e.key === 'F11') return; }, true); } catch (e) { /* cross-origin */ }
 }
