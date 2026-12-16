@@ -214,6 +214,14 @@ h2.sec .more:hover{color:var(--text)}
 .home-grid>div{min-width:0}
 .shelf{margin-bottom:34px}
 .shelf-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(148px,1fr);gap:16px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+/* moving rows on Home: the games slide by slowly, alternating left and right; hovering a row stops it */
+.shelf-row.mq{display:block;overflow:hidden;padding:4px 0 8px;margin:-4px 0 -2px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
+.mq-track{display:flex;width:max-content;animation:mq-slide var(--mq-dur,60s) linear infinite;animation-delay:var(--mq-delay,0s)}
+.shelf-row.mq-right .mq-track{animation-direction:reverse}
+.mq-set{display:flex;gap:16px;padding-right:16px}
+.mq-set>.card{width:156px;flex:none}
+.shelf-row.mq:hover .mq-track,.shelf-row.mq:focus-within .mq-track,.shelf-row.mq.held .mq-track{animation-play-state:paused}
+@keyframes mq-slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .empty-line{color:var(--text-dim);font-size:14px;padding:18px 0}
 #changelog .cl{padding:0 0 18px;margin-bottom:18px;border-bottom:1px solid var(--border)}
 #changelog .cl:last-child{border:0}
@@ -797,7 +805,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.13.0</span>
+    <span id="sidebar-version">v1.14.0</span>
   </div>
 </nav>
 
@@ -1029,6 +1037,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
         <div class="row stack"><div class="lbl"><b>Theme</b></div><div class="swatches" id="theme-grid"></div></div>
         <div class="row"><div class="lbl"><b>Holiday themes</b><span>Switch to a special theme on holidays. You can turn it off for the day from the home page.</span></div><label class="switch"><input type="checkbox" id="seasonal-toggle"><span></span></label></div>
         <div class="row stack"><div class="lbl"><b>Background</b></div><div class="chips" id="bg-grid" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
+        <div class="row"><div class="lbl"><b>Moving game rows</b><span>The rows of games on Home slide by slowly. Point at a row to stop it. Off when Performance mode is on or your device asks for less motion.</span></div><label class="switch"><input type="checkbox" id="marquee-toggle"><span></span></label></div>
         <div class="row"><div class="lbl"><b>Click effects</b><span>A small burst wherever you click.</span></div><label class="switch"><input type="checkbox" id="click-effects-toggle"><span></span></label></div>
         <div class="row stack"><div class="chips" id="click-effect-grid" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
         <div class="row stack"><div class="lbl"><b>Custom CSS</b><span>Restyle anything. Variables like <code>--accent</code>, <code>--bg</code> and <code>--text</code> change the whole theme. It applies and saves as you type.</span></div>
@@ -1110,7 +1119,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.13.0</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.14.0</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1240,7 +1249,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.13.0';
+const VERSION = '1.14.0';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1314,6 +1323,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.14.0', date: '12/17/26', entries: ['The game rows on Home slide by slowly, taking turns left and right. Point at a row to stop it, or turn this off in Settings, under Appearance'] },
   { version: '1.13.0', date: '12/16/26', entries: ['Play counts are all time now, on tiles, in the game window and in Most played. Hover a count for the last 7 days', 'Make your own link names are random phrases like brave-teal-otter. Everyone sees the links people make under Our links, and each person can make 5 a week on each domain', 'Our links and Websites show a dot for each link: green opens on your network, red is blocked or down, and yellow (NGG sites only) opens to an error page', 'The Discord message moved from the banner into the bell'] },
   { version: '1.12.0', date: '12/16/26', entries: ['Notifications: a bell next to the time lists news like new links, new games and updates. A red number means something important', 'Three new NGG domains: heavenssmp.net, walkingdown.shop and open2play.online. Our links makes a random link on each, and shows which ones open on your network'] },
   { version: '1.11.0', date: '12/15/26', entries: ['New NGG original: Breach Arena, a multiplayer arena shooter, now part of the site', 'Retro Bowl works again, and loads from NGG itself', 'Games get your keyboard as soon as they load, so you no longer have to press Tab or click first', 'In fullscreen the top bar slides out of the way. Move your mouse to the top edge to bring it back, or turn this off in Settings', 'More Minecraft parkour videos while games load. Pick Minecraft, Subway Surfers or both in Settings, and keep the video open while you play if you like'] },
@@ -4505,6 +4515,7 @@ function navigate(page, save = true) {
   if (page === 'offline') renderOffline();
   if (page === 'collections') showAllCollections();
   if (page === 'ourlinks') { MadeLinks.loadShared(); renderLinkRows(); }
+  if (page === 'home') Marquee.apply(); // rows on a hidden page have no width, so they start when Home shows
   if (page === 'ourlinks' || page === 'websites') LinkCheck.paint($('#page-' + page));
 }
 function applyTabOrder() {
@@ -4633,6 +4644,61 @@ function watchGridEnd() {
 }
 function buildGames() { renderGames(); renderShelves(); renderFavorites(); }
 function renderLinks(id, list, prefix, check) { const el = $('#' + id); if (!el) return; el.innerHTML = list.map(x => linkHTML(x, prefix, check)).join(''); if (check) LinkCheck.paint(el); }
+/* ---------- moving game rows on Home, like Modrinth's front page ----------
+   Each row's games are shown twice, side by side, and slide by half that width, so the loop has no seam.
+   Rows take turns going left and right. A row only moves when its games don't all fit. Pointing at a row,
+   touching it or tabbing into it stops it; tabbing in also puts it back to an ordinary row for the keyboard. */
+const Marquee = {
+  SPEED: 24, // pixels a second, a bit slower than Modrinth's
+  started: {}, // when each row started, so a row that's drawn again carries on where it was
+  wanted() { return bool('ngg_marquee', true); },
+  on() { return this.wanted() && !isPerfMode && !matchMedia('(prefers-reduced-motion: reduce)').matches; },
+  apply() { let n = 0; for (const row of $$('#page-home .shelf-row')) if (this.setup(row, n % 2 === 1)) n++; },
+  setup(row, right) {
+    this.undo(row);
+    if (!this.on() || row.dataset.mqOff || !row.children.length || !row.clientWidth) return false;
+    const set = document.createElement('div'); set.className = 'mq-set';
+    set.append(...row.children);
+    const track = document.createElement('div'); track.className = 'mq-track'; track.append(set);
+    row.append(track); row.classList.add('mq');
+    const w = set.getBoundingClientRect().width;
+    if (w - 16 <= row.clientWidth) { this.undo(row); return false; } // they all fit: no need to move
+    const copy = set.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true'); copy.inert = true;
+    copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    track.append(copy);
+    const dur = w / this.SPEED, t0 = this.started[row.id] || (this.started[row.id] = performance.now());
+    track.style.setProperty('--mq-dur', dur.toFixed(2) + 's');
+    track.style.setProperty('--mq-delay', (-(((performance.now() - t0) / 1000) % dur)).toFixed(2) + 's');
+    row.classList.toggle('mq-right', right);
+    return true;
+  },
+  undo(row) {
+    row.classList.remove('mq', 'mq-right', 'held');
+    const track = row.querySelector(':scope > .mq-track'); if (!track) return;
+    const set = track.querySelector('.mq-set'); if (set) row.append(...set.children);
+    track.remove();
+  }
+};
+// Touching a row stops it for a moment
+document.addEventListener('touchstart', e => { const r = e.target.closest && e.target.closest('.shelf-row.mq'); if (r) { r.classList.add('held'); clearTimeout(r.mqTimer); } }, { passive: true });
+document.addEventListener('touchend', e => { const r = e.target.closest && e.target.closest('.shelf-row.mq'); if (r) r.mqTimer = setTimeout(() => r.classList.remove('held'), 2500); }, { passive: true });
+// The keyboard gets an ordinary row; it starts moving again once focus leaves it
+document.addEventListener('focusin', e => {
+  const r = e.target.closest && e.target.closest('.shelf-row.mq');
+  if (r && e.target.matches(':focus-visible')) {
+    r.dataset.mqOff = '1'; Marquee.moving = true; // moving the tiles can make the browser drop focus for a moment
+    Marquee.undo(r); e.target.focus({ preventScroll: true }); Marquee.moving = false;
+  }
+});
+document.addEventListener('focusout', e => {
+  const r = !Marquee.moving && e.target.closest && e.target.closest('.shelf-row');
+  if (r && r.dataset.mqOff && !r.contains(e.relatedTarget)) setTimeout(() => { if (!r.contains(document.activeElement)) { delete r.dataset.mqOff; Marquee.apply(); } }, 0);
+});
+let mqResize = 0;
+window.addEventListener('resize', () => { clearTimeout(mqResize); mqResize = setTimeout(() => { if (currentPage === 'home') Marquee.apply(); }, 250); });
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => Marquee.apply());
+
 function renderShelves() {
   const recent = recentlyPlayed.map(r => findPlayable(r.href)).filter(Boolean).slice(0, 10);
   $('#recently-list').innerHTML = recent.map(cardHTML).join('');
@@ -4641,6 +4707,7 @@ function renderShelves() {
   const orig = BASE_GAMES.filter(g => g.orig);
   $('#originals-grid').innerHTML = orig.map(cardHTML).join('');
   renderCommunityShelves();
+  Marquee.apply();
 }
 function renderEagler() {
   renderLinks('eaglercraft-grid', EAGLER_LOCAL, 'link:');
@@ -5345,7 +5412,7 @@ function buildSettingsUI() {
 function loadSettings() {
   const v = LS.str('ngg_inactivity', '120000'); $('#inactivity-select').value = ['30000', '60000', '120000', '180000', '300000', 'off'].includes(v) ? v : '120000';
   $('#perf-toggle').checked = isPerfMode; $('#auto-perf-toggle').checked = autoPerfEnabled; $('#tab-perf-toggle').checked = tabPerfEnabled;
-  $('#click-effects-toggle').checked = clickEffectsEnabled; $('#seasonal-toggle').checked = seasonalEnabled; $('#confirm-leave-toggle').checked = confirmLeave; $('#load-video-toggle').checked = LoadVideo.on(); $('#load-video-keep-toggle').checked = LoadVideo.keep(); $('#load-video-kind').value = LoadVideo.kind(); $$('.lv-more').forEach(r => r.hidden = !LoadVideo.on()); $('#fs-autohide-toggle').checked = FsBar.on();
+  $('#click-effects-toggle').checked = clickEffectsEnabled; $('#seasonal-toggle').checked = seasonalEnabled; $('#confirm-leave-toggle').checked = confirmLeave; $('#load-video-toggle').checked = LoadVideo.on(); $('#marquee-toggle').checked = Marquee.wanted(); $('#load-video-keep-toggle').checked = LoadVideo.keep(); $('#load-video-kind').value = LoadVideo.kind(); $$('.lv-more').forEach(r => r.hidden = !LoadVideo.on()); $('#fs-autohide-toggle').checked = FsBar.on();
   $$('#bg-grid .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.bg === currentBg));
   $$('#click-effect-grid .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.ce === clickEffectStyle));
   $$('#theme-grid .swatch').forEach(s => s.setAttribute('aria-pressed', s.dataset.theme === currentTheme));
@@ -5450,7 +5517,7 @@ function startBg(type) {
 /* =====================================================================
    PERFORMANCE, CLICK EFFECTS, SOUND
    ===================================================================== */
-function applyPerfMode(on) { isPerfMode = on; LS.set('ngg_perf', on); document.body.classList.toggle('perf-mode', on); $('#perf-toggle').checked = on; if (on) stopBg(); else startBg(bgNow()); }
+function applyPerfMode(on) { isPerfMode = on; LS.set('ngg_perf', on); document.body.classList.toggle('perf-mode', on); $('#perf-toggle').checked = on; if (on) stopBg(); else startBg(bgNow()); Marquee.apply(); }
 let fps = { n: 0, t: 0, slow: 0, ready: false };
 function monitorFPS(now) {
   if (!fps.ready) { fps.t = now; } else { fps.n++; if (now - fps.t >= 2000) { const v = fps.n / ((now - fps.t) / 1000); fps.n = 0; fps.t = now; if (autoPerfEnabled && !isPerfMode && !document.hidden && !$('#game-modal').classList.contains('open') && v < 20) { if (++fps.slow >= 2) { applyPerfMode(true); toast('The page was running slowly, so performance mode is on. Turn it off in Settings.'); } } else fps.slow = 0; } }
@@ -5666,7 +5733,7 @@ const Saves = {
    EXPORT / IMPORT / SYNC
    ===================================================================== */
 async function exportData() {
-  const data = { version: VERSION, exported: new Date().toISOString(), loadVideo: LoadVideo.on(), loadVideoKeep: LoadVideo.keep(), loadVideoKind: LoadVideo.kind(), fsAutohide: FsBar.on(), secrets: secretsFound, retro: bool('ngg_egg_retro', false), favorites, ratings, recentlyPlayed, searchHistory, notes: gameNotes, collections, icons: customIcons, theme: currentTheme, bg: currentBg, inactivity: LS.str('ngg_inactivity', '120000'), perf: isPerfMode, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, autoPerf: autoPerfEnabled, tabPerf: tabPerfEnabled, tabOrder, widgetSettings, customCSS, openBehavior, gridDensity, sound: soundEnabled, soundVolume: Math.round(soundVolume * 100), panic: { enabled: panicEnabled, key: panicKey, url: panicURL }, seasonal: seasonalEnabled, confirmLeave };
+  const data = { version: VERSION, exported: new Date().toISOString(), loadVideo: LoadVideo.on(), loadVideoKeep: LoadVideo.keep(), loadVideoKind: LoadVideo.kind(), fsAutohide: FsBar.on(), marquee: Marquee.wanted(), secrets: secretsFound, retro: bool('ngg_egg_retro', false), favorites, ratings, recentlyPlayed, searchHistory, notes: gameNotes, collections, icons: customIcons, theme: currentTheme, bg: currentBg, inactivity: LS.str('ngg_inactivity', '120000'), perf: isPerfMode, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, autoPerf: autoPerfEnabled, tabPerf: tabPerfEnabled, tabOrder, widgetSettings, customCSS, openBehavior, gridDensity, sound: soundEnabled, soundVolume: Math.round(soundVolume * 100), panic: { enabled: panicEnabled, key: panicKey, url: panicURL }, seasonal: seasonalEnabled, confirmLeave };
   let saves = null;
   try { saves = await Saves.collect(); } catch (e) {}
   // settings stay readable; the saves go on one line, since they can be large
@@ -5704,6 +5771,7 @@ function applyImported(d) {
   if (d.loadVideoKeep !== undefined) LS.set('ngg_load_video_keep', !!d.loadVideoKeep);
   if (['both', 'subway', 'minecraft'].includes(d.loadVideoKind)) LS.set('ngg_load_video_kind', d.loadVideoKind);
   if (d.fsAutohide !== undefined) LS.set('ngg_fs_autohide', !!d.fsAutohide);
+  if (d.marquee !== undefined) LS.set('ngg_marquee', !!d.marquee);
   if (d.confirmLeave !== undefined) { confirmLeave = !!d.confirmLeave; LS.set('ngg_confirm_leave', confirmLeave); }
   if (d.theme) applyTheme(d.theme, true);
   if (d.bg) setBgEffect(d.bg);
@@ -6321,6 +6389,7 @@ function renderCommunityShelves() {
   const most = games.filter(g => Comm.plays(cloudKey(g))).sort((a, b) => Comm.plays(cloudKey(b)) - Comm.plays(cloudKey(a)) || byName(a, b)).slice(0, 12);
   $('#top-grid').innerHTML = top.map(cardHTML).join(''); ts.hidden = !top.length;
   $('#played-grid').innerHTML = most.map(cardHTML).join(''); ps.hidden = !most.length;
+  Marquee.apply();
 }
 
 /* ---------- game window: everyone's rating and the bug button ---------- */
@@ -6821,6 +6890,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'load-video-keep-toggle') LS.set('ngg_load_video_keep', t.checked);
   else if (t.id === 'load-video-kind') LS.set('ngg_load_video_kind', t.value);
   else if (t.id === 'fs-autohide-toggle') { LS.set('ngg_fs_autohide', t.checked); FsBar.apply(); }
+  else if (t.id === 'marquee-toggle') { LS.set('ngg_marquee', t.checked); Marquee.apply(); }
   else if (t.id === 'seasonal-toggle') { seasonalEnabled = t.checked; LS.set('ngg_seasonal', seasonalEnabled); applySeason(); }
   else if (t.id === 'inactivity-select') { LS.set('ngg_inactivity', t.value); resetInactivity(); }
   else if (t.id === 'sound-toggle') { soundEnabled = t.checked; LS.set('ngg_sound', soundEnabled); }
@@ -6866,7 +6936,7 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'f' || e.key === 'F') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && $('#game-modal').classList.contains('open') && !$('.dialog.open')) { e.preventDefault(); toggleModalFullscreen(); return; }
   // Arrow keys move between tiles
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && e.target.matches('.card .play')) {
-    const grid = e.target.closest('.grid, .shelf-row'); const plays = $$('.card .play', grid); const i = plays.indexOf(e.target); if (i < 0) return;
+    const grid = e.target.closest('.grid, .shelf-row'); const plays = $$('.card .play', grid).filter(b => !b.closest('[inert]')); const i = plays.indexOf(e.target); if (i < 0) return;
     let j = i; const tops = plays.map(p => p.getBoundingClientRect()); const row = tops.filter(r => Math.abs(r.top - tops[0].top) < 5).length || 1;
     if (e.key === 'ArrowRight') j = i + 1; else if (e.key === 'ArrowLeft') j = i - 1; else if (e.key === 'ArrowDown') j = i + row; else j = i - row;
     if (plays[j]) { e.preventDefault(); plays[j].focus(); plays[j].scrollIntoView({ block: 'nearest' }); }
