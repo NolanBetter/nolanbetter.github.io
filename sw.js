@@ -5,7 +5,7 @@
    3. Still routes Scramjet proxy traffic for the v1.8.3 build, like before.
    4. Loads game files from somewhere else when jsDelivr is blocked or fails (see "jsDelivr fallback").
 */
-const SHELL_CACHE = 'ngg-shell-v1.12.0';
+const SHELL_CACHE = 'ngg-shell-v1.13.0';
 const ASSET_CACHE = 'ngg-assets-v1';
 const GAME_CACHE = 'ngg-g:';            // one cache per saved game, e.g. "ngg-g:games/Slope.html"
 const ASSET_LIMIT = 250;                // cover images and similar
@@ -216,6 +216,8 @@ self.addEventListener('fetch', event => {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   // The shared ratings, plays and visits (Firebase) always go straight to the network
   if (/(^|\.)(firebaseio\.com|firebasedatabase\.app)$|^(identitytoolkit|securetoken)\.googleapis\.com$/.test(url.hostname)) return;
+  // "Does this link open here?" checks must reach the network, never a saved copy
+  if (url.searchParams.has('ngg-check')) return;
   // The gameplay video shown while a game loads comes straight from YouTube
   if (/(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com)$/.test(url.hostname)) return;
   // Emulators ask for a file's size with HEAD before downloading it

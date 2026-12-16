@@ -284,7 +284,7 @@ h2.sec .more:hover{color:var(--text)}
 .cr i{font-style:normal}
 .cr svg.i{width:11px;height:11px;align-self:center;stroke-width:2.2}
 .cr.cp svg.i{width:9px;height:9px;fill:currentColor;stroke:none}
-/* plays this week (or bug reports, in that view) sit on the cover's bottom-left corner, like a view count */
+/* all-time plays (or bug reports, in that view) sit on the cover's bottom-left corner, like a view count */
 .card>.cr{position:absolute;left:8px;top:calc(100cqw - 30px);margin:0;padding:2px 8px 2px 7px;border-radius:999px;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:18px;color:#fff;background:color-mix(in oklab,#000,transparent 35%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .card>.cr:hover,.card>.cr:focus-visible{background:color-mix(in oklab,#000,transparent 15%);color:#fff}
 .card>.cr.cb.warn{color:var(--warn)}
@@ -440,13 +440,36 @@ body.bulk-mode .card .badges{display:none}
 .rand-link{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;padding:16px 18px;margin-bottom:22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md)}
 .rand-link .rl-text{flex:1 1 100%;min-width:0}
 .rl-rows{display:flex;flex-direction:column;gap:10px;width:100%}
-.rl-status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-dim);min-width:9.5em}
-.rl-status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--border-strong);flex:none}
-.rl-status.ok{color:var(--text-muted)}.rl-status.ok::before{background:var(--ok)}
-.rl-status.bad::before{background:var(--danger)}
+.rl-note{font-size:12.5px;color:var(--text-dim);min-width:11em}
+.rl-url span,.ml-url span{color:var(--text-dim)}
+.rl-url.empty{font-family:inherit;color:var(--text-dim)}
+/* does a link open on this network? green opens, yellow answers with an error page, red nothing answers */
+.st-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--border-strong);flex:none;box-shadow:0 0 0 2px var(--bg2)}
+.st-dot[data-st="ok"]{background:var(--ok)}
+.st-dot[data-st="warn"]{background:var(--warn)}
+.st-dot[data-st="bad"]{background:var(--danger)}
+.st-dot[data-st=""]{animation:st-pulse 1.2s ease-in-out infinite}
+@keyframes st-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.st-dot[data-st=""]{animation:none}}
+.link>.st-dot{position:absolute;left:37px;top:35px;z-index:2;pointer-events:none}
+.st-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--text-muted);margin:-8px 0 18px}
+.st-legend>span{display:inline-flex;align-items:center;gap:7px}
+.st-legend .st-dot{box-shadow:none}
+.made-links{margin-top:30px}
+.made-links h2.sec small{font-size:13px;font-weight:600;color:var(--text-dim);margin-left:4px}
+.ml-sub{font-size:13.5px;color:var(--text-muted);margin:-6px 0 12px}
+.ml-sub:empty{display:none}
+.ml-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:2px 14px}
+.ml-item{display:flex;align-items:center;gap:10px;padding:6px 4px 6px 10px;border-radius:var(--r-md);min-width:0}
+.ml-item:hover{background:var(--surface)}
+.ml-url{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;color:var(--text);text-decoration:none;overflow-wrap:anywhere}
+.ml-url:hover{text-decoration:underline}
+.ml-meta{font-size:12px;color:var(--text-dim);white-space:nowrap}
+.ml-meta b{color:var(--accent-text);font-weight:650}
+.ml-empty{color:var(--text-dim);font-size:13.5px;padding:6px 0}
 .rand-link h2.sec{margin-bottom:4px}
 .rand-link p{font-size:13.5px;color:var(--text-muted)}
-.rl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rl-row{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
 .rl-url{flex:1 1 300px;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);user-select:all;overflow-wrap:anywhere}
 #gm-body{position:relative;flex:1;background:#000;container-type:size}
 /* the video that slides out while a game loads */
@@ -774,7 +797,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.12.0</span>
+    <span id="sidebar-version">v1.13.0</span>
   </div>
 </nav>
 
@@ -782,7 +805,6 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
 <!-- HOME -->
 <section id="page-home" class="page" aria-label="Home">
-  <div class="notice" id="announcement-banner"><span id="announcement-text"></span><button class="btn ghost sm icon" data-action="close-banner" aria-label="Dismiss"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="notice" id="seasonal-banner"><span id="seasonal-text"></span><button class="btn sm" data-action="season-off">Use my theme</button></div>
   <div class="notice" id="file-banner"><span>You're using the offline file. Games marked “saved” play without internet. Everything else opens from nolangraysongames.com when you're online.</span></div>
   <div id="hero">
@@ -813,7 +835,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
         <div class="shelf-row" id="top-grid"></div>
       </div>
       <div class="shelf" id="played-shelf" hidden>
-        <h2 class="sec">Most played this week <a href="#" class="more" data-action="sort-games" data-sort="played">See more</a></h2>
+        <h2 class="sec">Most played <a href="#" class="more" data-action="sort-games" data-sort="played">See more</a></h2>
         <div class="shelf-row" id="played-grid"></div>
       </div>
       <div class="shelf">
@@ -863,7 +885,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
     <select class="select" id="games-sort" aria-label="Sort">
       <option value="alpha">A to Z</option>
       <option value="top" data-cloud>Top rated</option>
-      <option value="played" data-cloud>Most played this week</option>
+      <option value="played" data-cloud>Most played</option>
       <option value="bugs" data-cloud>Most bug reports</option>
       <option value="rating">My ratings</option>
       <option value="recent">Recently played</option>
@@ -893,6 +915,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 <!-- LINK PAGES -->
 <section id="page-websites" class="page" aria-label="Websites">
   <div class="page-head"><h1>Websites <small id="websites-count"></small></h1><p>Other game sites and tools. Crossed-out names are blocked on most school networks right now.</p></div>
+  <div class="st-legend" aria-label="What the dots mean"><span><span class="st-dot" data-st="ok"></span>Opens on your network</span><span><span class="st-dot" data-st="bad"></span>Blocked here, or down</span></div>
   <div class="links" id="websites-grid"></div>
 </section>
 <section id="page-eaglercraft" class="page" aria-label="Eaglercraft">
@@ -903,10 +926,17 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 <section id="page-ourlinks" class="page" aria-label="Our links">
   <div class="page-head"><h1>Our links</h1><p>Official NGG mirrors. If one is blocked, try the next.</p></div>
   <div class="rand-link">
-    <div class="rl-text"><h2 class="sec">Make your own link</h2><p>Any name in front of these domains opens NGG, so each one is a link of its own. Press New for another random one you can share. If one is blocked, try the next.</p></div>
+    <div class="rl-text"><h2 class="sec">Make your own link</h2><p>Any name in front of these domains opens NGG. Press New for a random one: it's added to Links people made, below, for everyone to use. You can make 5 a week on each domain.</p></div>
     <div class="rl-rows" id="rl-rows"></div>
   </div>
+  <div class="st-legend" aria-label="What the dots mean"><span><span class="st-dot" data-st="ok"></span>Opens on your network</span><span><span class="st-dot" data-st="warn"></span>Opens, but shows an error page</span><span><span class="st-dot" data-st="bad"></span>Blocked here, or down</span></div>
+  <h2 class="sec">Official links</h2>
   <div class="links" id="ourlinks-grid"></div>
+  <div class="made-links" id="made-links">
+    <h2 class="sec">Links people made <small id="ml-count"></small></h2>
+    <p class="ml-sub" id="ml-sub"></p>
+    <div class="ml-list" id="ml-list"></div>
+  </div>
 </section>
 <section id="page-other" class="page" aria-label="Other">
   <div class="page-head"><h1>Other</h1></div>
@@ -1080,7 +1110,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.12.0</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.13.0</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1210,7 +1240,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.12.0';
+const VERSION = '1.13.0';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1284,6 +1314,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.13.0', date: '12/16/26', entries: ['Play counts are all time now, on tiles, in the game window and in Most played. Hover a count for the last 7 days', 'Make your own link names are random phrases like brave-teal-otter. Everyone sees the links people make under Our links, and each person can make 5 a week on each domain', 'Our links and Websites show a dot for each link: green opens on your network, red is blocked or down, and yellow (NGG sites only) opens to an error page', 'The Discord message moved from the banner into the bell'] },
   { version: '1.12.0', date: '12/16/26', entries: ['Notifications: a bell next to the time lists news like new links, new games and updates. A red number means something important', 'Three new NGG domains: heavenssmp.net, walkingdown.shop and open2play.online. Our links makes a random link on each, and shows which ones open on your network'] },
   { version: '1.11.0', date: '12/15/26', entries: ['New NGG original: Breach Arena, a multiplayer arena shooter, now part of the site', 'Retro Bowl works again, and loads from NGG itself', 'Games get your keyboard as soon as they load, so you no longer have to press Tab or click first', 'In fullscreen the top bar slides out of the way. Move your mouse to the top edge to bring it back, or turn this off in Settings', 'More Minecraft parkour videos while games load. Pick Minecraft, Subway Surfers or both in Settings, and keep the video open while you play if you like'] },
   { version: '1.10.0', date: '12/15/26', entries: ['Game tiles show how many times each game was played this week. Hover the number for a day-by-day graph', 'See which games have problems: pick Bug reports on the Games page to list games with bug reports from the last 30 days, most reported first', 'If a game is still loading 5 seconds after it opens, a gameplay video slides out. It goes away when you click the game. Turn it off in Settings, under Games and links', 'On phones, games fill the game window again instead of sliding sideways when they open'] },
@@ -4101,7 +4132,6 @@ const CLICK_STYLES = [['particles', 'Particles'], ['ripple', 'Ripple'], ['both',
 const PAGES = { home: 'Home', games: 'Games', websites: 'Websites', eaglercraft: 'Eaglercraft', ourlinks: 'Our links', proxy: 'Proxy', other: 'Other', version: 'Versions', favorites: 'Favorites', collections: 'Collections', offline: 'Offline', settings: 'Settings' };
 const LOCKED_TABS = ['home', 'settings'];
 const DEFAULT_TAB_ORDER = ['games', 'websites', 'eaglercraft', 'ourlinks', 'proxy', 'other', 'version', 'favorites', 'collections', 'offline'];
-const ANNOUNCEMENT_MESSAGE = 'Join our Discord at dsc.gg/nggs';
 
 BASE_GAMES.forEach(g => { g.kind = 'game'; });
 // Games go A to Z: numbers first (in number order), then letters. Case and leading symbols are ignored.
@@ -4474,7 +4504,8 @@ function navigate(page, save = true) {
   const act = $('#sidebar .nav-item.active'); if (act && innerWidth <= 900) act.scrollIntoView({ inline: 'center', block: 'nearest' });
   if (page === 'offline') renderOffline();
   if (page === 'collections') showAllCollections();
-  if (page === 'ourlinks') checkRandLinks();
+  if (page === 'ourlinks') { MadeLinks.loadShared(); renderLinkRows(); }
+  if (page === 'ourlinks' || page === 'websites') LinkCheck.paint($('#page-' + page));
 }
 function applyTabOrder() {
   const side = $('#sidebar'), settings = side.querySelector('[data-page="settings"]');
@@ -4531,7 +4562,7 @@ function cardHTML(it) {
 <button class="fav${fav ? ' on' : ''}" aria-label="${fav ? 'Remove from favorites' : 'Add to favorites'}" aria-pressed="${fav}">${icon('star')}</button>
 <div class="card-meta"><div class="card-title" title="${esc(it.name)}">${esc(it.name)}</div><div class="card-sub"><span class="tags">${esc(tags || (it.kind === 'eagler' ? 'Eaglercraft' : 'Game'))}</span>${crHTML(it)}${starsHTML(id)}</div></div></div>`;
 }
-function linkHTML(item, prefix) {
+function linkHTML(item, prefix, check) {
   const id = prefix + item.href, fav = favorites.includes(id), local = item.kind === 'eagler';
   const href = local ? siteUrl(item.href) : item.href;
   const sub = item.desc || (local ? (item.self ? fmtBytes(item.size) + ', single file' : 'Streams its game files') : domainOf(item.href));
@@ -4544,7 +4575,8 @@ function linkHTML(item, prefix) {
   const letter = esc((item.name.match(/[A-Za-z0-9]/) || ['?'])[0].toUpperCase());
   const fi = local ? `<span class="fi">${icon('cube')}</span>` : `<span class="fi">${letter}${href.startsWith('http') ? `<img src="${esc(favicon(href))}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
   const needs = local && !Off.online && !Off.isAvailable(item);
-  return `<div class="link${needs ? ' needs-net' : ''}" data-id="${esc(id)}"><button class="open" aria-label="Open ${esc(item.name)}"></button>${fi}<div class="txt"><div class="name ${esc(item.cls || '')}">${esc(item.name)}</div><div class="dom">${esc(sub)}</div></div>${item.cls === 'blocked' ? '<span class="tag">Blocked</span>' : ''}${right}<button class="fav${fav ? ' on' : ''}" aria-label="${fav ? 'Remove from favorites' : 'Add to favorites'}" aria-pressed="${fav}">${icon('star')}</button></div>`;
+  const dot = check && /^https?:/.test(href) ? stDot(href) : '';
+  return `<div class="link${needs ? ' needs-net' : ''}" data-id="${esc(id)}"><button class="open" aria-label="Open ${esc(item.name)}"></button>${fi}${dot}<div class="txt"><div class="name ${esc(item.cls || '')}">${esc(item.name)}</div><div class="dom">${esc(sub)}</div></div>${item.cls === 'blocked' ? '<span class="tag">Blocked</span>' : ''}${right}<button class="fav${fav ? ' on' : ''}" aria-label="${fav ? 'Remove from favorites' : 'Add to favorites'}" aria-pressed="${fav}">${icon('star')}</button></div>`;
 }
 function filteredGames() {
   let list = getAllGames();
@@ -4600,7 +4632,7 @@ function watchGridEnd() {
   if (last && gamesShown < gamesList.length) gridObserver.observe(last);
 }
 function buildGames() { renderGames(); renderShelves(); renderFavorites(); }
-function renderLinks(id, list, prefix) { const el = $('#' + id); if (el) el.innerHTML = list.map(x => linkHTML(x, prefix)).join(''); }
+function renderLinks(id, list, prefix, check) { const el = $('#' + id); if (!el) return; el.innerHTML = list.map(x => linkHTML(x, prefix, check)).join(''); if (check) LinkCheck.paint(el); }
 function renderShelves() {
   const recent = recentlyPlayed.map(r => findPlayable(r.href)).filter(Boolean).slice(0, 10);
   $('#recently-list').innerHTML = recent.map(cardHTML).join('');
@@ -4633,7 +4665,7 @@ function renderStats() {
 }
 function renderAll() {
   renderGames(); renderShelves(); renderFavorites(); renderEagler();
-  renderLinks('websites-grid', WEBSITES, 'site:'); renderLinks('ourlinks-grid', OURLINKS, 'link:'); renderLinks('other-grid', OTHER, 'link:');
+  renderLinks('websites-grid', WEBSITES, 'site:', true); renderLinks('ourlinks-grid', OURLINKS, 'link:', true); renderLinks('other-grid', OTHER, 'link:');
   renderLinks('version-grid', VERSION_LIST.map(v => Object.assign({}, v, { href: officialUrl(v.href) })), 'link:');
   renderStats(); renderCollectionsPage();
 }
@@ -5858,7 +5890,6 @@ function openAboutBlank() {
 function openBlob() { window.open(URL.createObjectURL(new Blob(['<!DOCTYPE html>' + document.documentElement.outerHTML], { type: 'text/html' })), '_blank'); }
 const OFFICIAL_DOMAINS = ['funnysmp.org', 'heavenssmp.net', 'walkingdown.shop', 'open2play.online']; // these and every subdomain under them count as official
 function checkOfficialSite() { if (!IS_HTTP) return; const h = location.hostname; if (!OFFICIAL.includes(h) && !OFFICIAL_DOMAINS.some(d => h === d || h.endsWith('.' + d))) toast('This is an unofficial copy. The real site is nolangraysongames.com', 'error'); }
-function initAnnouncement() { if (!ANNOUNCEMENT_MESSAGE || LS.str('ngg_banner_closed', '') === ANNOUNCEMENT_MESSAGE) return; $('#announcement-text').textContent = ANNOUNCEMENT_MESSAGE; $('#announcement-banner').classList.add('visible'); }
 function openRandomGame() { const list = getAllGames().filter(g => Off.canPlay(g)); if (!list.length) { toast('No games can open right now', 'error'); return; } const g = list[Math.floor(Math.random() * list.length)]; playSound('pop'); openGame(g); }
 
 /* =====================================================================
@@ -5932,6 +5963,7 @@ const Cloud = (() => {
     INC: n => ({ '.sv': { increment: n } }), NOW: { '.sv': 'timestamp' },
     uid: () => session && session.uid,
     signedIn: () => !!(session && session.refresh),
+    now: () => Date.now() + skew, // the database's clock
     day: (o = 0) => Math.floor((Date.now() + skew) / 864e5) + o, // days since 1970 in UTC, by the database's clock
     setSkew(ms) { skew = Math.round(ms); LS.set('ngg_cloud_skew', String(skew)); }
   };
@@ -5949,12 +5981,13 @@ const bugLevel = n => n > 30 ? 'bad' : n > 5 ? 'warn' : '';
 const BUG_LEVEL_TEXT = { warn: 'Some people are having problems with this game', bad: 'Lots of people are having problems with this game' };
 const BUG_TYPES = [['l', "Won't load"], ['c', 'Crashes or freezes'], ['s', 'No sound'], ['k', "Controls don't work"], ['o', 'Something else']];
 const Comm = {
-  r: {}, p: {}, pd: {}, rAt: 0, pAt: 0, mean: 3.5, bugs: new Map(), bugLoads: {}, bt: {}, btAt: 0, btLoad: null,
+  r: {}, p: {}, pd: {}, rAt: 0, pAt: 0, ptLive: false, ptStart: null, mean: 3.5, bugs: new Map(), bugLoads: {}, bt: {}, btAt: 0, btLoad: null,
   load() {
     const s = LS.get('ngg_cloud_stats', null) || {};
-    this.r = s.r || {}; this.p = s.p || {}; this.pd = s.pd || {}; this.rAt = s.rAt || 0; this.pAt = s.pAt || 0; this.calcMean();
+    this.r = s.r || {}; this.p = s.p || {}; this.pd = s.pd || {}; this.rAt = s.rAt || 0; this.pAt = s.pAt || 0;
+    this.ptLive = !!s.ptLive; this.ptStart = s.ptStart == null ? null : s.ptStart; this.calcMean();
   },
-  save() { LS.set('ngg_cloud_stats', { r: this.r, p: this.p, pd: this.pd, rAt: this.rAt, pAt: this.pAt }); },
+  save() { LS.set('ngg_cloud_stats', { r: this.r, p: this.p, pd: this.pd, rAt: this.rAt, pAt: this.pAt, ptLive: this.ptLive, ptStart: this.ptStart }); },
   // The average star across every rating on the site (3.5 until there are 20 ratings)
   calcMean() {
     let n = 0, sum = 0;
@@ -5976,25 +6009,58 @@ const Comm = {
     if (from) r['s' + from] = Math.max(0, (+r['s' + from] || 0) - 1);
     if (to) r['s' + to] = (+r['s' + to] || 0) + 1;
   },
-  // Everyone's ratings (every 10 minutes at most) and plays for the last 7 days (every 30 minutes)
+  // Plays, all time. The database keeps a total per game (pt) from the day after totals began (ptStart); that
+  // day and the days before it are kept for good and added on. Until the database's rules have totals, every day it still
+  // keeps adds up to all time instead (it keeps a month, and plays only started counting on 12/13/26).
+  // Also the last 7 days, for the graph.
+  async loadPlays() {
+    const T = Cloud.day();
+    let pt = null, start = null;
+    try { [pt, start] = await Promise.all([Cloud.get('pt'), Cloud.get('ptStart')]); this.ptLive = true; } catch (e) { this.ptLive = false; }
+    if (this.ptLive && start == null) start = await this.startTotals();
+    const totals = this.ptLive && start != null;
+    this.ptStart = totals ? start : null;
+    const q = totals ? 'orderBy=' + encodeURIComponent('"$key"') + '&startAt=' + encodeURIComponent('"d' + (T - 6) + '"') : '';
+    const days = await Cloud.get('p', q), p = {}, pd = {};
+    for (const day in days || {}) {
+      const i = 6 - (T - parseInt(day.slice(1), 10)); // 0 is six days ago, 6 is today
+      for (const k in days[day] || {}) {
+        const c = Math.max(0, +days[day][k] || 0);
+        if (!totals) p[k] = (p[k] || 0) + c;
+        if (i >= 0 && i <= 6) (pd[k] || (pd[k] = [0, 0, 0, 0, 0, 0, 0]))[i] += c;
+      }
+    }
+    if (totals) {
+      const before = await this.beforeTotals(start);
+      for (const k in before) p[k] = before[k];
+      for (const k in pt || {}) p[k] = (p[k] || 0) + Math.max(0, +pt[k] || 0);
+    }
+    this.p = p; this.pd = pd; this.pAt = Date.now();
+  },
+  // The first visitor after the rules change marks today as the day totals began
+  async startTotals() {
+    try {
+      await Cloud.token();
+      for (const d of [Cloud.day(), Cloud.day(-1), Cloud.day(1)]) if (await Cloud.patch({ ptStart: d })) return d; // the database's day decides
+    } catch (e) {}
+    try { return await Cloud.get('ptStart'); } catch (e) { return null; }
+  },
+  // Plays from the day totals began and the days before. Once that day is over they never change, so they're
+  // added up once and kept here.
+  async beforeTotals(start) {
+    const c = LS.get('ngg_plays_before', null);
+    if (c && c.start === start && c.sums) return c.sums;
+    const days = await Cloud.get('p', 'orderBy=' + encodeURIComponent('"$key"') + '&endAt=' + encodeURIComponent('"d' + start + '"')), sums = {};
+    for (const day in days || {}) for (const k in days[day] || {}) sums[k] = (sums[k] || 0) + Math.max(0, +days[day][k] || 0);
+    if (start < Cloud.day()) LS.set('ngg_plays_before', { start, sums });
+    return sums;
+  },
+  // Everyone's ratings (every 10 minutes at most) and plays (every 30 minutes)
   async refresh(force) {
     if (!Cloud.on || !Off.online) return;
     const t = Date.now(), first = !this.rAt && !this.pAt, jobs = [];
     if (force || t - this.rAt > 10 * 6e4) jobs.push(Cloud.get('r').then(d => { this.r = d && typeof d === 'object' ? d : {}; this.rAt = Date.now(); this.calcMean(); }));
-    if (force || t - this.pAt > 30 * 6e4) {
-      const q = 'orderBy=' + encodeURIComponent('"$key"') + '&startAt=' + encodeURIComponent('"d' + Cloud.day(-6) + '"');
-      jobs.push(Cloud.get('p', q).then(d => {
-        const p = {}, pd = {}, T = Cloud.day();
-        for (const day in d || {}) {
-          const i = 6 - (T - parseInt(day.slice(1), 10)); // 0 is six days ago, 6 is today
-          for (const k in d[day] || {}) {
-            const c = Math.max(0, +d[day][k] || 0); p[k] = (p[k] || 0) + c;
-            if (i >= 0 && i <= 6) (pd[k] || (pd[k] = [0, 0, 0, 0, 0, 0, 0]))[i] += c;
-          }
-        }
-        this.p = p; this.pd = pd; this.pAt = Date.now();
-      }));
-    }
+    if (force || t - this.pAt > 30 * 6e4) jobs.push(this.loadPlays());
     if (!jobs.length) return;
     const res = await Promise.allSettled(jobs);
     if (res.some(x => x.status === 'fulfilled')) { this.save(); paintCommunity(first); }
@@ -6024,9 +6090,9 @@ function crHTML(it) {
   const i = Comm.info(k);
   return `<button type="button" class="cr${i ? '' : ' none'}" data-pop="r" data-k="${esc(k)}" aria-label="${crLabel(i)}">${crInner(i)}</button>`;
 }
-// Plays this week, on tiles and in the game window. In the bug reports view, tiles show reports instead.
+// All-time plays, on tiles and in the game window. In the bug reports view, tiles show reports instead.
 function cpInner(n) { return `<svg class="i" aria-hidden="true"><use href="#i-play"/></svg><i>${fmtCount(n)}</i>`; }
-function cpLabel(n) { return n ? `Played ${n.toLocaleString()} ${n === 1 ? 'time' : 'times'} this week` : 'Not played this week'; }
+function cpLabel(n) { return n ? `Played ${n.toLocaleString()} ${n === 1 ? 'time' : 'times'}` : 'Not played yet'; }
 function statHTML(it) {
   const k = Cloud.on && cloudKey(it); if (!k) return '';
   if (cardBugs) {
@@ -6043,14 +6109,16 @@ function playPopHTML(k) {
     // a bar with a rounded top, square at the baseline, and a full-height target for its tooltip
     return `<g><title>${when}: ${c.toLocaleString()} ${c === 1 ? 'play' : 'plays'}</title><rect x="${x.toFixed(1)}" y="0" width="${W.toFixed(1)}" height="${H}" fill="transparent"/>${c ? `<path d="M${(x + 6).toFixed(1)} ${H}V${(H - h + 4).toFixed(1)}q0-4 4-4h${(W - 20).toFixed(1)}q4 0 4 4V${H}z"/>` : ''}</g>`;
   }).join('');
-  return `<div class="pop-big"><b>${n.toLocaleString()}</b> <span>${n === 1 ? 'play' : 'plays'} this week</span></div>
+  const wk = d.reduce((a, b) => a + b, 0);
+  return `<div class="pop-big"><b>${n.toLocaleString()}</b> <span>${n === 1 ? 'play' : 'plays'}</span></div>
+<div class="pop-sub">${wk ? `${wk.toLocaleString()} in the last 7 days` : 'None in the last 7 days'}</div>
 <svg class="pop-graph" viewBox="0 0 240 ${H + 1}" role="img" aria-label="Plays per day, last 7 days">${bars}<path class="base" d="M0 ${H + .5}H240"/></svg>
 <div class="pop-axis"><span>6 days ago</span><span>Today</span></div>
 <div class="pop-note">A play counts when someone stays in a game for a minute, once a day each.</div>`;
 }
 function ratingPopHTML(k, id) {
   const i = Comm.info(k), mine = id ? ratings[id] || 0 : 0, pl = Comm.plays(k);
-  const playLine = pl ? `${pl.toLocaleString()} ${pl === 1 ? 'play' : 'plays'} this week` : '';
+  const playLine = pl ? `${pl.toLocaleString()} ${pl === 1 ? 'play' : 'plays'}` : '';
   const you = `<div class="pop-note">${mine ? `You gave it ${mine} ${mine === 1 ? 'star' : 'stars'}.` : "You haven't rated it yet."}</div>`;
   if (!i) return `<div class="pop-title">No ratings yet</div>${playLine ? `<div class="pop-sub">${playLine}</div>` : ''}${you}`;
   const rows = [5, 4, 3, 2, 1].map(s => { const c = i.c[s - 1]; return `<div class="pop-row"><span>${s} ★</span><i><u style="width:${(c / i.n * 100).toFixed(1)}%"></u></i><span>${c.toLocaleString()}</span></div>`; }).join('');
@@ -6193,20 +6261,29 @@ async function countPlay(k) {
     await Cloud.token();
     const uid = Cloud.uid();
     let ok = false;
-    for (const d of [T, T - 1, T + 1]) { ok = await Cloud.patch({ [`p/d${d}/${k}`]: Cloud.INC(1), [`pu/${uid}/${k}`]: d }); if (ok) break; }
+    const totals = Comm.ptLive && Comm.ptStart != null && T > Comm.ptStart; // the day totals begin counts day by day
+    for (const withTotal of totals ? [true, false] : [false]) {
+      for (const d of [T, T - 1, T + 1]) {
+        const body = { [`p/d${d}/${k}`]: Cloud.INC(1), [`pu/${uid}/${k}`]: d };
+        if (withTotal) body[`pt/${k}`] = Cloud.INC(1);
+        ok = await Cloud.patch(body); if (ok) break;
+      }
+      if (ok) break;
+    }
     for (const x in sent) if (sent[x] !== T) delete sent[x];
     sent[k] = T; LS.set('ngg_plays_sent', sent);
-    if (ok) { Comm.p[k] = (Comm.p[k] || 0) + 1; Comm.save(); renderCommunityShelves(); }
+    if (ok) { Comm.p[k] = (Comm.p[k] || 0) + 1; (Comm.pd[k] || (Comm.pd[k] = [0, 0, 0, 0, 0, 0, 0]))[6]++; Comm.save(); renderCommunityShelves(); }
   } catch (e) {}
 }
-// Days of plays older than a month aren't needed. About 1 visitor in 10 checks once a day and clears them.
+// Days of plays older than a month aren't needed once they're in the totals. About 1 visitor in 10 checks once
+// a day and clears them. Days from before totals began stay: they're part of everyone's all-time plays.
 async function prunePlays() {
-  if (!Cloud.signedIn() || !Off.online) return;
+  if (!Cloud.signedIn() || !Off.online || !Comm.ptLive || Comm.ptStart == null) return;
   const T = Cloud.day(); if (LS.str('ngg_cloud_pruned', '') === String(T)) return;
   LS.set('ngg_cloud_pruned', String(T));
   if (Math.random() > 0.1) return;
   try {
-    const d = await Cloud.get('p', 'shallow=true'), old = Object.keys(d || {}).filter(x => parseInt(x.slice(1), 10) < T - 32);
+    const d = await Cloud.get('p', 'shallow=true'), old = Object.keys(d || {}).filter(x => { const n = parseInt(x.slice(1), 10); return n < T - 32 && n > Comm.ptStart; });
     if (old.length) await Cloud.patch(Object.fromEntries(old.map(x => ['p/' + x, null])));
   } catch (e) {}
 }
@@ -6311,6 +6388,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && Pop.a) Pop
 
 /* =====================================================================
    NOTIFICATIONS: the bell in the top bar
+   This is where announcements go (there's no banner above the page title any more).
    To post one, put it at the top of NOTIFS with an id that's never been used. important: true makes it count in
    the red number until it's read. Its button can open a page (nav), a settings section (settings), a game (game,
    its href) or a web address (href). A site update adds its own notice from the changelog.
@@ -6320,8 +6398,8 @@ const NOTIFS = [
     text: 'heavenssmp.net, walkingdown.shop and open2play.online work like funnysmp.org: put any name in front and it opens NGG. Handy when one gets blocked.', btn: 'Make a link', nav: 'ourlinks' },
   { id: 'breach-arena', date: '12/15/26', icon: 'sword', title: 'New NGG original: Breach Arena',
     text: 'A multiplayer arena shooter. Play the bots, or friends with a room code.', btn: 'Play', game: 'games/breach-arena/index.html' },
-  { id: 'discord', date: '12/16/26', icon: 'users', title: 'Join the Discord',
-    text: 'Suggest games, report problems and hear about new stuff first.', btn: 'Join', href: 'https://discord.gg/nNCWgRJZ7v' },
+  { id: 'discord-nggs', date: '12/16/26', icon: 'users', title: 'Join our Discord',
+    text: 'dsc.gg/nggs: suggest games, report problems and hear about new stuff first.', btn: 'Join', href: 'https://discord.gg/nNCWgRJZ7v' },
   { id: 'themes', date: '12/16/26', icon: 'brush', title: 'Make NGG yours',
     text: 'Pick a theme, choose what the top bar shows and more in Settings.', btn: 'Pick a theme', settings: 'set-look' }
 ];
@@ -6389,41 +6467,199 @@ const Notifs = {
 document.addEventListener('click', e => { if (Notifs.isOpen() && !e.target.closest('#notif')) Notifs.close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && Notifs.isOpen()) { e.stopImmediatePropagation(); Notifs.close(true); } }, true);
 
-/* ---------- a random link on the wildcard domain ---------- */
-const WILDCARD_DOMAINS = ['funnysmp.org', 'heavenssmp.net', 'walkingdown.shop', 'open2play.online']; // every name under each opens NGG
-function randomLabel(len = 10) {
-  const abc = 'abcdefghijklmnopqrstuvwxyz0123456789', out = [];
-  if (!(self.crypto && crypto.getRandomValues)) { while (out.length < len) out.push(abc[Math.floor(Math.random() * 36)]); return out.join(''); }
-  const buf = new Uint8Array(len * 2);
-  while (out.length < len) { crypto.getRandomValues(buf); for (const b of buf) if (b < 252 && out.length < len) out.push(abc[b % 36]); } // 252 = 7 × 36, so every character is equally likely
-  return out.join('');
+/* =====================================================================
+   LINKS PEOPLE MAKE on NGG's wildcard domains, shared with everyone
+   Any name in front of these domains opens NGG. A new link is three words, like brave-teal-otter, and it's
+   saved in the database (l/<name>) so everyone sees it under Links people made. Each person can make 5 a
+   week on each domain: the database's rules keep 5 slots per person per domain, and a slot frees up a week
+   after it was used. Until the database has those rules (or with no internet), links stay on this device.
+   ===================================================================== */
+const WILDCARD_DOMAINS = ['funnysmp.org', 'heavenssmp.net', 'walkingdown.shop', 'open2play.online']; // add new ones at the end: links store the number
+const LINKS_PER_WEEK = 5; // on each domain, for each person
+// The database only takes names made of these words, in this order (firebase/database.rules.json has the same lists)
+const LINK_WORDS = [
+  ["brave", "calm", "clever", "cozy", "crispy", "curly", "daring", "dizzy", "eager", "fancy", "fluffy", "frosty", "fuzzy", "gentle", "giant", "glossy", "happy", "jolly", "jumpy", "kind", "lucky", "mellow", "mighty", "misty", "nimble", "noble", "peppy", "perky", "plucky", "polite", "proud", "quick", "quiet", "rapid", "shiny", "silly", "sleepy", "snappy", "snowy", "sneaky", "sparkly", "speedy", "spicy", "sporty", "sturdy", "sunny", "super", "swift", "tidy", "tiny", "toasty", "wacky", "wavy", "witty", "zany", "zesty", "bouncy", "breezy", "bright", "bubbly", "chilly", "chunky", "comfy", "crunchy", "dapper", "epic", "fearless", "feisty", "fresh", "funky", "groovy", "handy", "icy", "lively", "loyal", "magic", "merry", "neat", "nifty", "playful", "royal", "smooth", "snug", "spunky", "stellar", "stormy", "tangy", "turbo", "vivid", "wise", "zippy", "cosmic"],
+  ["amber", "aqua", "azure", "berry", "blue", "bronze", "coral", "cream", "cyan", "denim", "emerald", "gold", "green", "indigo", "ivory", "jade", "lemon", "lilac", "lime", "mango", "mint", "navy", "olive", "orange", "peach", "pearl", "pink", "plum", "purple", "rose", "ruby", "sage", "silver", "sky", "teal", "violet"],
+  ["otter", "panda", "falcon", "koala", "llama", "penguin", "dolphin", "tiger", "rocket", "comet", "planet", "pickle", "taco", "waffle", "pancake", "muffin", "cookie", "noodle", "pretzel", "donut", "bagel", "burrito", "nacho", "pizza", "banana", "cactus", "acorn", "maple", "pebble", "canyon", "island", "meadow", "river", "volcano", "glacier", "thunder", "rainbow", "cloud", "breeze", "moose", "beaver", "badger", "hedgehog", "hamster", "gecko", "iguana", "lobster", "octopus", "walrus", "narwhal", "unicorn", "dragon", "phoenix", "griffin", "ninja", "robot", "gadget", "gizmo", "pixel", "joystick", "banjo", "kazoo", "trumpet", "tuba", "drum", "guitar", "piano", "sneaker", "hoodie", "backpack", "crayon", "marker", "pencil", "notebook", "compass", "lantern", "kite", "marble", "puzzle", "button", "teapot", "kettle", "spoon", "toaster", "blanket", "pillow", "castle", "tower", "bridge", "harbor", "lagoon", "orchard", "garden", "tundra", "prairie", "sprout", "turnip", "carrot", "potato", "pumpkin", "melon", "cherry", "kiwi", "papaya", "avocado", "walnut", "peanut"]
+];
+function randomIndex(n) {
+  if (!(self.crypto && crypto.getRandomValues)) return Math.floor(Math.random() * n);
+  const b = new Uint32Array(1), lim = 4294967296 - 4294967296 % n; // drop the uneven top so every word is equally likely
+  do crypto.getRandomValues(b); while (b[0] >= lim);
+  return b[0] % n;
 }
-function renderRandLinks() {
-  $('#rl-rows').innerHTML = WILDCARD_DOMAINS.map((d, i) => `<div class="rl-row" data-rl="${i}"><code class="rl-url"></code>
-    <button class="btn sm" data-action="rl-new" title="Another random name"><svg class="i"><use href="#i-dice"/></svg>New</button>
-    <button class="btn sm" data-action="rl-copy"><svg class="i"><use href="#i-copy"/></svg>Copy</button>
-    <button class="btn sm primary" data-action="rl-open"><svg class="i"><use href="#i-ext"/></svg>Open</button>
-    <span class="rl-status" title="Whether this domain opens on the network you're on now">Not checked</span></div>`).join('');
-  $$('#rl-rows .rl-row').forEach(r => newRandLink(r));
+const linkPhrase = () => LINK_WORDS.map(l => l[randomIndex(l.length)]).join('-');
+const linkUrl = x => `https://${x.n}.${WILDCARD_DOMAINS[x.d]}/`;
+const waitText = ms => ms > 864e5 ? Math.ceil(ms / 864e5) + ' days' : ms > 36e5 ? Math.ceil(ms / 36e5) + ' hours' : 'an hour';
+const MadeLinks = {
+  WEEK: 7 * 864e5, shared: [], sharedAt: 0, sharedOk: false, loading: null, busy: false,
+  mine() { return LS.get('ngg_my_links', []) || []; },
+  recent(d) { const now = Date.now(); return ((LS.get('ngg_link_log', {}) || {})['d' + d] || []).filter(t => now - t < this.WEEK); },
+  note(d, times) { const l = LS.get('ngg_link_log', {}) || {}; l['d' + d] = times.filter(t => Date.now() - t < this.WEEK).sort((a, b) => a - b).slice(-LINKS_PER_WEEK); LS.set('ngg_link_log', l); },
+  left(d) { return Math.max(0, LINKS_PER_WEEK - this.recent(d).length); },
+  nextIn(d) { const r = this.recent(d); return r.length ? Math.min(...r) + this.WEEK - Date.now() : 0; },
+  latest(d) { return this.mine().find(x => x.d === d) || null; },
+  remember(x) {
+    LS.set('ngg_my_links', [x, ...this.mine().filter(y => y.n !== x.n)].slice(0, 100));
+    this.note(x.d, [...this.recent(x.d), x.t]);
+  },
+  async make(d) {
+    if (this.busy || !WILDCARD_DOMAINS[d]) return;
+    if (!this.left(d)) { toast(`You've made ${LINKS_PER_WEEK} links on ${WILDCARD_DOMAINS[d]} this week. Next one in ${waitText(this.nextIn(d))}.`, 'error'); return; }
+    this.busy = true; renderLinkRows();
+    try {
+      const made = Cloud.on && Off.online ? await this.share(d) : null;
+      if (made === false) { toast(`You've made ${LINKS_PER_WEEK} links on ${WILDCARD_DOMAINS[d]} this week. Next one in ${waitText(this.nextIn(d))}.`, 'error'); return; }
+      const x = made || { n: linkPhrase(), d, t: Date.now() };
+      this.remember(x);
+      if (made) this.shared = [made, ...this.shared.filter(y => y.n !== made.n)];
+      toast(made ? 'Link made. Everyone can see it under Links people made.' : 'Link made', 'success');
+    } finally { this.busy = false; renderLinkRows(); renderMadeLinks(); }
+  },
+  // Saves a new link to the database. Returns it; false when this person already made 5 this week on that
+  // domain; null when the database can't take links (no internet, or its rules don't have links yet).
+  async share(d) {
+    try {
+      await Cloud.token();
+      const uid = Cloud.uid(), now = Cloud.now(), slots = (await Cloud.getMine(`lu/${uid}/d${d}`)) || {};
+      this.note(d, Object.values(slots).map(x => x && +x.t).filter(t => t && now - t < this.WEEK).map(t => t - (now - Date.now()))); // the database knows best (another device, cleared storage)
+      let k = -1;
+      for (let i = 0; i < LINKS_PER_WEEK && k < 0; i++) { const x = slots['s' + i]; if (!x || !(now - x.t < this.WEEK)) k = i; }
+      if (k < 0) return false;
+      for (let tries = 0; tries < 4; tries++) {
+        const n = linkPhrase();
+        if (await Cloud.patch({ ['l/' + n]: { d, t: Cloud.NOW }, [`lu/${uid}/d${d}/s${k}`]: { n, t: Cloud.NOW } })) return { n, d, t: Date.now() };
+        if ((await Cloud.get('l/' + n)) == null) return null; // the name was free, so the database said no for another reason
+      }
+    } catch (e) {}
+    return null;
+  },
+  // Everyone's newest 60 links (at most every 2 minutes)
+  loadShared(force) {
+    if (!Cloud.on || !Off.online || (!force && Date.now() - this.sharedAt < 2 * 6e4)) return Promise.resolve();
+    return this.loading || (this.loading = (async () => {
+      try {
+        const all = await Cloud.get('l', 'orderBy=' + encodeURIComponent('"t"') + '&limitToLast=60');
+        this.shared = Object.entries(all && typeof all === 'object' ? all : {}).map(([n, v]) => ({ n, d: +(v && v.d), t: +(v && v.t) || 0 }))
+          .filter(x => WILDCARD_DOMAINS[x.d] && /^[a-z]+-[a-z]+-[a-z]+$/.test(x.n));
+        this.sharedOk = true;
+      } catch (e) { this.sharedOk = false; }
+      this.sharedAt = Date.now(); this.loading = null; renderMadeLinks();
+    })());
+  },
+  // Everyone's newest links with this person's own, newest first
+  list() {
+    const mine = new Set(this.mine().map(x => x.n)), all = new Map();
+    for (const x of [...this.shared, ...this.mine()]) if (!all.has(x.n)) all.set(x.n, x);
+    return [...all.values()].sort((a, b) => b.t - a.t).slice(0, 60).map(x => ({ ...x, you: mine.has(x.n) }));
+  }
+};
+function renderLinkRows() {
+  const el = $('#rl-rows'); if (!el) return;
+  el.innerHTML = WILDCARD_DOMAINS.map((dom, d) => {
+    const x = MadeLinks.latest(d), left = MadeLinks.left(d), can = left > 0 && !MadeLinks.busy;
+    return `<div class="rl-row" data-rl="${d}">${stDot(x ? linkUrl(x) : `https://check.${dom}/`)}
+    <code class="rl-url${x ? '' : ' empty'}">${x ? `${esc(x.n)}<span>.${esc(dom)}</span>` : 'Make a link on ' + esc(dom)}</code>
+    <button class="btn sm${x ? '' : ' primary'}" data-action="rl-new" ${can ? '' : 'disabled'} title="Make a new random link on ${esc(dom)}"><svg class="i"><use href="#i-dice"/></svg>New</button>
+    <button class="btn sm" data-action="rl-copy" ${x ? '' : 'disabled'}><svg class="i"><use href="#i-copy"/></svg>Copy</button>
+    <button class="btn sm${x ? ' primary' : ''}" data-action="rl-open" ${x ? '' : 'disabled'}><svg class="i"><use href="#i-ext"/></svg>Open</button>
+    <span class="rl-note">${left ? `${left} of ${LINKS_PER_WEEK} left this week` : `Next new one in ${waitText(MadeLinks.nextIn(d))}`}</span></div>`;
+  }).join('');
+  LinkCheck.paint(el);
 }
-function newRandLink(row) { row.querySelector('.rl-url').textContent = randomLabel() + '.' + WILDCARD_DOMAINS[+row.dataset.rl]; }
-const randLinkUrl = row => 'https://' + row.querySelector('.rl-url').textContent.trim() + '/';
-// Can this network reach the domain? A blocked or not-yet-working name fails to load at all; any answer counts as working.
-function checkRandLinks() {
-  if (!IS_HTTP || !navigator.onLine || !$('#rl-rows .rl-row')) return;
-  const rlChecked = checkRandLinks.seen || (checkRandLinks.seen = new Map());
-  $$('#rl-rows .rl-row').forEach(row => {
-    const d = WILDCARD_DOMAINS[+row.dataset.rl], st = row.querySelector('.rl-status'), prev = rlChecked.get(d);
-    const show = okay => { st.className = 'rl-status ' + (okay ? 'ok' : 'bad'); st.textContent = okay ? 'Works here' : "Doesn't open here"; };
-    if (prev && Date.now() - prev.at < 10 * 6e4) { show(prev.ok); return; }
-    st.className = 'rl-status'; st.textContent = 'Checking';
-    const ask = fetch('https://' + randomLabel() + '.' + d + '/manifest.webmanifest', { mode: 'no-cors', cache: 'no-store', credentials: 'omit' }).then(() => true, () => false);
-    Promise.race([ask, new Promise(r => setTimeout(() => r(false), 8000))]).then(ok => { rlChecked.set(d, { ok, at: Date.now() }); show(ok); });
-  });
+function renderMadeLinks() {
+  const box = $('#made-links'); if (!box) return;
+  const list = MadeLinks.list();
+  $('#ml-count').textContent = list.length ? String(list.length) : '';
+  $('#ml-sub').textContent = MadeLinks.sharedOk ? 'The newest links anyone made. If one is blocked, try another.' : list.length ? 'Links you made.' : '';
+  $('#ml-list').innerHTML = list.length ? list.map(x => {
+    const u = linkUrl(x);
+    return `<div class="ml-item">${stDot(u)}<a class="ml-url" href="${esc(u)}" target="_blank" rel="noopener">${esc(x.n)}<span>.${esc(WILDCARD_DOMAINS[x.d])}</span></a><span class="ml-meta">${x.you ? '<b>You</b> · ' : ''}${esc(timeAgo(x.t))}</span><button class="btn ghost sm icon" data-action="ml-copy" data-url="${esc(u)}" aria-label="Copy ${esc(x.n)}" title="Copy link"><svg class="i"><use href="#i-copy"/></svg></button></div>`;
+  }).join('') : '<div class="ml-empty">No links yet. Make one above and it shows up here for everyone.</div>';
+  LinkCheck.paint(box);
 }
 
+/* ---------- does a link open on this network? ----------
+   Green: it opens. Red: nothing answers, so it's blocked here (or down, or not set up yet). Yellow, for NGG's
+   own sites only: something answers, but not with NGG (an error page like "not found"). For NGG's sites a
+   small picture every copy of NGG has must load; other sites only have to answer at all, so they're green or
+   red. Checked when they scroll into view on an open page, 6 at a time, remembered for 10 minutes. */
+const NGG_HOSTS = ['www.nolangraysongames.com', 'nolangraysongames.com', 'nolanbetter.github.io', 'nolanbetter-github-io.vercel.app', 'mathisfun-lilac.vercel.app', 'clevercom-iota.vercel.app'];
+const isNggHost = h => NGG_HOSTS.includes(h) || WILDCARD_DOMAINS.some(d => h === d || h.endsWith('.' + d));
+const ST_TEXT = { ok: 'Opens on your network', warn: 'Opens, but shows an error page instead of NGG', bad: 'Blocked on your network, or down', off: "You're offline", '': 'Checking' };
+const stDot = url => `<span class="st-dot" data-check="${esc(url)}" data-st="" role="img" aria-label="${ST_TEXT['']}" title="${ST_TEXT['']}"></span>`;
+const LinkCheck = {
+  seen: new Map(), waiting: [], busy: 0, io: null, watched: new Set(),
+  key(url) { try { return new URL(url).origin; } catch (e) { return null; } },
+  set(el, st) {
+    el.dataset.st = st === 'off' ? '' : st; el.title = ST_TEXT[st]; el.setAttribute('aria-label', ST_TEXT[st]);
+    if (st === 'off') el.style.animation = 'none'; else el.style.animation = '';
+    const open = el.closest('.link') && el.closest('.link').querySelector('.open'); if (open) open.title = ST_TEXT[st];
+  },
+  // Shows what's known, and checks the rest once they're on screen
+  paint(scope) {
+    if (!scope) return;
+    for (const el of this.watched) if (!el.isConnected) { if (this.io) this.io.unobserve(el); this.watched.delete(el); }
+    for (const el of $$('.st-dot[data-check]', scope)) {
+      if (!Off.online) { this.set(el, 'off'); continue; }
+      const s = this.seen.get(this.key(el.dataset.check));
+      if (s && s.st) this.set(el, s.st);
+      if (!s || (s.st && Date.now() - s.at > 10 * 6e4)) this.watch(el);
+      else if (s.p) s.p.then(st => this.set(el, st));
+    }
+  },
+  watch(el) {
+    if (!('IntersectionObserver' in window)) { this.ask(el.dataset.check).then(st => this.set(el, st)); return; }
+    this.io = this.io || new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      this.io.unobserve(e.target); this.watched.delete(e.target);
+      const url = e.target.dataset.check, k = this.key(url);
+      this.ask(url).then(st => $$('.st-dot[data-check]').forEach(x => { if (this.key(x.dataset.check) === k) this.set(x, st); }));
+    }), { rootMargin: '150px' });
+    this.io.observe(el); this.watched.add(el);
+  },
+  ask(url) {
+    const k = this.key(url); if (!k) return Promise.resolve('bad');
+    const s = this.seen.get(k);
+    if (s && s.p) return s.p;
+    if (s && s.st && Date.now() - s.at < 10 * 6e4) return Promise.resolve(s.st);
+    const p = new Promise(res => this.waiting.push({ url, res })).then(st => { this.seen.set(k, { st, at: Date.now() }); return st; });
+    this.seen.set(k, { st: s && s.st, at: s ? s.at : 0, p }); this.next();
+    return p;
+  },
+  next() {
+    while (this.busy < 6 && this.waiting.length) {
+      const { url, res } = this.waiting.shift(); this.busy++;
+      this.probe(url).then(res, () => res('bad')).finally(() => { this.busy--; this.next(); });
+    }
+  },
+  async probe(url) {
+    const u = new URL(url);
+    if (isNggHost(u.hostname)) {
+      if (await this.picture(u.origin + '/githublogo.png?ngg-check=' + Date.now())) return 'ok';
+      return (await this.answers(u.origin + '/?ngg-check=1')) ? 'warn' : 'bad';
+    }
+    u.searchParams.set('ngg-check', '1');
+    return (await this.answers(u.href)) ? 'ok' : 'bad';
+  },
+  // Any answer at all, error pages included. A blocked or missing site fails before answering.
+  answers(url) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+    return fetch(url, { mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl.signal })
+      .then(() => true, () => false).finally(() => { clearTimeout(t); ctl.abort(); });
+  },
+  picture(src) {
+    return new Promise(res => {
+      const img = new Image(), t = setTimeout(() => { img.onload = img.onerror = null; res(false); }, 10000);
+      img.onload = () => { clearTimeout(t); res(img.naturalWidth > 0); };
+      img.onerror = () => { clearTimeout(t); res(false); };
+      img.referrerPolicy = 'no-referrer'; img.src = src;
+    });
+  }
+};
+
 function initCommunity() {
-  renderRandLinks(); Notifs.init();
+  renderLinkRows(); renderMadeLinks(); Notifs.init();
   if (!Cloud.on) { $$('[data-cloud]').forEach(o => o.remove()); return; }
   Comm.load();
   const v = parseInt(LS.str('ngg_cloud_visits', '0'), 10); if (v > 0) showVisits(v);
@@ -6502,12 +6738,15 @@ document.addEventListener('click', async e => {
     case 'notif-go': Notifs.go(a.closest('.np-item').dataset.id); break;
     case 'notif-hide': Notifs.hide(a.closest('.np-item').dataset.id); break;
     case 'notif-show-all': Notifs.showAll(); break;
-    case 'rl-new': newRandLink(a.closest('.rl-row')); break;
-    case 'rl-copy': { const ok = await copyText(randLinkUrl(a.closest('.rl-row'))); toast(ok ? 'Link copied' : "Couldn't copy the link", ok ? undefined : 'error'); break; }
-    case 'rl-open': window.open(randLinkUrl(a.closest('.rl-row')), '_blank', 'noopener'); break;
+    case 'rl-new': MadeLinks.make(+a.closest('.rl-row').dataset.rl); break;
+    case 'rl-copy': case 'rl-open': {
+      const x = MadeLinks.latest(+a.closest('.rl-row').dataset.rl); if (!x) break;
+      if (a.dataset.action === 'rl-open') { window.open(linkUrl(x), '_blank', 'noopener'); break; }
+      const ok = await copyText(linkUrl(x)); toast(ok ? 'Link copied' : "Couldn't copy the link", ok ? undefined : 'error'); break;
+    }
+    case 'ml-copy': { const ok = await copyText(a.dataset.url); toast(ok ? 'Link copied' : "Couldn't copy the link", ok ? undefined : 'error'); break; }
     case 'clear-search': closeSearch(true); $('#search').focus(); break;
     case 'search-hist-clear': searchHistory = []; LS.set('ngg_search_hist', []); closeSearch(); break;
-    case 'close-banner': $('#announcement-banner').classList.remove('visible'); LS.set('ngg_banner_closed', ANNOUNCEMENT_MESSAGE); break;
     case 'season-off': dismissSeason(); break;
     case 'toggle-changelog': { const hidden = $$('#changelog .cl.hidden').length; $$('#changelog .cl').forEach((x, i) => x.classList.toggle('hidden', !hidden && i > 1)); a.textContent = hidden ? 'Fewer updates' : 'Older updates'; break; }
     case 'clear-recent-home': case 'clear-recent': if (await confirmBox('Clear recently played?', 'Your Continue playing list will be emptied.', 'Clear')) { recentlyPlayed = []; LS.set('ngg_recent', []); renderShelves(); renderGames(); toast('Recently played cleared'); } break;
@@ -6652,7 +6891,7 @@ async function init() {
   resizeCanvas();
   applyTabOrder(); makeReorderable($('#sidebar'), '.nav-item', innerWidth > 900); makeReorderable($('#tab-order-list'), '.order-item', true);
   $$('#sidebar .nav-item').forEach(b => { if (!LOCKED_TABS.includes(b.dataset.page)) b.draggable = true; });
-  buildSettingsUI(); renderChangelog(); initAnnouncement(); const streakNow = checkStreak(), viewsNow = updateVisitorCount();
+  buildSettingsUI(); renderChangelog(); const streakNow = checkStreak(), viewsNow = updateVisitorCount();
   consoleHello(); setTimeout(() => { checkMilestones(viewsNow, streakNow); checkTimeEggs(); secret(null); }, 1500);
   initCommunity();
   navigate(currentPage, false);
