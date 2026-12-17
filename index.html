@@ -493,12 +493,17 @@ body.bulk-mode .card .badges{display:none}
 #lv .lv-btn:hover,#lv .lv-btn:focus-visible{background:var(--surface);color:var(--text)}
 #lv .lv-btn svg.i{width:15px;height:15px}
 #lv .lv-video{position:relative;aspect-ratio:9/16;background:#000}
+/* the video never takes the game's clicks: they pass through to the game; only the bar on top takes clicks */
+#lv{pointer-events:none}#lv .lv-head{pointer-events:auto}
+/* keeping the video while playing, with room: it sits beside the game instead of on top of it */
+#gm-body.lv-dock #game-modal-frame{width:calc(100% - var(--lv-w, 216px) - 24px)}
+#gm-body.lv-dock #lv{width:var(--lv-w, 216px)}
 #lv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #lv-tab{position:absolute;right:0;bottom:24px;z-index:3;display:flex;align-items:center;gap:6px;padding:8px 10px 8px 12px;border-radius:var(--r-md) 0 0 var(--r-md);background:var(--bg2);border:1px solid var(--border-strong);border-right:0;color:var(--text);font-size:13px;font-weight:560;box-shadow:0 10px 30px -10px rgba(0,0,0,.7)}
 #lv-tab[hidden]{display:none}
 #lv-tab svg.i{width:13px;height:13px;fill:currentColor;stroke:none}
 @media (prefers-reduced-motion:reduce){#lv,#lv.show{transition:none}}
-#game-modal-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;transition:opacity .25s}
+#game-modal-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;transition:opacity .25s,width .3s}
 #game-modal-frame.ready{opacity:1}
 #gm-loading,#gm-error{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:var(--bg2);z-index:2}
 #gm-loading.hidden{display:none}
@@ -752,6 +757,8 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9M7 13.5l5-5 5 5M5 4h14"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5v-5.5a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
@@ -808,7 +815,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.14.1</span>
+    <span id="sidebar-version">v1.14.2</span>
   </div>
 </nav>
 
@@ -1063,7 +1070,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
           </div></div>
         </div></div>
         <div class="row"><div class="lbl"><b>Video while a game loads</b><span>If a game is still loading 5 seconds after it opens and you haven't clicked it, a gameplay video slides out. It goes away when you click the game.</span></div><label class="switch"><input type="checkbox" id="load-video-toggle"><span></span></label></div>
-        <div class="row lv-more"><div class="lbl"><b>Keep the video while I play</b><span>The video comes out 5 seconds after a game opens and stays while you play. Minimize or close it at the top of the video.</span></div><label class="switch"><input type="checkbox" id="load-video-keep-toggle"><span></span></label></div>
+        <div class="row lv-more"><div class="lbl"><b>Keep the video while I play</b><span>The video comes out 5 seconds after a game opens and stays while you play, beside the game when there's room. Minimize or close it at the top of the video.</span></div><label class="switch"><input type="checkbox" id="load-video-keep-toggle"><span></span></label></div>
         <div class="row lv-more"><div class="lbl"><b>Videos</b></div>
           <select class="select" id="load-video-kind"><option value="both">Subway Surfers and Minecraft</option><option value="minecraft">Minecraft parkour</option><option value="subway">Subway Surfers</option></select></div>
         <div class="row"><div class="lbl"><b>Hide the top bar in fullscreen</b><span>In fullscreen the game's top bar slides up out of the way. Move your mouse to the top edge, or tap it, to bring it back.</span></div><label class="switch"><input type="checkbox" id="fs-autohide-toggle"><span></span></label></div>
@@ -1122,7 +1129,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.14.1</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.14.2</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1166,6 +1173,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-downloads allow-modals allow-top-navigation-by-user-activation"></iframe>
       <aside id="lv" aria-label="Video while the game loads" hidden>
         <div class="lv-head"><span>Some games take a while to load</span>
+          <button type="button" class="lv-btn" id="lv-sound" data-action="lv-sound" title="Turn the sound on" aria-label="Sound" aria-pressed="false"><svg class="i"><use href="#i-mute"/></svg></button>
           <button type="button" class="lv-btn" data-action="lv-next" title="Another video" aria-label="Another video"><svg class="i"><use href="#i-refresh"/></svg></button>
           <button type="button" class="lv-btn" data-action="lv-min" title="Minimize" aria-label="Minimize"><svg class="i"><use href="#i-down"/></svg></button>
           <button type="button" class="lv-btn" data-action="lv-close" title="Close. Turn these off in Settings, under Games and links." aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
@@ -1252,7 +1260,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.14.1';
+const VERSION = '1.14.2';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1326,6 +1334,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.14.2', date: '12/17/26', entries: ['The gameplay video never blocks the game: clicks under it go to the game, and when you keep it while playing it sits beside the game. A Sound button turns its sound on', 'If a game loses the keyboard (Eaglercraft sometimes did), it gets it back by itself, without pressing Tab', 'New: EaglercraftX 1.12.2 WASM, a faster build for recent browsers'] },
   { version: '1.14.1', date: '12/17/26', entries: ['Subway Surfers and 17 other Unity games no longer stop at Loading 0% on phones and tablets', 'Retro Bowl College works again, and loads from NGG itself', 'BlockPost, Smash Karts and 1v1.lol say "Online play may not work": these copies may not be able to reach the games\' servers'] },
   { version: '1.14.0', date: '12/17/26', entries: ['The game rows on Home slide by slowly, taking turns left and right. Point at a row to stop it, or turn this off in Settings, under Appearance'] },
   { version: '1.13.0', date: '12/16/26', entries: ['Play counts are all time now, on tiles, in the game window and in Most played. Hover a count for the last 7 days', 'Make your own link names are random phrases like brave-teal-otter. Everyone sees the links people make under Our links, and each person can make 5 a week on each domain', 'Our links and Websites show a dot for each link: green opens on your network, red is blocked or down, and yellow (NGG sites only) opens to an error page', 'The Discord message moved from the banner into the bell'] },
@@ -4104,6 +4113,7 @@ const EAGLERCRAFT = [
 {name:"EaglercraftX 1.9.4",href:"eaglercraft/Eaglercraft 194.html",cls:'',local:1,size:26056935,self:1},
 {name:"Eaglercraft 1.11.2",href:"eaglercraft/Eaglercraft 1112.html",cls:'',local:1,size:8947424,self:1},
 {name:"EaglercraftX 1.12.2",href:"eaglercraft/Eaglercraft 1122.html",cls:'',local:1,size:19966400,self:1},
+{name:"EaglercraftX 1.12.2 WASM",href:"eaglercraft/Eaglercraft 1122 WASM.html",cls:'',local:1,size:25066316,self:1,desc:"Faster. Needs a recent browser (Chrome 119 or newer)"},
 {name:"EaglercraftX 1.20.1",href:"eaglercraft/Eaglercraft 1201.html",cls:'',local:1,size:25322010,self:1},
 {name:"EaglercraftL 1.21.4",href:"https://new-sandbox-program-39-16834383.codehs.me/index.html",cls:''},
 {name:"Eaglerforge 1.8.8",href:"eaglercraft/Eaglerforge 188.html",cls:'',local:1,size:41569794,self:1},
@@ -4870,7 +4880,7 @@ const LoadVideo = {
   src(v) {
     const start = v.long ? 60 + Math.floor(Math.random() * 2400) : 0;
     const origin = /^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '';
-    return `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&playsinline=1&controls=1&rel=0&loop=1&playlist=${v.id}&enablejsapi=1${origin}${start ? '&start=' + start : ''}`;
+    return `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&loop=1&playlist=${v.id}&enablejsapi=1${origin}${start ? '&start=' + start : ''}`;
   },
   async show() {
     if (this.state !== 'armed' || !current) return;
@@ -4879,16 +4889,30 @@ const LoadVideo = {
     if (!v || this.state !== 'armed' || document.hidden) return;
     const box = $('#lv');
     this.cur = v; this.errs = 0;
-    $('#lv .lv-video').innerHTML = `<iframe title="Gameplay video" src="${this.src(v)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+    $('#lv .lv-video').innerHTML = `<iframe title="Gameplay video" tabindex="-1" src="${this.src(v)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
     this.listen($('#lv iframe'));
     box.hidden = false; $('#lv-tab').hidden = true;
-    this.state = 'shown'; this.lastAct = Date.now();
+    this.state = 'shown'; this.lastAct = Date.now(); this.setSound(false); this.dock();
     requestAnimationFrame(() => requestAnimationFrame(() => { if (this.state === 'shown') box.classList.add('show'); }));
+  },
+  // Kept while playing and there's room: the video sits beside the game, so it covers none of it
+  dock() {
+    const body = $('#gm-body'); if (!body) return;
+    const w = Math.round(Math.min(216, (body.clientHeight - 66) * 9 / 16));
+    const on = this.keep() && this.state === 'shown' && body.clientWidth >= 640 && w >= 150;
+    body.style.setProperty('--lv-w', w + 'px'); body.classList.toggle('lv-dock', on);
+  },
+  muted: true,
+  setSound(on) {
+    this.muted = !on; this.cmd(on ? 'unMute' : 'mute');
+    const b = $('#lv-sound'); if (!b) return;
+    b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Turn the sound off' : 'Turn the sound on';
+    b.innerHTML = `<svg class="i"><use href="#i-${on ? 'vol' : 'mute'}"/></svg>`;
   },
   // YouTube's player takes commands by message when the address has enablejsapi=1
   cmd(func) { const f = $('#lv iframe'); try { if (f) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); } catch (e) {} },
-  minimize() { if (this.state !== 'shown') return; this.state = 'min'; this.cmd('pauseVideo'); $('#lv').classList.remove('show'); $('#lv-tab').hidden = false; $('#lv-tab').focus(); },
-  restore() { if (this.state !== 'min') return; this.state = 'shown'; this.lastAct = Date.now(); $('#lv-tab').hidden = true; $('#lv').classList.add('show'); this.cmd('playVideo'); },
+  minimize() { if (this.state !== 'shown') return; this.state = 'min'; this.cmd('pauseVideo'); $('#lv').classList.remove('show'); $('#lv-tab').hidden = false; $('#lv-tab').focus(); this.dock(); },
+  restore() { if (this.state !== 'min') return; this.state = 'shown'; this.lastAct = Date.now(); $('#lv-tab').hidden = true; $('#lv').classList.add('show'); this.cmd('playVideo'); this.dock(); },
   next() {
     if (this.state !== 'shown' && this.state !== 'min') return;
     const l = this.list(), f = $('#lv iframe'); if (!f) return;
@@ -4910,16 +4934,17 @@ const LoadVideo = {
     if (this.waitVisible && this.state === 'armed') { this.waitVisible = false; this.show(); }
   },
   hide() {
-    const box = $('#lv'); box.classList.remove('show'); $('#lv-tab').hidden = true;
+    const box = $('#lv'); box.classList.remove('show'); $('#lv-tab').hidden = true; $('#gm-body').classList.remove('lv-dock');
     setTimeout(() => { if (!box.classList.contains('show')) { $('#lv .lv-video').innerHTML = ''; box.hidden = true; } }, 400);
   },
   disarm() {
     clearTimeout(this.timer); clearInterval(this.poll);
     this.state = 'off'; this.frame = null; this.waitVisible = this.hiddenPause = false;
     const box = $('#lv'); if (!box) return;
-    box.classList.remove('show'); box.hidden = true; $('#lv .lv-video').innerHTML = ''; $('#lv-tab').hidden = true;
+    box.classList.remove('show'); box.hidden = true; $('#lv .lv-video').innerHTML = ''; $('#lv-tab').hidden = true; $('#gm-body').classList.remove('lv-dock');
   }
 };
+window.addEventListener('resize', () => { if (LoadVideo.state === 'shown') LoadVideo.dock(); });
 ['pointerdown', 'mousedown', 'pointerup', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, () => { LoadVideo.parentAct = LoadVideo.lastAct = Date.now(); }, true));
 document.addEventListener('pointermove', () => { LoadVideo.lastAct = Date.now(); }, { passive: true });
 document.addEventListener('visibilitychange', () => LoadVideo.tab(document.hidden)); // away from the tab
@@ -4958,6 +4983,18 @@ function focusInside(f, depth) {
   try { t.focus({ preventScroll: true }); } catch (e) {}
   if (/^I?FRAME$/.test(t.tagName)) focusInside(t, depth + 1);
 }
+// If the keyboard ends up on the page around the game, or on the video, without you clicking or tabbing there
+// (a game dropping focus, the video's player grabbing it), give it back to the game within a moment. Not while a
+// dialog, a menu or the notifications are open, or right after you used the page yourself.
+setInterval(() => {
+  const f = $('#game-modal-frame');
+  if (!f || !f.isConnected || !$('#game-modal').classList.contains('open') || !document.hasFocus()) return;
+  const a = document.activeElement, video = a && a.tagName === 'IFRAME' && a.closest('#lv');
+  if (a && a !== document.body && a !== document.documentElement && !video) return;
+  if (Date.now() - LoadVideo.parentAct < 2500 || $('.dialog.open') || Notifs.isOpen() || $('#context-menu').classList.contains('visible')) return;
+  try { f.focus({ preventScroll: true }); } catch (e) {}
+  focusInside(f, 0);
+}, 500);
 function focusGameSoon(f) {
   focusGame(f);
   for (const ms of [700, 2000, 5000]) setTimeout(() => { if ($('#game-modal-frame') === f) focusGame(f); }, ms);
@@ -6811,6 +6848,7 @@ document.addEventListener('click', async e => {
     case 'lv-restore': LoadVideo.restore(); break;
     case 'lv-close': LoadVideo.end(); break;
     case 'lv-next': LoadVideo.next(); break;
+    case 'lv-sound': LoadVideo.setSound(LoadVideo.muted); break;
     case 'sort-games': currentSort = a.dataset.sort; $('#games-sort').value = currentSort; currentFilter = 'all'; $$('#games-filter-bar [data-filter]').forEach(c => c.setAttribute('aria-pressed', c.dataset.filter === 'all')); navigate('games'); renderGames(true); break;
     case 'notif-toggle': Notifs.toggle(); break;
     case 'notif-go': Notifs.go(a.closest('.np-item').dataset.id); break;
