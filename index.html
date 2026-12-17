@@ -273,6 +273,9 @@ h2.sec .more:hover{color:var(--text)}
 .card-title{font-weight:620;font-size:14.5px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .card-sub{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-dim);margin-top:1px;min-height:18px}
 .card-sub .tags{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}
+/* games whose copy can't reach the game's own servers (mpWarn in the list) */
+.card-sub .tags.warn{color:var(--warn);text-transform:none}
+#gm-kind.warn{color:var(--warn)}
 .stars{display:inline-flex;gap:1px;margin-left:auto;position:relative;z-index:2}
 .stars button{width:15px;height:18px;display:grid;place-items:center;color:var(--border-strong);font-size:13px;line-height:1}
 .stars button.on{color:var(--gold)}
@@ -1323,7 +1326,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
-  { version: '1.14.1', date: '12/17/26', entries: ['Subway Surfers and 17 other Unity games no longer stop at Loading 0% on phones and tablets', 'Retro Bowl College works again, and loads from NGG itself'] },
+  { version: '1.14.1', date: '12/17/26', entries: ['Subway Surfers and 17 other Unity games no longer stop at Loading 0% on phones and tablets', 'Retro Bowl College works again, and loads from NGG itself', 'BlockPost, Smash Karts and 1v1.lol say "Online play may not work": these copies may not be able to reach the games\' servers'] },
   { version: '1.14.0', date: '12/17/26', entries: ['The game rows on Home slide by slowly, taking turns left and right. Point at a row to stop it, or turn this off in Settings, under Appearance'] },
   { version: '1.13.0', date: '12/16/26', entries: ['Play counts are all time now, on tiles, in the game window and in Most played. Hover a count for the last 7 days', 'Make your own link names are random phrases like brave-teal-otter. Everyone sees the links people make under Our links, and each person can make 5 a week on each domain', 'Our links and Websites show a dot for each link: green opens on your network, red is blocked or down, and yellow (NGG sites only) opens to an error page', 'The Discord message moved from the banner into the bell'] },
   { version: '1.12.0', date: '12/16/26', entries: ['Notifications: a bell next to the time lists news like new links, new games and updates. A red number means something important', 'Three new NGG domains: heavenssmp.net, walkingdown.shop and open2play.online. Our links makes a random link on each, and shows which ones open on your network'] },
@@ -1373,7 +1376,7 @@ const BASE_GAMES = [
 {name:"Hollow Knight",href:"games/Hollow Knight.html",cover:468,tags:["platformer", "action"]},
 {name:"OMORI",href:"games/OMORI.html",cover:427,tags:["puzzle"]},
 {name:"Oneshot (LEGACY)",href:"games/Oneshot (LEGACY).html",cover:622,tags:["puzzle"]},
-{name:"1v1.lol",href:"games/1v1LoL.html",cover:58,tags:["shooter"]},
+{name:"1v1.lol",href:"games/1v1LoL.html",cover:58,tags:["shooter"],mpWarn:1},
 {name:"2048",href:"games/2048.html",cover:114,tags:["puzzle"]},
 {name:"8 Ball Pool",href:"games/8 Ball Pool.html",cover:115,tags:["sport"]},
 {name:"Abandoned",href:"games/Abandoned.html",cover:432,tags:["horror"]},
@@ -1390,7 +1393,7 @@ const BASE_GAMES = [
 {name:"Big Tower Tiny Square",href:"games/Big Tower Tiny Square.html",cover:67,tags:["platformer"]},
 {name:"Big Tower Tiny Square 2",href:"games/Big Tower Tiny Square 2.html",cover:170,tags:["platformer"]},
 {name:"BitLife",href:"games/BitLife.html",cover:70,tags:["idle"]},
-{name:"BlockPost",href:"games/BlockPost.html",cover:273,tags:["shooter"]},
+{name:"BlockPost",href:"games/BlockPost.html",cover:273,tags:["shooter"],mpWarn:1},
 {name:"Boxing Random",href:"games/Boxing Random.html",cover:77,tags:["sport", "action"]},
 {name:"CircloO 2",href:"games/CircloO 2.html",cover:275,tags:["puzzle"]},
 {name:"Cluster Rush",href:"games/Cluster Rush.html",cover:81,tags:["platformer", "action"]},
@@ -1410,7 +1413,7 @@ const BASE_GAMES = [
 {name:"Rooftop Snipers 2",href:"games/Rooftop Snipers 2.html",cover:490,tags:["shooter", "action"]},
 {name:"Slope 2",href:"games/Slope 2.html",cover:368,tags:["action", "racing"]},
 {name:"Slowroads",href:"games/Slowroads.html",cover:369,tags:["racing", "idle"]},
-{name:"Smash Karts",href:"games/Smash Karts.html",cover:370,tags:["racing", "action"]},
+{name:"Smash Karts",href:"games/Smash Karts.html",cover:370,tags:["racing", "action"],mpWarn:1},
 {name:"The World's Hardest Game",href:"games/The World's Hardest Game.html",cover:103,tags:["puzzle", "action"]},
 {name:"Crazy Cattle 3D",href:"games/Crazy Cattle 3D.html",cover:164,tags:["action"]},
 {name:"Going Balls",href:"games/Going Balls.html",cover:662,tags:["action"]},
@@ -4559,6 +4562,8 @@ function starsHTML(id) {
   const r = ratings[id] || 0;
   return `<span class="stars${r ? ' rated' : ''}" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-rate="${n}" class="${n <= r ? 'on' : ''}" aria-label="Rate ${n} of 5">★</button>`).join('')}</span>`;
 }
+// Online games whose copy here can't reach the game's servers: old versions, or servers that only accept the official site
+const MP_WARN = 'Online play may not work';
 function cardHTML(it) {
   const id = getGameId(it), fav = favorites.includes(id);
   const avail = Off.isAvailable(it), meta = Off.saved.get(it.href);
@@ -4572,7 +4577,7 @@ function cardHTML(it) {
   return `<div class="${cls.join(' ')}" data-id="${esc(id)}"${gameNotes[id] ? ` title="Note: ${esc(gameNotes[id].slice(0, 120))}"` : ''}>
 <button class="play" aria-label="Play ${esc(it.name)}"></button>${coverHTML(it)}${statHTML(it)}<div class="badges">${badges.join('')}</div><span class="check">${icon('check')}</span>
 <button class="fav${fav ? ' on' : ''}" aria-label="${fav ? 'Remove from favorites' : 'Add to favorites'}" aria-pressed="${fav}">${icon('star')}</button>
-<div class="card-meta"><div class="card-title" title="${esc(it.name)}">${esc(it.name)}</div><div class="card-sub"><span class="tags">${esc(tags || (it.kind === 'eagler' ? 'Eaglercraft' : 'Game'))}</span>${crHTML(it)}${starsHTML(id)}</div></div></div>`;
+<div class="card-meta"><div class="card-title" title="${esc(it.name)}">${esc(it.name)}</div><div class="card-sub">${it.mpWarn ? `<span class="tags warn" title="${MP_WARN}">${MP_WARN}</span>` : `<span class="tags">${esc(tags || (it.kind === 'eagler' ? 'Eaglercraft' : 'Game'))}</span>`}${crHTML(it)}${starsHTML(id)}</div></div></div>`;
 }
 function linkHTML(item, prefix, check) {
   const id = prefix + item.href, fav = favorites.includes(id), local = item.kind === 'eagler';
@@ -4968,7 +4973,8 @@ function hookFrameKeys(f) {
 async function openGameModal(it) {
   current = it; lastFocus = document.activeElement;
   const kind = it.isCustom ? 'Imported' : it.kind === 'eagler' ? 'Eaglercraft' : it.by ? `By ${it.by}, ${it.lic}` : it.orig ? 'NGG original' : 'Game';
-  $('#gm-title').textContent = it.name; $('#gm-kind').textContent = kind;
+  $('#gm-title').textContent = it.name; $('#gm-kind').textContent = it.mpWarn ? MP_WARN : kind; $('#gm-kind').classList.toggle('warn', !!it.mpWarn);
+  if (it.mpWarn) setTimeout(() => toast(`${MP_WARN} in ${it.name}: this copy may not be able to reach the game's servers.`, 'error'), 600);
   $('#game-modal').classList.remove('site-mode'); $$('#game-modal .game-only').forEach(b => b.hidden = false);
   updateModalFav(); updateModalRate(); updateModalNote(); updateModalSave(); updateModalCommunity();
   modalOpenedAt = Date.now(); watchPlay(it, null);
@@ -4986,7 +4992,7 @@ async function openGameModal(it) {
 }
 function openSiteModal(item) {
   current = Object.assign({}, item, { isSite: true }); lastFocus = document.activeElement;
-  $('#gm-title').textContent = item.name; $('#gm-kind').textContent = domainOf(item.href);
+  $('#gm-title').textContent = item.name; $('#gm-kind').textContent = domainOf(item.href); $('#gm-kind').classList.remove('warn');
   $$('#game-modal .game-only').forEach(b => b.hidden = true); $('#gm-rate').innerHTML = ''; updateModalCommunity();
   $('#game-modal').classList.add('open'); document.body.classList.add('modal-open');
   loadIntoFrame(item.href);
