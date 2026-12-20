@@ -209,11 +209,17 @@ h2.sec .more:hover{color:var(--text)}
 #hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 #hero-facts{display:flex;flex-direction:column;gap:6px;text-align:right;font-size:13.5px;color:var(--text-muted);min-width:170px}
 #hero-facts b{color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
+/* people on NGG right now */
+#online-fact{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px}#online-fact[hidden]{display:none}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 color-mix(in oklab,var(--ok),transparent 40%);animation:live 2s ease-out infinite}
+@keyframes live{70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.live-dot{animation:none}}
+.badge.live{background:var(--ok);color:#04130a}
 #streak{color:var(--gold)}
 .home-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px}
 .home-grid>div{min-width:0}
 .shelf{margin-bottom:34px}
-.shelf-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(148px,1fr);gap:16px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.shelf-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(148px,176px);justify-content:start;gap:16px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
 /* moving rows on Home: the games slide by slowly, alternating left and right; hovering a row stops it */
 .shelf-row.mq{display:block;overflow:hidden;padding:4px 0 8px;margin:-4px 0 -2px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
 .mq-track{display:flex;width:max-content;animation:mq-slide var(--mq-dur,60s) linear infinite;animation-delay:var(--mq-delay,0s)}
@@ -478,6 +484,7 @@ body.bulk-mode .card .badges{display:none}
 .ml-meta{font-size:12px;color:var(--text-dim);white-space:nowrap}
 .ml-meta b{color:var(--accent-text);font-weight:650}
 .ml-empty{color:var(--text-dim);font-size:13.5px;padding:6px 0}
+#ml-more{margin-top:14px}
 .rand-link h2.sec{margin-bottom:4px}
 .rand-link p{font-size:13.5px;color:var(--text-muted)}
 .rl-row{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
@@ -815,7 +822,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.14.2</span>
+    <span id="sidebar-version">v1.15.0</span>
   </div>
 </nav>
 
@@ -836,6 +843,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
       </div>
     </div>
     <div id="hero-facts">
+      <div id="online-fact" data-cloud hidden><span class="live-dot" aria-hidden="true"></span><b id="stat-online">0</b> <span id="online-word">online now</span></div>
       <div><b id="stat-games">0</b> games</div>
       <div><b id="stat-sites">0</b> websites</div>
       <div id="views-fact">Visit number <b id="stat-views">0</b></div>
@@ -847,6 +855,10 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
       <div class="shelf" id="recent-shelf">
         <h2 class="sec">Continue playing <a href="#" class="more" data-action="clear-recent-home" id="recent-clear-link" hidden>Clear</a></h2>
         <div class="shelf-row" id="recently-list"></div>
+      </div>
+      <div class="shelf" id="playing-shelf" hidden>
+        <h2 class="sec">Playing now</h2>
+        <div class="shelf-row" id="playing-grid"></div>
       </div>
       <div class="shelf" id="top-shelf" hidden>
         <h2 class="sec">Top rated <a href="#" class="more" data-action="sort-games" data-sort="top">See more</a></h2>
@@ -947,13 +959,14 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
     <div class="rl-text"><h2 class="sec">Make your own link</h2><p>Any name in front of these domains opens NGG. Press New for a random one: it's added to Links people made, below, for everyone to use. You can make 5 a week on each domain.</p></div>
     <div class="rl-rows" id="rl-rows"></div>
   </div>
-  <div class="st-legend" aria-label="What the dots mean"><span><span class="st-dot" data-st="ok"></span>Opens on your network</span><span><span class="st-dot" data-st="warn"></span>Opens, but shows an error page</span><span><span class="st-dot" data-st="bad"></span>Blocked here, or down</span></div>
+  <div class="st-legend" aria-label="What the dots mean"><span><span class="st-dot" data-st="ok"></span>Opens on your network</span><span><span class="st-dot" data-st="warn"></span>Opens to a different page</span><span><span class="st-dot" data-st="bad"></span>Blocked here, or down</span></div>
   <h2 class="sec">Official links</h2>
   <div class="links" id="ourlinks-grid"></div>
   <div class="made-links" id="made-links">
     <h2 class="sec">Links people made <small id="ml-count"></small></h2>
     <p class="ml-sub" id="ml-sub"></p>
     <div class="ml-list" id="ml-list"></div>
+    <button class="btn" id="ml-more" data-action="ml-more" hidden>Show more</button>
   </div>
 </section>
 <section id="page-other" class="page" aria-label="Other">
@@ -1129,7 +1142,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.14.2</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.15.0</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1260,7 +1273,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.14.2';
+const VERSION = '1.15.0';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1334,6 +1347,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.15.0', date: '12/20/26', entries: ['Home shows how many people are on NGG right now, and a Playing now row with the games they\'re playing', 'Every tile in the moving rows on Home can be clicked (some of them couldn\'t)', 'Links people made shows every link: press Show more for older ones', 'The dots on Our links catch links a school filter blocks even when it lets their pictures through', 'A row on Home with only a game or two no longer stretches them across the page'] },
   { version: '1.14.2', date: '12/17/26', entries: ['The gameplay video never blocks the game: clicks under it go to the game, and when you keep it while playing it sits beside the game. A Sound button turns its sound on', 'If a game loses the keyboard (Eaglercraft sometimes did), it gets it back by itself, without pressing Tab', 'New: EaglercraftX 1.12.2 WASM, a faster build for recent browsers'] },
   { version: '1.14.1', date: '12/17/26', entries: ['Subway Surfers and 17 other Unity games no longer stop at Loading 0% on phones and tablets', 'Retro Bowl College works again, and loads from NGG itself', 'BlockPost, Smash Karts and 1v1.lol say "Online play may not work": these copies may not be able to reach the games\' servers'] },
   { version: '1.14.0', date: '12/17/26', entries: ['The game rows on Home slide by slowly, taking turns left and right. Point at a row to stop it, or turn this off in Settings, under Appearance'] },
@@ -4529,7 +4543,7 @@ function navigate(page, save = true) {
   if (page === 'offline') renderOffline();
   if (page === 'collections') showAllCollections();
   if (page === 'ourlinks') { MadeLinks.loadShared(); renderLinkRows(); }
-  if (page === 'home') Marquee.apply(); // rows on a hidden page have no width, so they start when Home shows
+  if (page === 'home') { Marquee.apply(); if (Date.now() - Online.at > 30e3) Online.load(); } // rows on a hidden page have no width, so they start when Home shows
   if (page === 'ourlinks' || page === 'websites') LinkCheck.paint($('#page-' + page));
 }
 function applyTabOrder() {
@@ -4680,7 +4694,9 @@ const Marquee = {
     const w = set.getBoundingClientRect().width;
     if (w - 16 <= row.clientWidth) { this.undo(row); return false; } // they all fit: no need to move
     const copy = set.cloneNode(true);
-    copy.setAttribute('aria-hidden', 'true'); copy.inert = true;
+    // the copy must stay clickable (it's what's on screen half the time), but out of Tab and screen readers
+    copy.setAttribute('aria-hidden', 'true'); copy.classList.add('mq-copy');
+    copy.querySelectorAll('button, a, [tabindex]').forEach(e => e.setAttribute('tabindex', '-1'));
     copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
     track.append(copy);
     const dur = w / this.SPEED, t0 = this.started[row.id] || (this.started[row.id] = performance.now());
@@ -5014,7 +5030,7 @@ async function openGameModal(it) {
   if (it.mpWarn) setTimeout(() => toast(`${MP_WARN} in ${it.name}: this copy may not be able to reach the game's servers.`, 'error'), 600);
   $('#game-modal').classList.remove('site-mode'); $$('#game-modal .game-only').forEach(b => b.hidden = false);
   updateModalFav(); updateModalRate(); updateModalNote(); updateModalSave(); updateModalCommunity();
-  modalOpenedAt = Date.now(); watchPlay(it, null);
+  modalOpenedAt = Date.now(); watchPlay(it, null); setTimeout(() => Online.beat(), 0);
   $('#gm-loading-text').textContent = (it.size || 0) > 3e6 ? `Loading ${fmtBytes(it.size)}. Big builds take a few seconds.` : 'Loading';
   $('#game-modal').classList.add('open'); document.body.classList.add('modal-open');
   document.title = it.name + ' | NGG';
@@ -5039,7 +5055,7 @@ function closeGameModal() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   $('#game-modal').classList.remove('open', 'full'); FsBar.leave(); document.body.classList.remove('modal-open');
   const { old, f } = freshFrame(); old.replaceWith(f);
-  current = null; clearTimeout(completeTimer); Pop.hide(); LoadVideo.disarm();
+  current = null; clearTimeout(completeTimer); Pop.hide(); LoadVideo.disarm(); Online.beat();
   document.title = "Nolan & Grayson's Games"; playSound('close');
   if (lastFocus && lastFocus.focus) lastFocus.focus();
   resetInactivity();
@@ -6074,6 +6090,8 @@ const Cloud = (() => {
   }
   return {
     on, get, getMine, patch, token,
+    // Removes a path while the tab is closing (keepalive), with the token already in hand
+    drop(path) { if (!session || !session.token || session.exp < Date.now()) return; try { fetch(url(path, 'auth=' + encodeURIComponent(session.token)), { method: 'DELETE', keepalive: true }); } catch (e) {} },
     INC: n => ({ '.sv': { increment: n } }), NOW: { '.sv': 'timestamp' },
     uid: () => session && session.uid,
     signedIn: () => !!(session && session.refresh),
@@ -6426,6 +6444,64 @@ function showVisits(n) {
   el.title = `Everyone's visits to every NGG site. This is your visit number ${(parseInt(LS.str('ngg_views', '0'), 10) || 0).toLocaleString()}.`;
 }
 
+/* ---------- who's on NGG right now, and what they're playing ----------
+   Each open, visible NGG tab writes on/<anonymous id> = { t: now, g: the game it has open } once a minute, and
+   removes it when the tab closes or goes to the background. Anyone whose entry is under 2.5 minutes old counts as
+   online. Home reads the list while it's showing. Entries over 10 minutes old (a tab that crashed) can be cleared
+   by anyone, and the site clears them now and then. */
+const Online = {
+  live: null, people: [], at: 0, ACTIVE: 150e3,
+  game() { const m = $('#game-modal'); return m && m.classList.contains('open') && current && !current.isSite ? cloudKey(current) : null; },
+  async beat() {
+    if (!Cloud.on || !Off.online || document.hidden || this.live === false) return;
+    try {
+      await Cloud.token();
+      const g = this.game(), ok = await Cloud.patch({ ['on/' + Cloud.uid()]: g ? { t: Cloud.NOW, g } : { t: Cloud.NOW } });
+      if (!ok) this.live = false;
+    } catch (e) {}
+  },
+  leave() { if (Cloud.on && this.live !== false && Cloud.uid()) Cloud.drop('on/' + Cloud.uid()); },
+  async load() {
+    if (!Cloud.on || !Off.online || this.live === false) return;
+    try {
+      const all = await Cloud.get('on'), now = Cloud.now(), people = [], old = [];
+      for (const [uid, v] of Object.entries(all && typeof all === 'object' ? all : {})) {
+        const t = +(v && v.t) || 0;
+        if (now - t < this.ACTIVE) people.push({ uid, g: (v && typeof v.g === 'string') ? v.g : null });
+        else if (now - t > 15 * 6e4) old.push(uid);
+      }
+      this.people = people; this.at = Date.now(); this.live = true;
+      if (old.length && Math.random() < 0.2) Cloud.patch(Object.fromEntries(old.slice(0, 50).map(u => ['on/' + u, null]))).catch(() => {});
+    } catch (e) { if (/\(401\)/.test(e.message)) this.live = false; }
+    this.render();
+  },
+  render() {
+    const fact = $('#online-fact'), shelf = $('#playing-shelf'); if (!fact || !shelf) return;
+    const n = this.live ? this.people.length : 0, me = Cloud.uid();
+    fact.hidden = !n;
+    if (n) {
+      $('#stat-online').textContent = n.toLocaleString();
+      const justMe = n === 1 && this.people[0].uid === me;
+      $('#online-word').textContent = justMe ? 'online now (you)' : 'online now';
+      const playing = this.people.filter(x => x.g).length;
+      fact.title = `${n.toLocaleString()} ${n === 1 ? 'person' : 'people'} on NGG right now, counting every NGG site` + (playing ? `, ${playing.toLocaleString()} in a game` : '');
+    }
+    const counts = {};
+    for (const x of this.live ? this.people : []) if (x.g) counts[x.g] = (counts[x.g] || 0) + 1;
+    const games = getAllGames().filter(g => counts[cloudKey(g)]).sort((a, b) => counts[cloudKey(b)] - counts[cloudKey(a)] || byName(a, b)).slice(0, 12);
+    $('#playing-grid').innerHTML = games.map(g => cardHTML(g).replace('<div class="badges">', `<div class="badges"><span class="badge live" title="Playing it right now">${counts[cloudKey(g)].toLocaleString()} playing</span>`)).join('');
+    shelf.hidden = !games.length;
+    if (currentPage === 'home') Marquee.apply();
+  },
+  start() {
+    if (!Cloud.on) return;
+    this.beat().then(() => this.load());
+    setInterval(() => { this.beat(); if (currentPage === 'home' && !document.hidden && !$('#game-modal').classList.contains('open')) this.load(); }, 60e3);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.leave(); else this.beat().then(() => { if (currentPage === 'home') this.load(); }); });
+    addEventListener('pagehide', () => this.leave());
+  }
+};
+
 /* ---------- home shelves ---------- */
 function renderCommunityShelves() {
   const ts = $('#top-shelf'), ps = $('#played-shelf'); if (!ts || !ps) return;
@@ -6650,23 +6726,41 @@ const MadeLinks = {
     return null;
   },
   // Everyone's newest 60 links (at most every 2 minutes)
+  PAGE: 60, more: false, loadingMore: false,
+  // Links from the database, in pages of 60, newest first. endAt: only links made before then.
+  async page(endAt) {
+    const q = 'orderBy=' + encodeURIComponent('"t"') + (endAt ? '&endAt=' + endAt : '') + '&limitToLast=' + this.PAGE;
+    const all = await Cloud.get('l', q), got = Object.entries(all && typeof all === 'object' ? all : {});
+    return { n: got.length, links: got.map(([n, v]) => ({ n, d: +(v && v.d), t: +(v && v.t) || 0 })).filter(x => WILDCARD_DOMAINS[x.d] && /^[a-z]+-[a-z]+-[a-z]+$/.test(x.n)) };
+  },
+  merge(links) { const m = new Map(this.shared.map(x => [x.n, x])); for (const x of links) m.set(x.n, x); this.shared = [...m.values()]; },
+  // The newest links (at most every 2 minutes); older ones already shown stay
   loadShared(force) {
     if (!Cloud.on || !Off.online || (!force && Date.now() - this.sharedAt < 2 * 6e4)) return Promise.resolve();
     return this.loading || (this.loading = (async () => {
       try {
-        const all = await Cloud.get('l', 'orderBy=' + encodeURIComponent('"t"') + '&limitToLast=60');
-        this.shared = Object.entries(all && typeof all === 'object' ? all : {}).map(([n, v]) => ({ n, d: +(v && v.d), t: +(v && v.t) || 0 }))
-          .filter(x => WILDCARD_DOMAINS[x.d] && /^[a-z]+-[a-z]+-[a-z]+$/.test(x.n));
-        this.sharedOk = true;
+        const r = await this.page(0);
+        if (!this.sharedOk) this.more = r.n === this.PAGE; // the first time: are there older ones?
+        this.merge(r.links); this.sharedOk = true;
       } catch (e) { this.sharedOk = false; }
       this.sharedAt = Date.now(); this.loading = null; renderMadeLinks();
     })());
+  },
+  // Show more: the next 60, older than the oldest shown
+  async loadMore() {
+    if (!this.more || this.loadingMore || !this.shared.length) return;
+    this.loadingMore = true; renderMadeLinks();
+    try {
+      const oldest = Math.min(...this.shared.map(x => x.t)), r = await this.page(oldest - 1);
+      this.merge(r.links); this.more = r.n === this.PAGE;
+    } catch (e) { toast("Couldn't load more links. Check your internet.", 'error'); }
+    this.loadingMore = false; renderMadeLinks();
   },
   // Everyone's newest links with this person's own, newest first
   list() {
     const mine = new Set(this.mine().map(x => x.n)), all = new Map();
     for (const x of [...this.shared, ...this.mine()]) if (!all.has(x.n)) all.set(x.n, x);
-    return [...all.values()].sort((a, b) => b.t - a.t).slice(0, 60).map(x => ({ ...x, you: mine.has(x.n) }));
+    return [...all.values()].sort((a, b) => b.t - a.t).map(x => ({ ...x, you: mine.has(x.n) }));
   }
 };
 function renderLinkRows() {
@@ -6685,24 +6779,28 @@ function renderLinkRows() {
 function renderMadeLinks() {
   const box = $('#made-links'); if (!box) return;
   const list = MadeLinks.list();
-  $('#ml-count').textContent = list.length ? String(list.length) : '';
-  $('#ml-sub').textContent = MadeLinks.sharedOk ? 'The newest links anyone made. If one is blocked, try another.' : list.length ? 'Links you made.' : '';
+  $('#ml-count').textContent = list.length ? list.length.toLocaleString() + (MadeLinks.more ? '+' : '') : '';
+  $('#ml-sub').textContent = MadeLinks.sharedOk ? 'Every link anyone made, newest first. If one is blocked, try another.' : list.length ? 'Links you made.' : '';
   $('#ml-list').innerHTML = list.length ? list.map(x => {
     const u = linkUrl(x);
     return `<div class="ml-item">${stDot(u)}<a class="ml-url" href="${esc(u)}" target="_blank" rel="noopener">${esc(x.n)}<span>.${esc(WILDCARD_DOMAINS[x.d])}</span></a><span class="ml-meta">${x.you ? '<b>You</b> · ' : ''}${esc(timeAgo(x.t))}</span><button class="btn ghost sm icon" data-action="ml-copy" data-url="${esc(u)}" aria-label="Copy ${esc(x.n)}" title="Copy link"><svg class="i"><use href="#i-copy"/></svg></button></div>`;
   }).join('') : '<div class="ml-empty">No links yet. Make one above and it shows up here for everyone.</div>';
+  const more = $('#ml-more'); more.hidden = !(MadeLinks.sharedOk && MadeLinks.more);
+  more.disabled = MadeLinks.loadingMore; more.textContent = MadeLinks.loadingMore ? 'Loading…' : 'Show more';
   LinkCheck.paint(box);
 }
 
 /* ---------- does a link open on this network? ----------
-   Green: it opens. Red: nothing answers, so it's blocked here (or down, or not set up yet). Yellow, for NGG's
-   own sites only: something answers, but not with NGG (an error page like "not found"). For NGG's sites a
-   small picture every copy of NGG has must load; other sites only have to answer at all, so they're green or
-   red. Checked when they scroll into view on an open page, 6 at a time, remembered for 10 minutes. */
+   Green: it opens. Red: it's blocked here (or down, or not set up yet). Yellow, for NGG's own sites only:
+   something answers, but not NGG (an error page, or a filter's own page). For NGG's sites the check opens
+   ngg-ping.html in a hidden frame, the way you'd open the link; a filter that blocks pages but lets pictures
+   through shows up as red. Other sites only have to answer at all, so a filter that lets their requests through
+   but blocks opening them can still look green. Checked when they scroll into view on an open page, 6 at a time, remembered for 10 minutes. */
 const NGG_HOSTS = ['www.nolangraysongames.com', 'nolangraysongames.com', 'nolanbetter.github.io', 'nolanbetter-github-io.vercel.app', 'mathisfun-lilac.vercel.app', 'clevercom-iota.vercel.app'];
 const isNggHost = h => NGG_HOSTS.includes(h) || WILDCARD_DOMAINS.some(d => h === d || h.endsWith('.' + d));
-const ST_TEXT = { ok: 'Opens on your network', warn: 'Opens, but shows an error page instead of NGG', bad: 'Blocked on your network, or down', off: "You're offline", '': 'Checking' };
+const ST_TEXT = { ok: 'Opens on your network', warn: 'Opens, but to a different page (an error, or a filter\'s page)', bad: 'Blocked on your network, or down', off: "You're offline", '': 'Checking' };
 const stDot = url => `<span class="st-dot" data-check="${esc(url)}" data-st="" role="img" aria-label="${ST_TEXT['']}" title="${ST_TEXT['']}"></span>`;
+window.addEventListener('message', e => { if (e.data && e.data.ngg === 'pong') { const done = LinkCheck.frames.get(e.source); if (done) done(true); } });
 const LinkCheck = {
   seen: new Map(), waiting: [], busy: 0, io: null, watched: new Set(),
   key(url) { try { return new URL(url).origin; } catch (e) { return null; } },
@@ -6751,11 +6849,26 @@ const LinkCheck = {
   async probe(url) {
     const u = new URL(url);
     if (isNggHost(u.hostname)) {
-      if (await this.picture(u.origin + '/githublogo.png?ngg-check=' + Date.now())) return 'ok';
+      // Opening the page is what counts: a filter can block that while still letting pictures through
+      if (await this.opens(u.origin + '/ngg-ping.html?ngg-check=' + Date.now())) return 'ok';
+      if (await this.picture(u.origin + '/githublogo.png?ngg-check=' + Date.now())) return 'bad'; // its pictures load, but the page is blocked
       return (await this.answers(u.origin + '/?ngg-check=1')) ? 'warn' : 'bad';
     }
     u.searchParams.set('ngg-check', '1');
     return (await this.answers(u.href)) ? 'ok' : 'bad';
+  },
+  // Opens an NGG page in a hidden frame (sandboxed: it can only run its one line) and waits for it to say it opened
+  frames: new Map(),
+  opens(src) {
+    return new Promise(res => {
+      const f = document.createElement('iframe');
+      f.setAttribute('sandbox', 'allow-scripts'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.title = '';
+      f.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+      const done = ok => { clearTimeout(t); this.frames.delete(f.contentWindow); f.remove(); res(ok); };
+      const t = setTimeout(() => done(false), 9000);
+      f.src = src; document.body.append(f);
+      this.frames.set(f.contentWindow, done);
+    });
   },
   // Any answer at all, error pages included. A blocked or missing site fails before answering.
   answers(url) {
@@ -6781,7 +6894,7 @@ function initCommunity() {
 }
 function startCommunity() {
   if (!Cloud.on) return;
-  Comm.refresh(); countVisit(); prunePlays();
+  Comm.refresh(); countVisit(); prunePlays(); Online.start();
   votesQ = votesQ.then(() => syncVotes()).catch(e => console.warn(e)); // also sends ratings made before this existed
   setInterval(() => { if (!document.hidden) Comm.refresh(); }, 5 * 6e4);
   addEventListener('online', () => { Comm.refresh(); votesChanged(); });
@@ -6860,6 +6973,7 @@ document.addEventListener('click', async e => {
       if (a.dataset.action === 'rl-open') { window.open(linkUrl(x), '_blank', 'noopener'); break; }
       const ok = await copyText(linkUrl(x)); toast(ok ? 'Link copied' : "Couldn't copy the link", ok ? undefined : 'error'); break;
     }
+    case 'ml-more': MadeLinks.loadMore(); break;
     case 'ml-copy': { const ok = await copyText(a.dataset.url); toast(ok ? 'Link copied' : "Couldn't copy the link", ok ? undefined : 'error'); break; }
     case 'clear-search': closeSearch(true); $('#search').focus(); break;
     case 'search-hist-clear': searchHistory = []; LS.set('ngg_search_hist', []); closeSearch(); break;
@@ -6983,7 +7097,7 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'f' || e.key === 'F') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && $('#game-modal').classList.contains('open') && !$('.dialog.open')) { e.preventDefault(); toggleModalFullscreen(); return; }
   // Arrow keys move between tiles
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && e.target.matches('.card .play')) {
-    const grid = e.target.closest('.grid, .shelf-row'); const plays = $$('.card .play', grid).filter(b => !b.closest('[inert]')); const i = plays.indexOf(e.target); if (i < 0) return;
+    const grid = e.target.closest('.grid, .shelf-row'); const plays = $$('.card .play', grid).filter(b => !b.closest('.mq-copy')); const i = plays.indexOf(e.target); if (i < 0) return;
     let j = i; const tops = plays.map(p => p.getBoundingClientRect()); const row = tops.filter(r => Math.abs(r.top - tops[0].top) < 5).length || 1;
     if (e.key === 'ArrowRight') j = i + 1; else if (e.key === 'ArrowLeft') j = i - 1; else if (e.key === 'ArrowDown') j = i + row; else j = i - row;
     if (plays[j]) { e.preventDefault(); plays[j].focus(); plays[j].scrollIntoView({ block: 'nearest' }); }

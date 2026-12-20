@@ -6,6 +6,7 @@ NGG keeps its shared numbers in a free Firebase Realtime Database:
 - bug reports from the last 30 days,
 - plays per game: per day, and an all-time total,
 - the links people make on NGG's wildcard domains,
+- who's on NGG right now, and what game they have open,
 - the visit counter for every NGG site.
 
 Everything else (favorites, notes, settings, your own ratings) still stays in each visitor's browser.
@@ -46,7 +47,8 @@ people do what the rules allow. The rules are what keep the data safe, so never 
 
 ## Updating the rules
 
-When a new version of the site needs new rules (1.13.0 did, for all-time plays and shared links),
+When a new version of the site needs new rules (1.13.0 did, for all-time plays and shared links, and
+1.15.0 did, for who's online),
 open **Realtime Database → Rules**, replace everything with the new
 [`database.rules.json`](database.rules.json) and click **Publish**. The site keeps working before
 you do: it counts plays the old way and keeps new links on each visitor's device until the rules
@@ -68,6 +70,7 @@ can download the whole database at once.
 | `pt/<game>` | All-time plays from the day after `ptStart` on | Anyone | +1, only together with a play |
 | `ptStart` | The day all-time totals began | Anyone | Set once, to today |
 | `l/<name>` | A link someone made: `d` which domain (0 funnysmp.org, 1 heavenssmp.net, 2 walkingdown.shop, 3 open2play.online), `t` when | Anyone | New names only, made of the site's word lists (like `brave-teal-otter`), with a free slot. Never changed or deleted |
+| `on/<you>` | You're on NGG right now: `t` when your tab last checked in (once a minute), `g` the game you have open | Anyone | Only you, with today's time. Removed when your tab closes or goes to the background; anyone can remove an entry over 10 minutes old |
 | `lu/<you>/d<domain>/s0` … `s4` | Your 5 link slots on each domain: the name and when | Only you | Only you, with a new link. A slot frees up 7 days after it was used, so it's 5 links per domain per week |
 | `visits` | Visits to every NGG site, from everyone | Anyone | +1, at most once every 30 minutes per person |
 | `vu/<you>` | When you last counted as a visit | Only you | Only you, with a visit |

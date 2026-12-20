@@ -166,6 +166,22 @@
           }
         }
       }
+    },
+    "on": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && (auth.uid == $uid || (!newData.exists() && data.child('t').val() < now - 600000))",
+        ".validate": "newData.hasChildren(['t'])",
+        "t": {
+          ".validate": "newData.val() == now"
+        },
+        "g": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_~-]{1,100}$/)"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
