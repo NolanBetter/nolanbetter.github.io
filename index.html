@@ -221,12 +221,14 @@ h2.sec .more:hover{color:var(--text)}
 .shelf{margin-bottom:34px}
 .shelf-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(148px,176px);justify-content:start;gap:16px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
 /* moving rows on Home: the games slide by slowly, alternating left and right; hovering a row stops it */
-.shelf-row.mq{display:block;overflow:hidden;padding:4px 0 8px;margin:-4px 0 -2px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
+.shelf-row.mq{display:block;overflow:hidden;overflow:clip;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;padding:4px 0 8px;margin:-4px 0 -2px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
 .mq-track{display:flex;width:max-content;animation:mq-slide var(--mq-dur,60s) linear infinite;animation-delay:var(--mq-delay,0s)}
 .shelf-row.mq-right .mq-track{animation-direction:reverse}
 .mq-set{display:flex;gap:16px;padding-right:16px}
 .mq-set>.card{width:156px;flex:none}
-.shelf-row.mq:hover .mq-track,.shelf-row.mq:focus-within .mq-track,.shelf-row.mq.held .mq-track{animation-play-state:paused}
+/* stopped while the mouse is on it (a tap leaves :hover behind, so not after a touch), while it's held, or behind a game */
+html:not(.by-touch) .shelf-row.mq:hover .mq-track,.shelf-row.mq.over .mq-track,.shelf-row.mq.held .mq-track,body.modal-open .mq-track{animation-play-state:paused}
+.shelf-row.mq.drag,.shelf-row.mq.drag *{cursor:grabbing}
 @keyframes mq-slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .empty-line{color:var(--text-dim);font-size:14px;padding:18px 0}
 #changelog .cl{padding:0 0 18px;margin-bottom:18px;border-bottom:1px solid var(--border)}
@@ -822,7 +824,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.15.0</span>
+    <span id="sidebar-version">v1.15.1</span>
   </div>
 </nav>
 
@@ -1060,7 +1062,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
         <div class="row stack"><div class="lbl"><b>Theme</b></div><div class="swatches" id="theme-grid"></div></div>
         <div class="row"><div class="lbl"><b>Holiday themes</b><span>Switch to a special theme on holidays. You can turn it off for the day from the home page.</span></div><label class="switch"><input type="checkbox" id="seasonal-toggle"><span></span></label></div>
         <div class="row stack"><div class="lbl"><b>Background</b></div><div class="chips" id="bg-grid" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
-        <div class="row"><div class="lbl"><b>Moving game rows</b><span>The rows of games on Home slide by slowly. Point at a row to stop it. Off when Performance mode is on or your device asks for less motion.</span></div><label class="switch"><input type="checkbox" id="marquee-toggle"><span></span></label></div>
+        <div class="row"><div class="lbl"><b>Moving game rows</b><span>The rows of games on Home slide by slowly. Point at a row to stop it and scroll through it yourself. Off when Performance mode is on or your device asks for less motion.</span></div><label class="switch"><input type="checkbox" id="marquee-toggle"><span></span></label></div>
         <div class="row"><div class="lbl"><b>Click effects</b><span>A small burst wherever you click.</span></div><label class="switch"><input type="checkbox" id="click-effects-toggle"><span></span></label></div>
         <div class="row stack"><div class="chips" id="click-effect-grid" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
         <div class="row stack"><div class="lbl"><b>Custom CSS</b><span>Restyle anything. Variables like <code>--accent</code>, <code>--bg</code> and <code>--text</code> change the whole theme. It applies and saves as you type.</span></div>
@@ -1142,7 +1144,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.15.0</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.15.1</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1273,7 +1275,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.15.0';
+const VERSION = '1.15.1';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1347,6 +1349,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.15.1', date: '12/27/26', entries: ['Scroll through the moving rows on Home yourself: point at a row and use the mouse wheel, swipe sideways, or drag it. On phones, swipe it', 'A moving row always starts again when you leave it, from where you left it'] },
   { version: '1.15.0', date: '12/20/26', entries: ['Home shows how many people are on NGG right now, and a Playing now row with the games they\'re playing', 'Every tile in the moving rows on Home can be clicked (some of them couldn\'t)', 'Links people made shows every link: press Show more for older ones', 'The dots on Our links catch links a school filter blocks even when it lets their pictures through', 'A row on Home with only a game or two no longer stretches them across the page'] },
   { version: '1.14.2', date: '12/17/26', entries: ['The gameplay video never blocks the game: clicks under it go to the game, and when you keep it while playing it sits beside the game. A Sound button turns its sound on', 'If a game loses the keyboard (Eaglercraft sometimes did), it gets it back by itself, without pressing Tab', 'New: EaglercraftX 1.12.2 WASM, a faster build for recent browsers'] },
   { version: '1.14.1', date: '12/17/26', entries: ['Subway Surfers and 17 other Unity games no longer stop at Loading 0% on phones and tablets', 'Retro Bowl College works again, and loads from NGG itself', 'BlockPost, Smash Karts and 1v1.lol say "Online play may not work": these copies may not be able to reach the games\' servers'] },
@@ -4535,6 +4538,7 @@ function dismissSeason(quiet) {
    ===================================================================== */
 function navigate(page, save = true) {
   if (!PAGES[page]) page = 'home';
+  Marquee.save();
   $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
   $$('#sidebar .nav-item').forEach(t => { const on = t.dataset.page === page; t.classList.toggle('active', on); if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
   currentPage = page; if (save) LS.set('ngg_page', page);
@@ -4676,17 +4680,21 @@ function buildGames() { renderGames(); renderShelves(); renderFavorites(); }
 function renderLinks(id, list, prefix, check) { const el = $('#' + id); if (!el) return; el.innerHTML = list.map(x => linkHTML(x, prefix, check)).join(''); if (check) LinkCheck.paint(el); }
 /* ---------- moving game rows on Home, like Modrinth's front page ----------
    Each row's games are shown twice, side by side, and slide by half that width, so the loop has no seam.
-   Rows take turns going left and right. A row only moves when its games don't all fit. Pointing at a row,
-   touching it or tabbing into it stops it; tabbing in also puts it back to an ordinary row for the keyboard. */
+   Rows take turns going left and right. A row only moves when its games don't all fit. Pointing at a row or
+   touching it stops it, and it can be scrolled by hand either way without end: the mouse wheel, a sideways
+   swipe or a drag. It moves on from there once you leave. Tabbing in puts it back to an ordinary row for the
+   keyboard. The slide is a CSS animation, so scrolling by hand is moving that animation back or forth in time. */
 const Marquee = {
   SPEED: 24, // pixels a second, a bit slower than Modrinth's
-  started: {}, // when each row started, so a row that's drawn again carries on where it was
+  at: {}, // how far along each row is, in pixels, so a row that's drawn again carries on from there
   wanted() { return bool('ngg_marquee', true); },
   on() { return this.wanted() && !isPerfMode && !matchMedia('(prefers-reduced-motion: reduce)').matches; },
   apply() { let n = 0; for (const row of $$('#page-home .shelf-row')) if (this.setup(row, n % 2 === 1)) n++; },
   setup(row, right) {
+    const ok = this.on() && !row.dataset.mqOff && row.children.length && row.clientWidth;
+    if (ok && this.anim(row) && row.mqRight === right && row.mqW - 16 > row.clientWidth) return true; // already going
     this.undo(row);
-    if (!this.on() || row.dataset.mqOff || !row.children.length || !row.clientWidth) return false;
+    if (!ok) return false;
     const set = document.createElement('div'); set.className = 'mq-set';
     set.append(...row.children);
     const track = document.createElement('div'); track.className = 'mq-track'; track.append(set);
@@ -4699,26 +4707,125 @@ const Marquee = {
     copy.querySelectorAll('button, a, [tabindex]').forEach(e => e.setAttribute('tabindex', '-1'));
     copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
     track.append(copy);
-    const dur = w / this.SPEED, t0 = this.started[row.id] || (this.started[row.id] = performance.now());
-    track.style.setProperty('--mq-dur', dur.toFixed(2) + 's');
-    track.style.setProperty('--mq-delay', (-(((performance.now() - t0) / 1000) % dur)).toFixed(2) + 's');
+    row.mqW = w; row.mqRight = right;
+    const dur = w / this.SPEED;
+    track.style.setProperty('--mq-dur', dur.toFixed(3) + 's');
+    track.style.setProperty('--mq-delay', (-this.part(row, this.at[row.id] || 0) * dur).toFixed(3) + 's');
     row.classList.toggle('mq-right', right);
+    if (!row.mqWired) {
+      row.mqWired = true;
+      row.addEventListener('wheel', e => this.wheel(row, e), { passive: false });
+      row.addEventListener('dragstart', e => { if (row.classList.contains('mq')) e.preventDefault(); }); // no ghost picture
+      row.addEventListener('click', e => { if (row.mqNoClick) { e.preventDefault(); e.stopPropagation(); } }, true); // the end of a drag isn't a click
+    }
     return true;
   },
   undo(row) {
-    row.classList.remove('mq', 'mq-right', 'held');
+    this.save(row);
+    row.classList.remove('mq', 'mq-right', 'held', 'drag'); row.mqGo = 0;
     const track = row.querySelector(':scope > .mq-track'); if (!track) return;
     const set = track.querySelector('.mq-set'); if (set) row.append(...set.children);
     track.remove();
+  },
+  // ---- where a row is, and moving it by hand
+  anim(row) { const t = row.querySelector(':scope > .mq-track'); return (t && t.getAnimations && t.getAnimations()[0]) || null; },
+  part(row, x) { const w = row.mqW, p = (((x % w) + w) % w) / w; return row.mqRight ? 1 - p : p; }, // pixels along -> how much of the slide is done
+  pos(row) {
+    const a = this.anim(row); if (!a || a.currentTime == null) return null;
+    const t = a.effect.getComputedTiming(), p = (((a.currentTime - t.delay) % t.duration) + t.duration) % t.duration / t.duration;
+    return (row.mqRight ? 1 - p : p) * row.mqW;
+  },
+  move(row, px) {
+    const x = this.pos(row); if (x == null) return false;
+    const a = this.anim(row), t = a.effect.getComputedTiming();
+    let to = t.delay + this.part(row, x + px) * t.duration;
+    while (to < 0) to += t.duration; // the same spot a lap later: browsers rewind an animation that resumes below zero
+    a.currentTime = to;
+    return true;
+  },
+  // Remembers where rows are. Call it before drawing a row again or hiding the page: both restart the slide.
+  save(row) { for (const r of row ? [row] : $$('#page-home .shelf-row')) { const x = this.pos(r); if (x != null) this.at[r.id] = x; } },
+  // Eases a row along by some pixels, on top of whatever is left from before
+  glide(row, px) {
+    row.mqGo = (row.mqGo || 0) + px; if (row.mqGoing) return;
+    row.mqGoing = true; let last = performance.now();
+    const step = now => {
+      const go = row.mqGo, d = Math.abs(go) < 0.5 ? go : go * (1 - Math.exp(-Math.max(0, now - last) / 90)); last = now;
+      if (!go || !this.move(row, d)) { row.mqGo = 0; row.mqGoing = false; return; }
+      row.mqGo = go - d; requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  },
+  // ---- the wheel. Sideways (a trackpad swipe, or Shift and the wheel) always scrolls the row. A mouse wheel
+  // scrolls it once you've pointed at it, but not when the page was scrolling and the row just came under the
+  // mouse, so rows never catch a scroll down the page. A trackpad's up and down stays with the page.
+  picked: null, wheelRow: null, wheelAt: 0, mx: -1, my: -1,
+  isMouseWheel(e) { return !e.deltaX && (e.deltaMode !== 0 || (!!e.wheelDeltaY && e.wheelDeltaY % 120 === 0) || Math.abs(e.deltaY) % 4.000244140625 === 0); }, // that number: a mouse on a Mac
+  wheel(row, e) {
+    if (e.ctrlKey || !row.classList.contains('mq') || !this.anim(row)) return; // Ctrl and the wheel zooms the page
+    const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? row.clientWidth : 1;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); this.move(row, e.deltaX * unit); return; }
+    if (this.wheelRow !== row || !e.deltaY) return;
+    e.preventDefault();
+    this.glide(row, Math.sign(e.deltaY) * Math.max(40, Math.abs(e.deltaY * unit) * 1.6)); // one notch is about one game
+  },
+  // The row the mouse is on. Browsers can lose track of :hover for a moment when a row is drawn again under it.
+  over: null,
+  setOver(r) { if (r === this.over) return; if (this.over) this.over.classList.remove('over'); this.over = r; if (r) r.classList.add('over'); },
+  // ---- dragging, with the mouse or a finger
+  drag: null,
+  press(row, e) {
+    if (e.button || !e.isPrimary || !this.anim(row)) return;
+    clearTimeout(row.mqTimer); row.mqGo = 0; row.mqNoClick = false; row.classList.add('held');
+    this.drag = { row, id: e.pointerId, touch: e.pointerType !== 'mouse', x0: e.clientX, x: e.clientX, t: e.timeStamp, v: 0, on: false };
+  },
+  pull(e) {
+    const d = this.drag; if (!d || e.pointerId !== d.id) return;
+    if (!d.touch && !e.buttons) { this.release(e); return; } // let go outside the window
+    if (!d.on) {
+      if (Math.abs(e.clientX - d.x0) < 6) return; // still a click
+      d.on = true; d.row.mqNoClick = true; d.row.classList.add('drag');
+      try { d.row.setPointerCapture(d.id); } catch (err) {}
+    }
+    const dx = e.clientX - d.x, dt = Math.max(1, e.timeStamp - d.t);
+    this.move(d.row, -dx); d.v = d.v * 0.4 + (dx / dt) * 0.6; d.x = e.clientX; d.t = e.timeStamp;
+  },
+  release(e) {
+    const d = this.drag; if (!d || e.pointerId !== d.id) return;
+    const row = d.row; this.drag = null; row.classList.remove('drag');
+    if (d.on) {
+      if (e.type === 'pointerup' && e.timeStamp - d.t < 80) this.glide(row, Math.max(-900, Math.min(900, -d.v * 260))); // a flick carries on a little
+      setTimeout(() => { row.mqNoClick = false; }, 350);
+    }
+    // the mouse still being on the row keeps it stopped; after a touch there's a moment to tap a game
+    if (d.touch) row.mqTimer = setTimeout(() => row.classList.remove('held'), 2500); else row.classList.remove('held');
   }
 };
-// Touching a row stops it for a moment
-document.addEventListener('touchstart', e => { const r = e.target.closest && e.target.closest('.shelf-row.mq'); if (r) { r.classList.add('held'); clearTimeout(r.mqTimer); } }, { passive: true });
-document.addEventListener('touchend', e => { const r = e.target.closest && e.target.closest('.shelf-row.mq'); if (r) r.mqTimer = setTimeout(() => r.classList.remove('held'), 2500); }, { passive: true });
+document.addEventListener('pointerdown', e => {
+  document.documentElement.classList.toggle('by-touch', e.pointerType === 'touch'); Marquee.byKeys = false;
+  if (e.pointerType === 'touch') Marquee.setOver(null);
+  const r = e.target.closest && e.target.closest('.shelf-row.mq'); if (r) Marquee.press(r, e);
+}, { passive: true });
+window.addEventListener('pointermove', e => {
+  if (Marquee.drag) Marquee.pull(e);
+  if (e.pointerType !== 'mouse' || (e.clientX === Marquee.mx && e.clientY === Marquee.my)) return; // browsers repeat the last move after a scroll
+  Marquee.mx = e.clientX; Marquee.my = e.clientY; document.documentElement.classList.remove('by-touch');
+  Marquee.picked = (e.target.closest && e.target.closest('.shelf-row.mq')) || null; Marquee.setOver(Marquee.picked);
+}, { passive: true });
+['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, e => Marquee.release(e), { passive: true }));
+window.addEventListener('scroll', () => { Marquee.picked = null; Marquee.setOver(null); }, { passive: true });
+// the mouse left the window, or went into a game
+['mouseleave', 'blur'].forEach(t => (t === 'blur' ? window : document.documentElement).addEventListener(t, () => Marquee.setOver(null)));
+// Each run of wheel turns belongs to what it started on: the row you pointed at, or the page
+document.addEventListener('wheel', e => {
+  if (e.timeStamp - Marquee.wheelAt > 250) Marquee.wheelRow = Marquee.picked && Marquee.picked.contains(e.target) && Marquee.isMouseWheel(e) ? Marquee.picked : null;
+  Marquee.wheelAt = e.timeStamp;
+}, { capture: true, passive: true });
+document.addEventListener('keydown', e => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) Marquee.byKeys = true; }, true);
 // The keyboard gets an ordinary row; it starts moving again once focus leaves it
 document.addEventListener('focusin', e => {
   const r = e.target.closest && e.target.closest('.shelf-row.mq');
-  if (r && e.target.matches(':focus-visible')) {
+  if (r && Marquee.byKeys && e.target.matches(':focus-visible')) {
     r.dataset.mqOff = '1'; Marquee.moving = true; // moving the tiles can make the browser drop focus for a moment
     Marquee.undo(r); e.target.focus({ preventScroll: true }); Marquee.moving = false;
   }
@@ -4732,6 +4839,7 @@ window.addEventListener('resize', () => { clearTimeout(mqResize); mqResize = set
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => Marquee.apply());
 
 function renderShelves() {
+  Marquee.save();
   const recent = recentlyPlayed.map(r => findPlayable(r.href)).filter(Boolean).slice(0, 10);
   $('#recently-list').innerHTML = recent.map(cardHTML).join('');
   $('#recent-shelf').hidden = !recent.length;
@@ -5057,7 +5165,7 @@ function closeGameModal() {
   const { old, f } = freshFrame(); old.replaceWith(f);
   current = null; clearTimeout(completeTimer); Pop.hide(); LoadVideo.disarm(); Online.beat();
   document.title = "Nolan & Grayson's Games"; playSound('close');
-  if (lastFocus && lastFocus.focus) lastFocus.focus();
+  if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   resetInactivity();
 }
 function updateModalFav() { if (!current || current.isSite) return; const on = favorites.includes(getGameId(current)); const b = $('#modal-fav-btn'); b.setAttribute('aria-pressed', on); b.title = on ? 'Remove from favorites' : 'Add to favorites'; b.querySelector('svg').style.fill = on ? 'currentColor' : 'none'; b.style.color = on ? 'var(--gold)' : ''; }
@@ -6489,6 +6597,7 @@ const Online = {
     const counts = {};
     for (const x of this.live ? this.people : []) if (x.g) counts[x.g] = (counts[x.g] || 0) + 1;
     const games = getAllGames().filter(g => counts[cloudKey(g)]).sort((a, b) => counts[cloudKey(b)] - counts[cloudKey(a)] || byName(a, b)).slice(0, 12);
+    Marquee.save($('#playing-grid'));
     $('#playing-grid').innerHTML = games.map(g => cardHTML(g).replace('<div class="badges">', `<div class="badges"><span class="badge live" title="Playing it right now">${counts[cloudKey(g)].toLocaleString()} playing</span>`)).join('');
     shelf.hidden = !games.length;
     if (currentPage === 'home') Marquee.apply();
@@ -6504,6 +6613,7 @@ const Online = {
 
 /* ---------- home shelves ---------- */
 function renderCommunityShelves() {
+  Marquee.save();
   const ts = $('#top-shelf'), ps = $('#played-shelf'); if (!ts || !ps) return;
   if (!Cloud.on) { ts.hidden = ps.hidden = true; return; }
   const games = getAllGames().filter(g => cloudKey(g));
