@@ -1,6 +1,6 @@
 {
-  "name": "Nolan & Grayson's Games",
-  "short_name": "NGG",
+  "name": "Nolan's and Grayson's Games",
+  "short_name": "Nolan's and Grayson's Games",
   "description": "Browser games you can open in one click and play offline.",
   "start_url": "./",
   "scope": "./",
