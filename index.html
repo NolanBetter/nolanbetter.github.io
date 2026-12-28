@@ -318,6 +318,9 @@ html:not(.by-touch) .shelf-row.mq:hover .mq-track,.shelf-row.mq.over .mq-track,.
 .badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:5px;font-size:11.5px;font-weight:650;background:color-mix(in oklab,#000,transparent 35%);color:#fff;backdrop-filter:blur(4px)}
 .badge svg{width:13px;height:13px}
 .badge.saved{color:#8df5bd}
+.card-note{font-size:12.5px;line-height:1.35;color:var(--text-dim);margin-top:3px}
+.card-act{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;font-size:12.5px;color:var(--text-dim)}
+.card-act .act{position:relative;z-index:2}
 .badge.new{background:var(--accent);color:var(--on-accent)}
 .card.needs-net .cover{filter:grayscale(.85) brightness(.6)}
 .card.needs-net .card-title{color:var(--text-dim)}
@@ -348,10 +351,10 @@ body.bulk-mode .card .badges{display:none}
 .link .open{position:absolute;inset:0;z-index:1;border-radius:var(--r-md)}
 .link .fi{width:34px;height:34px;border-radius:8px;background:var(--surface2);display:grid;place-items:center;flex:none;overflow:hidden;font-weight:750;font-size:14px;color:var(--text-muted);position:relative}
 .link .fi img{width:20px;height:20px;position:absolute}
+.link .fi img.art{width:100%;height:100%;object-fit:cover}
 .link .txt{min-width:0;flex:1}
 .link .name{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .link .dom{font-size:12.5px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.links.wrap .name,.links.wrap .dom{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .link .name.blocked{color:var(--text-dim);text-decoration:line-through}
 .link .name.pageb{color:var(--accent2)}
 .link .name.discord{color:#8c9eff}
@@ -833,7 +836,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.17.0</span>
+    <span id="sidebar-version">v1.18.0</span>
   </div>
 </nav>
 
@@ -878,6 +881,10 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
       <div class="shelf" id="played-shelf" hidden>
         <h2 class="sec">Most played <a href="#" class="more" data-action="sort-games" data-sort="played">See more</a></h2>
         <div class="shelf-row" id="played-grid"></div>
+      </div>
+      <div class="shelf" id="eagler-shelf">
+        <h2 class="sec">Eaglercraft <a href="#" class="more" data-action="nav" data-page="eaglercraft">See all</a></h2>
+        <div class="shelf-row" id="eagler-home-grid"></div>
       </div>
       <div class="shelf">
         <h2 class="sec">Quick picks <a href="#" class="more" data-action="nav" data-page="games">All games</a></h2>
@@ -960,8 +967,8 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <div class="links" id="websites-grid"></div>
 </section>
 <section id="page-eaglercraft" class="page" aria-label="Eaglercraft">
-  <div class="page-head"><h1>Eaglercraft</h1><p>Minecraft that runs in the browser. The builds hosted here are full single files, so you can save any of them and play with no internet.</p></div>
-  <div class="eagler-group"><h2 class="sec">Hosted on Nolan's and Grayson's Games</h2><div class="links wrap" id="eaglercraft-grid"></div></div>
+  <div class="page-head"><h1>Eaglercraft <small id="eagler-live"></small></h1><p>Minecraft that runs in the browser. The builds hosted here are full single files, so you can save any of them and play with no internet.</p></div>
+  <div class="eagler-group"><h2 class="sec">Hosted on Nolan's and Grayson's Games</h2><div class="grid" id="eaglercraft-grid"></div></div>
   <div class="eagler-group"><h2 class="sec">Other launchers</h2><div class="links" id="eaglercraft-ext-grid"></div></div>
 </section>
 <section id="page-ourlinks" class="page" aria-label="Our links">
@@ -1153,7 +1160,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.17.0</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.18.0</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1285,7 +1292,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.17.0';
+const VERSION = '1.18.0';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1395,6 +1402,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.18.0', date: '12/28/26', entries: ['Every Eaglercraft version has its own icon, star ratings, plays and how many people are playing it, just like the games', 'Eaglercraft has its own row on Home, and shows up in Playing now, Top rated and Most played', 'New: Eaglercraft 26.2', 'Replaced the broken Eaglercraft 1.11.2', 'Fixed a moving row on Home staying stopped after you drag it and let go somewhere else'] },
   { version: '1.17.0', date: '12/28/26', entries: ['Eaglercraft 26.3, the newest version we have. It keeps its own worlds and settings, so your worlds in the older versions stay as they are', 'Version numbers on the Eaglercraft page are no longer cut off'] },
   { version: '1.16.0', date: '12/28/26', entries: ['Downloaded games work: web ports and other games that load files from the internet now run from the one HTML file you download, even where jsDelivr is blocked', 'A small Nolan\'s and Grayson\'s Games tag sits in the bottom right in fullscreen, in games opened in their own tab and in downloaded files. Clicks go straight through it', 'The site says Nolan\'s and Grayson\'s Games everywhere now'] },
   { version: '1.15.1', date: '12/27/26', entries: ['Scroll through the moving rows on Home yourself: point at a row and use the mouse wheel, swipe sideways, or drag it. On phones, swipe it', 'A moving row always starts again when you leave it, from where you left it'] },
@@ -4173,27 +4181,28 @@ const BASE_GAMES = [
 {name:"ʘ",href:"games/ugs/game-1vof9yhr.html",icon:"🎮",tags:[]}
 ];
 const EAGLERCRAFT = [
-{name:"Eaglercraft 1.5.2",href:"eaglercraft/Eaglercraft 152.html",cls:'',local:1,size:16523194,self:1},
-{name:"EaglercraftX 1.8",href:"eaglercraft/Eaglercraft 188.html",cls:'',local:1,size:18454821,self:1},
-{name:"EaglercraftX 1.9.4",href:"eaglercraft/Eaglercraft 194.html",cls:'',local:1,size:26056935,self:1},
-{name:"Eaglercraft 1.11.2",href:"eaglercraft/Eaglercraft 1112.html",cls:'',local:1,size:8947424,self:1},
-{name:"EaglercraftX 1.12.2",href:"eaglercraft/Eaglercraft 1122.html",cls:'',local:1,size:19966400,self:1},
-{name:"EaglercraftX 1.12.2 WASM",href:"eaglercraft/Eaglercraft 1122 WASM.html",cls:'',local:1,size:25066316,self:1,desc:"Faster. Needs a recent browser (Chrome 119 or newer)"},
-{name:"EaglercraftX 1.20.1",href:"eaglercraft/Eaglercraft 1201.html",cls:'',local:1,size:25322010,self:1},
-{name:"EaglercraftL 1.21.4",href:"https://new-sandbox-program-39-16834383.codehs.me/index.html",cls:''},
-{name:"Eaglercraft 26.3 WASM",href:"eaglercraft/Eaglercraft 263 WASM.html",cls:'',local:1,size:68220290,self:1,desc:"Newest version. Needs a recent browser (Chrome 119 or newer)"},
-{name:"Eaglerforge 1.8.8",href:"eaglercraft/Eaglerforge 188.html",cls:'',local:1,size:41569794,self:1},
-{name:"EaglerRinth",href:"https://eaglerrinth.github.io/index.html",cls:''},
-{name:"DragonXLite 1.8.8",href:"eaglercraft/DragonXLite.html",cls:'',local:1,size:22060673,self:1},
-{name:"Zeta Client 1.11.2",href:"eaglercraft/Zeta Client.html",cls:'',local:1,size:26000291,self:1},
-{name:"Tuff Client 1.12.2",href:"eaglercraft/Tuff Client 1122.html",cls:'',local:1,size:46995849,self:1},
-{name:"Starlike Client 1.8.8",href:"eaglercraft/Starlike Client 188.html",cls:'',local:1,size:32910192,self:1},
-{name:"Pixel Client 1.8.8",href:"eaglercraft/Pixel Client 188.html",cls:'',local:1,size:30588771,self:1},
-{name:"Pixel Client 1.12.2",href:"eaglercraft/Pixel Client 1122.html",cls:'',local:1,size:34231874,self:1},
-{name:"Astra Client 1.8.8",href:"eaglercraft/Astra Client 188.html",cls:'',local:1,size:70457776,self:1},
-{name:"Resent Client 1.8.8",href:"eaglercraft/Resent Client 188.html",cls:'',local:1,size:28569119,self:1},
-{name:"Eclix",href:"https://eaglercrafthub.github.io/index.html",cls:''},
-{name:"Ampler Launcher",href:"https://irv77.github.io/AmplerLauncher/",cls:''}
+{name:"Eaglercraft 1.5.2",href:"eaglercraft/Eaglercraft 152.html",cover:"covers/eagler/152.webp",cls:'',local:1,size:16523194,self:1},
+{name:"EaglercraftX 1.8",href:"eaglercraft/Eaglercraft 188.html",cover:"covers/eagler/188.webp",cls:'',local:1,size:18454821,self:1},
+{name:"EaglercraftX 1.9.4",href:"eaglercraft/Eaglercraft 194.html",cover:"covers/eagler/194.webp",cls:'',local:1,size:26056935,self:1},
+{name:"Eaglercraft 1.11.2",href:"eaglercraft/Eaglercraft 1112.html",cover:"covers/eagler/1112.webp",cls:'',local:1,size:28584646,self:1},
+{name:"EaglercraftX 1.12.2",href:"eaglercraft/Eaglercraft 1122.html",cover:"covers/eagler/1122.webp",cls:'',local:1,size:19966400,self:1},
+{name:"EaglercraftX 1.12.2 WASM",href:"eaglercraft/Eaglercraft 1122 WASM.html",cover:"covers/eagler/1122-wasm.webp",cls:'',local:1,size:25066316,self:1,desc:"Faster. Needs a recent browser (Chrome 119 or newer)"},
+{name:"EaglercraftX 1.20.1",href:"eaglercraft/Eaglercraft 1201.html",cover:"covers/eagler/1201.webp",cls:'',local:1,size:25322010,self:1},
+{name:"EaglercraftL 1.21.4",href:"https://new-sandbox-program-39-16834383.codehs.me/index.html",cover:"covers/eagler/1214.webp",cls:''},
+{name:"Eaglercraft 26.2",href:"eaglercraft/Eaglercraft 262.html",cover:"covers/eagler/262.webp",cls:'',local:1,size:76327036,self:1,fresh:1,desc:"Needs a recent browser (Chrome 119 or newer)"},
+{name:"Eaglercraft 26.3 WASM",href:"eaglercraft/Eaglercraft 263 WASM.html",cover:"covers/eagler/263.webp",cls:'',local:1,size:68220290,self:1,fresh:1,desc:"Newest version. Needs a recent browser (Chrome 119 or newer)"},
+{name:"Eaglerforge 1.8.8",href:"eaglercraft/Eaglerforge 188.html",cover:"covers/eagler/eaglerforge.webp",cls:'',local:1,size:41569794,self:1},
+{name:"EaglerRinth",href:"https://eaglerrinth.github.io/index.html",cover:"covers/eagler/eaglerrinth.webp",cls:''},
+{name:"DragonXLite 1.8.8",href:"eaglercraft/DragonXLite.html",cover:"covers/eagler/dragonxlite.webp",cls:'',local:1,size:22060673,self:1},
+{name:"Zeta Client 1.11.2",href:"eaglercraft/Zeta Client.html",cover:"covers/eagler/zeta.webp",cls:'',local:1,size:26000291,self:1},
+{name:"Tuff Client 1.12.2",href:"eaglercraft/Tuff Client 1122.html",cover:"covers/eagler/tuff.webp",cls:'',local:1,size:46995849,self:1},
+{name:"Starlike Client 1.8.8",href:"eaglercraft/Starlike Client 188.html",cover:"covers/eagler/starlike.webp",cls:'',local:1,size:32910192,self:1},
+{name:"Pixel Client 1.8.8",href:"eaglercraft/Pixel Client 188.html",cover:"covers/eagler/pixel-188.webp",cls:'',local:1,size:30588771,self:1},
+{name:"Pixel Client 1.12.2",href:"eaglercraft/Pixel Client 1122.html",cover:"covers/eagler/pixel-1122.webp",cls:'',local:1,size:34231874,self:1},
+{name:"Astra Client 1.8.8",href:"eaglercraft/Astra Client 188.html",cover:"covers/eagler/astra.webp",cls:'',local:1,size:70457776,self:1},
+{name:"Resent Client 1.8.8",href:"eaglercraft/Resent Client 188.html",cover:"covers/eagler/resent.webp",cls:'',local:1,size:28569119,self:1},
+{name:"Eclix",href:"https://eaglercrafthub.github.io/index.html",cover:"covers/eagler/eclix.webp",cls:''},
+{name:"Ampler Launcher",href:"https://irv77.github.io/AmplerLauncher/",cover:"covers/eagler/ampler.webp",cls:''}
 
 ];
 const WEBSITES = [{name:"Helios Browser #1",href:"https://helios-browser.vercel.app/",cls:""},{name:"Helios Browser #2",href:"https://helios-main-4-16277712.codehs.me/",cls:""},{name:"Helios Browser #3",href:"https://secret-14830781.codehs.me/",cls:""},{name:"Math Help",href:"https://math-help-10477068.codehs.me/proxies.html",cls:"pageb"},{name:"Falcon Hub",href:"https://falcon-hub-2-14106850.codehs.me/",cls:"blocked"},{name:"Cool Web Browser",href:"https://web-13738023.codehs.me/",cls:"pageb"},{name:"gn-whoknows",href:"https://new-sandbox-program-8-16195494.codehs.me/",cls:""},{name:"Gamers Corner",href:"https://gamerscorner.codehs.me/",cls:"pageb"},{name:"Sigma Drift",href:"https://sigma-drift2-14009523.codehs.me/",cls:"pageb"},{name:"Max D Games",href:"https://html-6835466.codehs.me/games.html",cls:"pageb"},{name:"Wise Educational tools",href:"https://wise-educational-tools-10184503.codehs.me/games.html",cls:"pageb"},{name:"Epic math games",href:"https://epicmathgames-11368087.codehs.me/",cls:""},{name:"Blox Games",href:"https://html-2-11096731.codehs.me/",cls:"pageb"},{name:"Fern #1",href:"https://s3.amazonaws.com/fernisbest/index.html",cls:""},{name:"Fun Games",href:"https://useful-websites-11384316.codehs.me/fun-games-page.html",cls:"pageb"},{name:"Unblocked Web #1",href:"https://unlocked-14104483.codehs.me/links.html",cls:"pageb"},{name:"Greeni's Unblocked Games",href:"https://looker-drive-15229361.codehs.me/index.html",cls:"pageb"},{name:"Talon Games",href:"https://talongames-15869241.codehs.me/projects",cls:""},{name:"Otto's Site",href:"https://superdupercool.codehs.me/",cls:"pageb"},{name:"Untitled 2.0",href:"https://untitledsite2point02.codehs.me/",cls:""},{name:"Private Server",href:"https://private-server-v6-maybe-16143815.codehs.me/",cls:"pageb"},{name:"Hyper Unblocker",href:"https://hype-13705391.codehs.me/",cls:""},{name:"Gaming Zone",href:"https://gamesite-2-9809323.codehs.me/game.html",cls:""},{name:"TalonOS",href:"https://nexusos-15319152.codehs.me/",cls:""},{name:"Elite Games",href:"https://eliteforever-15439918.codehs.me/index.html",cls:""},{name:"toaster",href:"https://funny-cheese-toaster-16543182.codehs.me/",cls:"pageb"},{name:"Story Network",href:"https://story-network-math-16177875.codehs.me/",cls:"pageb"},{name:"Quiz Math 10",href:"https://quiz-math-10.us/",cls:""},{name:"Oregon Trail",href:"https://oregontrail.ws/games/the-oregon-trail-deluxe/play/",cls:""},{name:"Subway Surfers",href:"https://warehouse.galaxydve.com/content/5078462/bin/index.html",cls:""},{name:"Squishy Earth",href:"https://www.byronknoll.com/earth.html",cls:""},{name:"Play Spent",href:"https://playspent.org/",cls:""},{name:"eChalk",href:"https://www.echalk.co.uk/amusements/Games/games.html",cls:""},{name:"gn-math #1",href:"https://eclipzeunbgs.codehs.me",cls:""},{name:"gn-math #2",href:"https://cool-2-15870625.codehs.me/",cls:""},{name:"Encoder/Decoder",href:"https://new-sandbox-program-82-17205112.codehs.me/index.html",cls:""},{name:"Data URL Converter",href:"https://new-sandbox-program-83-17227451.codehs.me/index.html",cls:""},{name:"Doge",href:"https://dogeub-sooty.vercel.app/",cls:""},{name:"Hideout",href:"https://hideout-now.lovable.app/",cls:""},{name:"Semantris",href:"https://research.google.com/semantris/",cls:""},{name:"Lander",href:"https://ehmorris.com/lander/",cls:""},{name:"Games from Photopea",href:"https://www.photopea.com/games/",cls:""},{name:"multiplayer golf",href:"https://multiplayer.golf/",cls:""},{name:"Atom Clicker",href:"https://atom-clicker.ayfri.com/",cls:""},{name:"Roblox",href:"https://rblx-7918337.codehs.me/",cls:"pageb"}];
@@ -4230,7 +4239,9 @@ const sortKey = n => String(n).replace(/^[^\p{L}\p{N}]+/u, '');
 const byName = (a, b) => NAME_ORDER.compare(sortKey(a.name), sortKey(b.name));
 BASE_GAMES.sort(byName);
 EAGLERCRAFT.forEach(e => { if (e.local) e.kind = 'eagler'; });
-const EAGLER_LOCAL = EAGLERCRAFT.filter(e => e.local);
+// Newest version first, then the clients
+const eaglerVer = e => (e.name.match(/\d+(\.\d+)+/) || ['0'])[0];
+const EAGLER_LOCAL = EAGLERCRAFT.filter(e => e.local).sort((a, b) => /^eaglercraft/i.test(b.name) - /^eaglercraft/i.test(a.name) || NAME_ORDER.compare(eaglerVer(b), eaglerVer(a)) || byName(a, b));
 
 /* =====================================================================
    STATE  (same keys as 1.8.x)
@@ -4281,6 +4292,7 @@ if (panicKey === 'Alt+h') panicKey = 'Alt+H'; // 1.8.1 default was stored lowerc
    ITEMS
    ===================================================================== */
 function getAllGames() { return [...BASE_GAMES, ...customGames]; }
+const communityItems = () => [...getAllGames(), ...EAGLER_LOCAL]; // what Top rated, Most played and Playing now pick from
 function getGameId(g) { return g.isCustom ? 'game:' + g.id : g.kind === 'eagler' ? 'link:' + g.href : 'game:' + g.href; }
 function getGameIcon(g) { return customIcons[getGameId(g)] || g.icon || ''; }
 function findPlayable(href) { return getAllGames().find(g => g.href === href) || EAGLER_LOCAL.find(e => e.href === href) || null; }
@@ -4596,6 +4608,7 @@ function navigate(page, save = true) {
   if (page === 'offline') renderOffline();
   if (page === 'collections') showAllCollections();
   if (page === 'ourlinks') { MadeLinks.loadShared(); renderLinkRows(); }
+  if (page === 'eaglercraft' && Date.now() - Online.at > 30e3) Online.load();
   if (page === 'home') { Marquee.apply(); if (Date.now() - Online.at > 30e3) Online.load(); } // rows on a hidden page have no width, so they start when Home shows
   if (page === 'ourlinks' || page === 'websites') LinkCheck.paint($('#page-' + page));
 }
@@ -4645,6 +4658,7 @@ function cardHTML(it) {
   const id = getGameId(it), fav = favorites.includes(id);
   const avail = Off.isAvailable(it), meta = Off.saved.get(it.href);
   const badges = [];
+  if (it.kind === 'eagler') badges.push(liveBadge(it));
   if (it.isCustom) badges.push(`<span class="badge">Imported</span>`);
   else if (avail) badges.push(`<span class="badge saved">${icon('saved')}${meta && meta.partial ? 'Play once' : 'Saved'}</span>`);
   if (it.fresh && !recentlyPlayed.some(r => r.href === it.href)) badges.push(`<span class="badge new">New</span>`);
@@ -4655,6 +4669,11 @@ function cardHTML(it) {
 <button class="play" aria-label="Play ${esc(it.name)}"></button>${coverHTML(it)}${statHTML(it)}<div class="badges">${badges.join('')}</div><span class="check">${icon('check')}</span>
 <button class="fav${fav ? ' on' : ''}" aria-label="${fav ? 'Remove from favorites' : 'Add to favorites'}" aria-pressed="${fav}">${icon('star')}</button>
 <div class="card-meta"><div class="card-title" title="${esc(it.name)}">${esc(it.name)}</div><div class="card-sub">${it.mpWarn ? `<span class="tags warn" title="${MP_WARN}">${MP_WARN}</span>` : `<span class="tags">${esc(tags || (it.kind === 'eagler' ? 'Eaglercraft' : 'Game'))}</span>`}${crHTML(it)}${starsHTML(id)}</div></div></div>`;
+}
+// On the Eaglercraft page a tile also has its size, what it needs, and a Save button
+function eaglerCardHTML(it) {
+  const avail = Off.isAvailable(it), end = '</div></div>', h = cardHTML(it);
+  return h.slice(0, -end.length) + `${it.desc ? `<p class="card-note">${esc(it.desc)}</p>` : ''}<div class="card-act"><span>${fmtBytes(it.size)}</span><button class="btn sm act" data-action="item-save" aria-label="${avail ? 'Remove offline copy' : 'Save offline'}">${icon(avail ? 'trash' : 'tray')}<span>${avail ? 'Remove' : 'Save'}</span></button></div>` + end;
 }
 function linkHTML(item, prefix, check) {
   const id = prefix + item.href, fav = favorites.includes(id), local = item.kind === 'eagler';
@@ -4667,13 +4686,15 @@ function linkHTML(item, prefix, check) {
     right += `<button class="btn sm act" data-action="item-save" aria-label="${avail ? 'Remove offline copy' : 'Save offline'}">${icon(avail ? 'trash' : 'tray')}<span>${avail ? 'Remove' : 'Save'}</span></button>`;
   }
   const letter = esc((item.name.match(/[A-Za-z0-9]/) || ['?'])[0].toUpperCase());
-  const fi = local ? `<span class="fi">${icon('cube')}</span>` : `<span class="fi">${letter}${href.startsWith('http') ? `<img src="${esc(favicon(href))}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+  const fi = local ? `<span class="fi">${icon('cube')}</span>` : `<span class="fi">${letter}${item.cover ? `<img class="art" src="${coverUrl(item.cover)}" alt="" loading="lazy" onerror="this.remove()">` : href.startsWith('http') ? `<img src="${esc(favicon(href))}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
   const needs = local && !Off.online && !Off.isAvailable(item);
   const dot = check && /^https?:/.test(href) ? stDot(href) : '';
   return `<div class="link${needs ? ' needs-net' : ''}" data-id="${esc(id)}"><button class="open" aria-label="Open ${esc(item.name)}"></button>${fi}${dot}<div class="txt"><div class="name ${esc(item.cls || '')}">${esc(item.name)}</div><div class="dom">${esc(sub)}</div></div>${item.cls === 'blocked' ? '<span class="tag">Blocked</span>' : ''}${right}<button class="fav${fav ? ' on' : ''}" aria-label="${fav ? 'Remove from favorites' : 'Add to favorites'}" aria-pressed="${fav}">${icon('star')}</button></div>`;
 }
+// The Games page lists games. When it's about ratings, plays, bug reports or what you've played or saved, Eaglercraft is in it too.
+const gamePool = () => ['top', 'played', 'rating', 'bugs'].includes(currentSort) || ['bugs', 'rated', 'played', 'saved'].includes(currentFilter) ? communityItems() : getAllGames();
 function filteredGames() {
-  let list = getAllGames();
+  let list = gamePool();
   if (currentFilter === 'played') { const p = new Set(recentlyPlayed.map(r => r.href)); list = list.filter(g => p.has(g.href)); }
   else if (currentFilter === 'rated') list = list.filter(g => ratings[getGameId(g)]);
   else if (currentFilter === 'bugs') list = list.filter(g => Comm.bt[cloudKey(g)] > 0);
@@ -4704,7 +4725,7 @@ function renderGames(reset) {
   const empty = $('#games-empty');
   empty.hidden = list.length > 0;
   if (!list.length) empty.textContent = { saved: 'No saved games yet. Open a game and press Save offline.', custom: 'No imported games. Add one in Settings, under Games and links.', played: "You haven't played anything yet.", bugs: Comm.btAt ? 'No game has a bug report from the last 30 days.' : 'Loading bug reports…', rated: "You haven't rated any games yet. Hover a tile and click a star." }[currentFilter] || 'No games in this category.';
-  $('#games-count').textContent = list.length === getAllGames().length ? list.length : `${list.length} of ${getAllGames().length}`;
+  $('#games-count').textContent = list.length === gamePool().length ? list.length : `${list.length} of ${gamePool().length}`;
   // the bug reports view needs everyone's reports, which load the first time you pick it
   if (bugView() && Cloud.on) Comm.loadAllBugs().then(fresh => { if (fresh && currentPage === 'games' && bugView()) renderGames(true); });
 }
@@ -4845,6 +4866,8 @@ const Marquee = {
     if (d.on) {
       if (e.type === 'pointerup' && e.timeStamp - d.t < 80) this.glide(row, Math.max(-900, Math.min(900, -d.v * 260))); // a flick carries on a little
       setTimeout(() => { row.mqNoClick = false; }, 350);
+      // during a drag every move counts as on the row, so look at what the mouse is really on now
+      if (!d.touch) { const el = document.elementFromPoint(e.clientX, e.clientY); this.picked = (el && el.closest('.shelf-row.mq')) || null; this.setOver(this.picked); }
     }
     // the mouse still being on the row keeps it stopped; after a touch there's a moment to tap a game
     if (d.touch) row.mqTimer = setTimeout(() => row.classList.remove('held'), 2500); else row.classList.remove('held');
@@ -4893,13 +4916,14 @@ function renderShelves() {
   $('#recently-list').innerHTML = recent.map(cardHTML).join('');
   $('#recent-shelf').hidden = !recent.length;
   $('#featured-grid').innerHTML = FEATURED.map(findPlayable).filter(Boolean).map(cardHTML).join('');
+  $('#eagler-home-grid').innerHTML = EAGLER_LOCAL.map(cardHTML).join('');
   const orig = BASE_GAMES.filter(g => g.orig);
   $('#originals-grid').innerHTML = orig.map(cardHTML).join('');
   renderCommunityShelves();
   Marquee.apply();
 }
 function renderEagler() {
-  renderLinks('eaglercraft-grid', EAGLER_LOCAL, 'link:');
+  $('#eaglercraft-grid').innerHTML = EAGLER_LOCAL.map(eaglerCardHTML).join('');
   renderLinks('eaglercraft-ext-grid', EAGLERCRAFT.filter(e => !e.local), 'link:');
 }
 function renderFavorites() {
@@ -6681,8 +6705,10 @@ function showVisits(n) {
    removes it when the tab closes or goes to the background. Anyone whose entry is under 2.5 minutes old counts as
    online. Home reads the list while it's showing. Entries over 10 minutes old (a tab that crashed) can be cleared
    by anyone, and the site clears them now and then. */
+const liveBadge = it => { const n = Online.counts[cloudKey(it)]; return n ? `<span class="badge live" title="Playing it right now">${n.toLocaleString()} playing</span>` : ''; };
 const Online = {
-  live: null, people: [], at: 0, ACTIVE: 150e3,
+  live: null, people: [], counts: {}, at: 0, ACTIVE: 150e3,
+  shows: () => currentPage === 'home' || currentPage === 'eaglercraft', // the pages that say who's playing
   game() { const m = $('#game-modal'); return m && m.classList.contains('open') && current && !current.isSite ? cloudKey(current) : null; },
   async beat() {
     if (!Cloud.on || !Off.online || document.hidden || this.live === false) return;
@@ -6718,19 +6744,25 @@ const Online = {
       const playing = this.people.filter(x => x.g).length;
       fact.title = `${n.toLocaleString()} ${n === 1 ? 'person' : 'people'} on Nolan's and Grayson's Games right now, counting all our sites` + (playing ? `, ${playing.toLocaleString()} in a game` : '');
     }
-    const counts = {};
+    const counts = this.counts = {};
     for (const x of this.live ? this.people : []) if (x.g) counts[x.g] = (counts[x.g] || 0) + 1;
-    const games = getAllGames().filter(g => counts[cloudKey(g)]).sort((a, b) => counts[cloudKey(b)] - counts[cloudKey(a)] || byName(a, b)).slice(0, 12);
+    const games = communityItems().filter(g => counts[cloudKey(g)]).sort((a, b) => counts[cloudKey(b)] - counts[cloudKey(a)] || byName(a, b)).slice(0, 12);
     Marquee.save($('#playing-grid'));
-    $('#playing-grid').innerHTML = games.map(g => cardHTML(g).replace('<div class="badges">', `<div class="badges"><span class="badge live" title="Playing it right now">${counts[cloudKey(g)].toLocaleString()} playing</span>`)).join('');
+    $('#playing-grid').innerHTML = games.map(g => g.kind === 'eagler' ? cardHTML(g) : cardHTML(g).replace('<div class="badges">', '<div class="badges">' + liveBadge(g))).join('');
     shelf.hidden = !games.length;
+    // Eaglercraft tiles say how many are playing wherever they are, so theirs change in place
+    for (const c of $$('.card[data-id^="link:eaglercraft/"]')) {
+      const box = c.querySelector('.badges'), was = box.querySelector('.live'), now = liveBadge(itemById(c.dataset.id));
+      if (was) was.remove(); if (now) box.insertAdjacentHTML('afterbegin', now);
+    }
+    const ec = EAGLER_LOCAL.reduce((t, e) => t + (counts[cloudKey(e)] || 0), 0); $('#eagler-live').textContent = ec ? ec.toLocaleString() + ' playing now' : '';
     if (currentPage === 'home') Marquee.apply();
   },
   start() {
     if (!Cloud.on) return;
     this.beat().then(() => this.load());
-    setInterval(() => { this.beat(); if (currentPage === 'home' && !document.hidden && !$('#game-modal').classList.contains('open')) this.load(); }, 60e3);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.leave(); else this.beat().then(() => { if (currentPage === 'home') this.load(); }); });
+    setInterval(() => { this.beat(); if (this.shows() && !document.hidden && !$('#game-modal').classList.contains('open')) this.load(); }, 60e3);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.leave(); else this.beat().then(() => { if (this.shows()) this.load(); }); });
     addEventListener('pagehide', () => this.leave());
   }
 };
@@ -6740,7 +6772,7 @@ function renderCommunityShelves() {
   Marquee.save();
   const ts = $('#top-shelf'), ps = $('#played-shelf'); if (!ts || !ps) return;
   if (!Cloud.on) { ts.hidden = ps.hidden = true; return; }
-  const games = getAllGames().filter(g => cloudKey(g));
+  const games = communityItems().filter(g => cloudKey(g));
   const top = games.filter(g => Comm.info(cloudKey(g))).map(g => [g, Comm.score(cloudKey(g))]).sort((a, b) => b[1] - a[1] || byName(a[0], b[0])).slice(0, 12).map(x => x[0]);
   const most = games.filter(g => Comm.plays(cloudKey(g))).sort((a, b) => Comm.plays(cloudKey(b)) - Comm.plays(cloudKey(a)) || byName(a, b)).slice(0, 12);
   $('#top-grid').innerHTML = top.map(cardHTML).join(''); ts.hidden = !top.length;
