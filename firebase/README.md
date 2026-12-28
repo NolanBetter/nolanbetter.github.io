@@ -1,13 +1,13 @@
-# Firebase for NGG
+# Firebase for Nolan's and Grayson's Games
 
-NGG keeps its shared numbers in a free Firebase Realtime Database:
+Nolan's and Grayson's Games keeps its shared numbers in a free Firebase Realtime Database:
 
 - everyone's game ratings (how many people gave each star),
 - bug reports from the last 30 days,
 - plays per game: per day, and an all-time total,
-- the links people make on NGG's wildcard domains,
-- who's on NGG right now, and what game they have open,
-- the visit counter for every NGG site.
+- the links people make on our wildcard domains,
+- who's on the site right now, and what game they have open,
+- the visit counter for every one of our sites.
 
 Everything else (favorites, notes, settings, your own ratings) still stays in each visitor's browser.
 
@@ -27,7 +27,7 @@ this is off and the site works exactly as before.
 4. Still in Realtime Database, open the **Rules** tab. Delete everything in the box, paste the whole
    of [`database.rules.json`](database.rules.json), and click **Publish**.
 5. Click the gear next to **Project Overview** → **Project settings**. Under **Your apps**, click the
-   web button (`</>`), give it a nickname (for example `NGG`), leave Firebase Hosting off, and click
+   web button (`</>`), give it a nickname (for example `Nolan's and Grayson's Games`), leave Firebase Hosting off, and click
    **Register app**. The code it shows has a `firebaseConfig`. You need two values from it:
    - `apiKey`, which looks like `AIzaSy...`
    - `databaseURL`, which looks like `https://ngg-12345-default-rtdb.firebaseio.com`
@@ -70,9 +70,9 @@ can download the whole database at once.
 | `pt/<game>` | All-time plays from the day after `ptStart` on | Anyone | +1, only together with a play |
 | `ptStart` | The day all-time totals began | Anyone | Set once, to today |
 | `l/<name>` | A link someone made: `d` which domain (0 funnysmp.org, 1 heavenssmp.net, 2 walkingdown.shop, 3 open2play.online), `t` when | Anyone | New names only, made of the site's word lists (like `brave-teal-otter`), with a free slot. Never changed or deleted |
-| `on/<you>` | You're on NGG right now: `t` when your tab last checked in (once a minute), `g` the game you have open | Anyone | Only you, with today's time. Removed when your tab closes or goes to the background; anyone can remove an entry over 10 minutes old |
+| `on/<you>` | You're on the site right now: `t` when your tab last checked in (once a minute), `g` the game you have open | Anyone | Only you, with today's time. Removed when your tab closes or goes to the background; anyone can remove an entry over 10 minutes old |
 | `lu/<you>/d<domain>/s0` … `s4` | Your 5 link slots on each domain: the name and when | Only you | Only you, with a new link. A slot frees up 7 days after it was used, so it's 5 links per domain per week |
-| `visits` | Visits to every NGG site, from everyone | Anyone | +1, at most once every 30 minutes per person |
+| `visits` | Visits to every one of our sites, from everyone | Anyone | +1, at most once every 30 minutes per person |
 | `vu/<you>` | When you last counted as a visit | Only you | Only you, with a visit |
 
 `<game>` is the game's file path, made safe: `games/ugs/retrobowl.html` becomes `ugs~retrobowl`.

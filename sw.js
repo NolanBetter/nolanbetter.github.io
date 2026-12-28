@@ -1,17 +1,17 @@
-/* NGG service worker
+/* Nolan's and Grayson's Games: service worker
    1. Keeps the site working offline (the page shell is cached on first visit).
    2. Serves games you saved with "Save offline" from their own cache, and
       saves any extra files those games load while you play them online.
    3. Still routes Scramjet proxy traffic for the v1.8.3 build, like before.
    4. Loads game files from somewhere else when jsDelivr is blocked or fails (see "jsDelivr fallback").
 */
-const SHELL_CACHE = 'ngg-shell-v1.15.1';
+const SHELL_CACHE = 'ngg-shell-v1.16.0';
 const ASSET_CACHE = 'ngg-assets-v1';
 const GAME_CACHE = 'ngg-g:';            // one cache per saved game, e.g. "ngg-g:games/Slope.html"
 const ASSET_LIMIT = 250;                // cover images and similar
 const SCOPE = new URL(self.registration.scope);
 const SCOPE_PATH = SCOPE.pathname;
-const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'Legal.html', '404.html'];
+const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'Legal.html', '404.html', 'lib/standalone.js'];
 
 // ---- Scramjet (proxy in versions/v183.html). Optional: if it fails to load, offline mode still works.
 let scramjet = null;
@@ -53,21 +53,51 @@ self.addEventListener('message', e => {
 // Games run on the same origin as NGG, so a game could delete NGG's caches (some do), replace this
 // service worker, or wipe everyone's settings with localStorage.clear(). This tiny script goes into
 // every game page before the game's own code and blocks those three things. Games keep their own data.
-const GUARD = '<script data-ngg-guard>' + "(function(){try{var c=self.caches;if(c){var d=c.delete.bind(c),k=c.keys.bind(c);c.delete=function(n){return String(n).indexOf('ngg-')===0?Promise.resolve(false):d(n)};c.keys=function(){return k().then(function(a){return a.filter(function(n){return n.indexOf('ngg-')!==0})})}}var w=navigator.serviceWorker;if(w){w.register=function(){return Promise.reject(new Error('Service workers are turned off inside NGG games'))};if(self.ServiceWorkerRegistration)ServiceWorkerRegistration.prototype.unregister=function(){return Promise.resolve(false)}}var S=self.Storage&&Storage.prototype,cl=S&&S.clear;if(cl)S.clear=function(){if(this===self.localStorage){for(var i=this.length-1;i>=0;i--){var x=this.key(i);if(x&&x.indexOf('ngg_')!==0)this.removeItem(x)}}else cl.call(this)}}catch(e){}})();" + '<' + '/script>';
+const GUARD = '<script data-ngg-guard>' + "(function(){try{var c=self.caches;if(c){var d=c.delete.bind(c),k=c.keys.bind(c);c.delete=function(n){return String(n).indexOf('ngg-')===0?Promise.resolve(false):d(n)};c.keys=function(){return k().then(function(a){return a.filter(function(n){return n.indexOf('ngg-')!==0})})}}var w=navigator.serviceWorker;if(w){w.register=function(){return Promise.reject(new Error('Service workers are turned off inside these games'))};if(self.ServiceWorkerRegistration)ServiceWorkerRegistration.prototype.unregister=function(){return Promise.resolve(false)}}var S=self.Storage&&Storage.prototype,cl=S&&S.clear;if(cl)S.clear=function(){if(this===self.localStorage){for(var i=this.length-1;i>=0;i--){var x=this.key(i);if(x&&x.indexOf('ngg_')!==0)this.removeItem(x)}}else cl.call(this)}}catch(e){}})();" + '<' + '/script>';
 const GUARD_BYTES = new TextEncoder().encode(GUARD);
+// ---- The small name tag in the bottom right of a game opened in its own tab (same function as in index.html)
+const TAG_LOGO = 'data:image/webp;base64,UklGRrgFAABXRUJQVlA4WAoAAAAQAAAAKwAAKwAAQUxQSIcBAAABgBtJtmpn773vKweVImBlQiYzBPMllzNgn9lmSICZ8cIa7/8HpxRARDAMgLQNYHezIz8giQZAVfv43uUP+XO5N95WVdKYTNQKhdb5eybyfq6lAKUzwADdxyS98yFG8C6QPO4GTIZoXCWdC0xkcI5cbUyT0hj5oPPMQO/4MQytkmOMdMxIR44lSRnM0AZmZrCcgSlThFH+MRf/OIqorLTBOPJqoKQwjeovH/Ii+K9qaECrLTrmpuOW0jBoi0NCbTCq4jx4CfhwXqHQHJ9FxCZgKVgZ2LCEyicGGQQ+VbbFIaW2cTopOI7v0UvBc+9K8ubqh4L84b+l7M2l5CeXsgXJrgHZtSW7ZrEotxcWgSZ6uT0mu3cN2mnFcgK0lso1WsvlsM+SHAaDfv6FnPHHfpiynFvMn3OLiBJy+VTeXD4Fo5I8osjshTmymGoog+/Zved9MDlKCqtbJn26p3lyuS6TAaJ9P80rPcn9dsBk8+CoaTbNg2ebomQPzuLt2xe/5O/F9nh7qrcDAFZQOCAKBAAAMBUAnQEqLAAsAD5hLJJHJCKhoSOLAIAMCWMAsv/d9sHV7a3nqtMd3mCuzvs34zda75tP7P0HCrtTf5DfP8Y8Gv6D/eeMruKvPvvYe7v1A9aP+7/S/23/7f7lfa/9B/7L3Bv4//Pf9H/af3Z/xnzAevb9pPYm/WQGihWyu3sTWLxFw4FFYF2+sK4I6Qfq0J1/hhqw1OSA2hnGyCixATBz2gbm1pru3gMv/Y1XvMp0Z32VFAD+/S2l6Qc/HVxgfBdrq0aKrm+KD8S2tceQm+Cj6awBqqiqkB0P/+Lqi++5PhFUGjsJE8rZByhBjAjOngzcCqxCCYEEYr5YiNB65c6YS9SF/A4FFv8RvtaJWFLdpo1TfC2ls6JeuodCr7tpzSmTMBV54iAi1JEGAoZwWyzOTf962DAtPgYM+OrLtArS1x6+h/mHt6PlGrU60AaNmaxJs7y/hnUSEH8JP//VEJS73H0LmodHcRFn4pO6hIGuCtFbmo5Bpofcvw8YL9+ppa9M5cLJeePUVmeuuNeVuqvwPjiyFbSY2tCVxp6M2+Evvm1HPbIKVgCDMfpYbX6cfB5tDE6+9bZlYtrX3sf1PGTqongHk15/t3dVKchd4lkzcguTVE+SCQL2TTEtpsFzOUra3/oJYLWPVCxnPKlHucyG0OcqhJ40nHoI4kxaQ4J//2Xl8/uUOofA9q3q7Hz3zO0SGgQCKIMK76grLfY66Hsc2iouWewVTMJyhw9mJGzvsYZ+frYlUZuNT06o2nA5uakx7om9PjpJkUSZJ7zJEyRu5pViBLyFtKAzQu2kotPUHZCDeyGu24QjR+Tgw/luer8zSFhp3fmk7RvmF7htL3IdVO9cJdACY8YPiwh1AHO2MWUB3Ehb4pnHWwEOLNP0CR29UfVxD7itZlfDIEUkbbKGH8BpwTZoAt5GZQexeKyoFFb6l4DJy7Pxe+L0+EB8iyV1D6zLfePjM5nB35qn22FR/BARiF274gqa+mfcyp1C1dzmIXTbtWySTDIUGIhRjUBbOdGDoPRmAuO3w8d7/oQgfLVeJNrAUGk28KtAnIOxiF0X0WWhqvltHlcseS6k+0MPy5mATvSDp/J++93yru6+KRNpGhBtBHBhDfSN0O/i86uABHHhwXfNtNs7UPMraGw9Xzwyv9UqVBVM/g9n54PdVzhUiT7VsrepSQMQp5iGjuuh1yyXGJ58f4FGbHTcBpptLNw7+d0iD7/0LOA7hWknruDj/C4Av80fuTGXg0kqLezLkcybY3FEqzYl1/Y+RH4HisSwCvmsbUPNiu+pAJY9Ywu23TGF5rxI7q4Z5pxR6P8vjuX+cRQeXV4m7wjZ7oKAPeihLEhVxSMnbxJ/PQhBw5/+1cwcs2wAAAA=';
+function nggTag(logo, name) {
+  if (window.__nggTag) return; window.__nggTag = true;
+  var el = null, set = function (e, css) { e.style.cssText = css.replace(/;/g, '!important;'); };
+  function make() {
+    el = document.createElement('div'); el.setAttribute('aria-hidden', 'true');
+    set(el, 'all:initial;position:fixed;display:block;top:auto;left:auto;right:8px;bottom:8px;margin:0;padding:0;border:0;width:auto;height:auto;background:none;overflow:visible;z-index:2147483647;pointer-events:none;user-select:none;-webkit-user-select:none;');
+    var box = document.createElement('div'), img = new Image(), text = document.createElement('span');
+    set(box, 'display:flex;align-items:center;gap:5px;padding:3px 8px 3px 4px;border-radius:99px;background:rgba(88,88,96,.42);color:rgba(255,255,255,.88);font:600 10.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.55);opacity:.85;');
+    set(img, 'display:block;width:15px;height:15px;margin:0;border-radius:50%;'); img.alt = ''; img.src = logo;
+    text.textContent = name; box.appendChild(img); box.appendChild(text); (el.attachShadow ? el.attachShadow({ mode: 'open' }) : el).appendChild(box);
+  }
+  function full() { // a game that goes fullscreen by itself would cover it, so it moves on top
+    if (!el || !el.showPopover) return;
+    try {
+      if (el.hasAttribute('popover')) { el.hidePopover(); el.removeAttribute('popover'); }
+      if (document.fullscreenElement && !document.fullscreenElement.contains(el)) { el.setAttribute('popover', 'manual'); el.showPopover(); }
+    } catch (e) {}
+  }
+  function put() { // some games replace the whole page while they start, so this keeps checking
+    if (!document.body) return;
+    if (!el) make();
+    if (!el.isConnected) document.documentElement.appendChild(el);
+    document.addEventListener('fullscreenchange', full);
+  }
+  document.addEventListener('DOMContentLoaded', put); setInterval(put, 1500); put();
+}
+const GUARD_AND_TAG = new TextEncoder().encode(GUARD + `<script data-ngg-tag>(${nggTag})(${JSON.stringify(TAG_LOGO)}, "Nolan's and Grayson's Games");</` + 'script>');
 const isGamePage = url => /^(games|eaglercraft)\//.test(relPath(url) || '');
 function guardOffset(text) {
   const m = text.match(/<head(\s[^>]*)?>/i) || text.match(/<html(\s[^>]*)?>/i) || text.match(/<!doctype[^>]*>/i);
   return m ? m.index + m[0].length : 0;
 }
-function withGuard(res) {
+function withGuard(res, req) {
+  const add = req && req.destination === 'document' ? GUARD_AND_TAG : GUARD_BYTES; // a tab of its own, not the site's game window
   if (!res || !res.body || res.type === 'opaque' || res.type === 'opaqueredirect' || !/html/i.test(res.headers.get('content-type') || '')) return res;
   let parts = [], size = 0, done = false;
   const emit = ctl => {
     const all = new Uint8Array(size); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
     const text = new TextDecoder().decode(all.subarray(0, Math.min(all.length, 65536)));
     const at = new TextEncoder().encode(text.slice(0, guardOffset(text))).length;
-    ctl.enqueue(all.subarray(0, at)); ctl.enqueue(GUARD_BYTES); ctl.enqueue(all.subarray(at));
+    ctl.enqueue(all.subarray(0, at)); ctl.enqueue(add); ctl.enqueue(all.subarray(at));
     parts = []; done = true;
   };
   const ts = new TransformStream({
@@ -257,17 +287,17 @@ async function handle(event, url) {
   }
   if (key) {
     // The game page itself: show the saved copy, refresh it in the background when online.
-    if (relPath(url) === key) return withGuard(await staleWhileRevalidate(req, GAME_CACHE + key));
+    if (relPath(url) === key) return withGuard(await staleWhileRevalidate(req, GAME_CACHE + key), req);
     return cacheFirst(req, GAME_CACHE + key);
   }
   if (isAsset(url)) return staleWhileRevalidate(req, ASSET_CACHE, true);
 
   try {
     const res = await net(req, url);
-    return req.mode === 'navigate' && isGamePage(url) ? withGuard(res) : res;
+    return req.mode === 'navigate' && isGamePage(url) ? withGuard(res, req) : res;
   } catch (err) {
     const hit = await caches.match(req, { ignoreVary: true }) || await caches.match(req, { ignoreVary: true, ignoreSearch: true });
-    if (hit) return req.mode === 'navigate' && isGamePage(url) ? withGuard(hit) : hit;
+    if (hit) return req.mode === 'navigate' && isGamePage(url) ? withGuard(hit, req) : hit;
     if (req.mode === 'navigate') return offlinePage(url);
     throw err;
   }
@@ -325,6 +355,6 @@ async function trim(cache) {
 function offlinePage(url) {
   const html = `<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#17121f;color:#eeeaf6;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}a{color:#a996ff}</style>
-<div><h1 style="font-size:22px;margin:0 0 8px">This page isn't saved for offline</h1><p style="margin:0 0 16px;color:#b7afc8">You're not connected to the internet, and this page wasn't saved on this device.</p><a href="${SCOPE_PATH}">Go to NGG home</a></div>`;
+<div><h1 style="font-size:22px;margin:0 0 8px">This page isn't saved for offline</h1><p style="margin:0 0 16px;color:#b7afc8">You're not connected to the internet, and this page wasn't saved on this device.</p><a href="${SCOPE_PATH}">Go to Nolan's and Grayson's Games</a></div>`;
   return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
