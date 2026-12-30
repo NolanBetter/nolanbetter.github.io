@@ -836,7 +836,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.18.0</span>
+    <span id="sidebar-version">v1.18.1</span>
   </div>
 </nav>
 
@@ -1160,7 +1160,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.18.0</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.18.1</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1292,7 +1292,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.18.0';
+const VERSION = '1.18.1';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1402,6 +1402,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.18.1', date: '12/30/26', entries: ['Wacky Flip now loads from our own site, so it works on networks that block where its files used to come from'] },
   { version: '1.18.0', date: '12/28/26', entries: ['Every Eaglercraft version has its own icon, star ratings, plays and how many people are playing it, just like the games', 'Eaglercraft has its own row on Home, and shows up in Playing now, Top rated and Most played', 'New: Eaglercraft 26.2', 'Replaced the broken Eaglercraft 1.11.2', 'Fixed a moving row on Home staying stopped after you drag it and let go somewhere else'] },
   { version: '1.17.0', date: '12/28/26', entries: ['Eaglercraft 26.3, the newest version we have. It keeps its own worlds and settings, so your worlds in the older versions stay as they are', 'Version numbers on the Eaglercraft page are no longer cut off'] },
   { version: '1.16.0', date: '12/28/26', entries: ['Downloaded games work: web ports and other games that load files from the internet now run from the one HTML file you download, even where jsDelivr is blocked', 'A small Nolan\'s and Grayson\'s Games tag sits in the bottom right in fullscreen, in games opened in their own tab and in downloaded files. Clicks go straight through it', 'The site says Nolan\'s and Grayson\'s Games everywhere now'] },

@@ -8,10 +8,10 @@
 
 
 <html lang="en-us">
-  <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/wacky-flip/">
+  <base href="wackyflip/">
 <head>
   <meta charset="utf-8" />
-  <title>Tung</title>
+  <title>Wacky Flip</title>
   <style>
     html, body { background: #000; width: 100%; height: 100%; overflow: hidden; padding: 0; margin: 0; }
     #gameContainer { position: absolute; }
@@ -20,7 +20,17 @@
 </head>
 <body>
 
-  <script id="gmsoft-jssdk" src="gmsoftsdk_v5.js"></script>
+  <script>
+    // While it starts, the game adds a script from azgames, the site it came from. It runs fine without it, so it gets an empty one instead.
+    ['insertBefore', 'appendChild'].forEach(function (name) {
+      var add = Node.prototype[name];
+      Node.prototype[name] = function (el) {
+        if (el && el.tagName === 'SCRIPT' && /^https?:\/\/([^\/]+\.)?azgames?\.io\//i.test(el.src)) el.src = 'data:text/javascript,';
+        return add.apply(this, arguments);
+      };
+    });
+  </script>
+  <script id="gmsoft-jssdk" src="data:text/javascript,"></script> <!-- the game looks this tag up by its id -->
 
   <div id="gameContainer" style="display:none;">
     <canvas id="unity-canvas"></canvas>
@@ -40,27 +50,15 @@
     console.log('firebaseSetUserProperties (stubbed):', props);
   }
 </script>
-       //script>
-      window.fileMergerConfig = {
-        files: [
-          { name: 'wacky-flip-v25050510.data.unityweb', parts: 2 },
-        ],
-        basePath: 'Build/',
-        debug: true
-      };
-    script>
-
-    //cript src="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/merge.js"></script>
   <script>
     var canvas = document.getElementById("unity-canvas");
     var container = document.getElementById("gameContainer");
     var loadingBar = document.getElementById("loadingBar");
 
-    var buildUrl = "Build";
     var config = {
-      dataUrl:         buildUrl + "/wacky-flip-v25050510.data.unityweb",
-      frameworkUrl:    buildUrl + "/wacky-flip-v25050510.framework.js",
-      codeUrl:         buildUrl + "/wacky-flip-v25050510.wasm.unityweb",
+      dataUrl:         "Build/wacky-flip-v25050510.data.unityweb",
+      frameworkUrl:    "Build/wacky-flip-v25050510.framework.js",
+      codeUrl:         "Build/wacky-flip-v25050510.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "azgames.io",
       productName: "Tung Sahur Horror",
@@ -86,8 +84,14 @@
     onResize();
     window.addEventListener("resize", onResize);
 
+    function failed(why) {
+      console.error(why);
+      loadingBar.innerText = "Wacky Flip couldn't load. Check your internet, then reload the page.";
+    }
+
     var script = document.createElement("script");
-    script.src = buildUrl + "/wacky-flip-v25050510.loader.js";
+    script.onerror = function() { failed("the loader didn't load"); };
+    script.src = "Build/wacky-flip-v25050510.loader.js";
     script.onload = function() {
       createUnityInstance(canvas, config, function(progress) {
         document.getElementById("pct").innerText = Math.round(progress * 100) + "%";
@@ -99,7 +103,7 @@
           window.focus();
         }, 2000);
       }).catch(function(msg) {
-        alert(msg);
+        failed(msg);
       });
     };
     document.body.appendChild(script);
