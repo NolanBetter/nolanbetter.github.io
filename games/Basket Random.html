@@ -1,45 +1,209 @@
+<!DOCTYPE html>
 <html>
-
 <head>
-	
-    
-    
-	<meta charset="UTF-8">
-	<title>Basket Random</title>
-	<meta name="viewport"
-		content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
-	<meta name="generator" content="Construct 3">
-	<link rel="stylesheet"
-		href="https://cdn.jsdelivr.net/gh/bubbls/ruffle@1520d90d7b2994737acd8f7a633d018f63c22ca7/style.css"
-		type="text/css">
-	<script>
-		window.addEventListener("keydown", function(e) {  if([32, 37, 38, 39, 40].indexOf(e.keyCode) > -1) { e.preventDefault(); } }, false); 
-	</script>
-</head>
+<base href="basket-random/">
+<meta charset="UTF-8">
+<title>Basket Random</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
 
+<meta name="generator" content="Scirra Construct">
+	<meta name="author" content="RHM Interactive">
+	<meta name="description" content="Basket Random - Twoplayergames.org">
+
+
+
+<link rel="stylesheet" href="style.css">
+<script>  
+    window.addEventListener("keydown", function(e) {
+        // space and arrow keys
+        if([32, 37, 38, 39, 40].indexOf(e.keyCode) > -1) {
+            e.preventDefault();
+        }
+    }, false);
+    </script>
+
+	<script>
+        const adBreak = adConfig = function(o) {return;}
+        
+        function initSDK() {
+			// Game start logic
+			let adConfigPromise =
+					new Promise((resolve, reject) => adConfig({
+						preloadAdBreaks: 'on',
+						onReady: () => resolve(true)
+					}));
+			let timeoutPromise =
+					new Promise((resolve, reject) => {
+						setTimeout(() => {
+							console.log("Ad timeout");
+							resolve(false);
+						}, 2000);
+					});
+			// Whatever happens first resolves this promise.
+			Promise.race([
+				adConfigPromise,
+				timeoutPromise
+			]).then((shouldShowPreRoll) => {
+				if (shouldShowPreRoll) {
+					showPreRoll();
+				} else {
+					console.log("start game called");
+					c3_callFunction("startGame");
+				}
+			});
+		}
+    
+		function showPreRoll() {
+			// Show ad
+			adBreak({
+				type: 'start',
+				adBreakDone: function () {
+					console.log("start game called");
+					c3_callFunction("startGame");
+				}, // always called, unblocks the game logic
+			});
+		}
+	</script>
+
+	<script>
+        function CallInterstitialAds()
+        {
+            adBreak({
+		        type: 'next',
+		        name: 'restart-game',
+		        beforeAd: () => { 
+			        console.log("Ad Started!");
+			        c3_callFunction("adStarted");
+		        },
+		        afterAd: () => { 
+			        c3_callFunction("onClose");
+			        console.log("After Ad Finished");
+		        },
+                adBreakDone: () => {
+                    console.log('adBreakDone');
+			        c3_callFunction("onClose");
+                }
+            });
+        }
+
+	    var rewardReadyShowAds = null;
+        function CallRewardedAds() {
+            adBreak({
+            type: "reward",
+            name: "extra_life_skin",
+            beforeReward: (showAdFn) => {
+                rewardReadyShowAds = showAdFn;
+
+                if (this.rewardReadyShowAds) {
+                    c3_callFunction("adStarted");
+                    c3_runtimeInterface._GetLocalRuntime().SetSuspended(true);
+                    this.rewardReadyShowAds();
+                }
+            },
+            adViewed: () => {
+                rewardReadyShowAds = null;
+                c3_runtimeInterface._GetLocalRuntime().SetSuspended(false);
+                c3_callFunction("onClose");
+                c3_callFunction("rewardedAdFinished");
+                console.log('Rewarded Success!');
+            },
+            adDismissed: () => {
+                rewardReadyShowAds = null;
+                c3_runtimeInterface._GetLocalRuntime().SetSuspended(false);
+                c3_callFunction("onClose");
+                c3_callFunction("rewardedFailed");
+                console.log('Rewarded Dismissed!');
+            },
+            adBreakDone: (placementInfo) => {
+                switch (placementInfo.breakStatus) {
+                    case 'notReady':
+                        console.log('Ad Placement API not ready');
+                        c3_callFunction("onClose");
+                        c3_callFunction("rewardedFailed");
+                        c3_runtimeInterface._GetLocalRuntime().SetSuspended(false);
+
+                        break;
+
+                    case 'timeout':
+                        console.log('Ad Placement API timeout');
+                        c3_callFunction("onClose");
+                        c3_callFunction("rewardedFailed");
+                        c3_runtimeInterface._GetLocalRuntime().SetSuspended(false);
+
+                        break;
+
+                    case 'invalid':
+                        console.log('Invalid placement');
+                        break;
+
+                    case 'error':
+                        console.log('Error in adBreak callback');
+                        break;
+
+                    case 'noAdPreloaded':
+                        console.log('No ad preloaded');
+                        c3_callFunction("onClose");
+                        c3_callFunction("rewardedFailed");
+                        c3_runtimeInterface._GetLocalRuntime().SetSuspended(false);
+
+                        break;
+
+                    case 'frequencyCapped':
+                        console.log('Frequency capped');
+                        c3_callFunction("onClose");
+                        c3_callFunction("rewardedFailed");
+                        c3_callFunction("FrequencyWarning");
+                        c3_runtimeInterface._GetLocalRuntime().SetSuspended(false);
+                        
+                        break;
+
+                    case 'ignored':
+                        console.log('User ignored the reward prompt');
+                        break;
+
+                    case 'other':
+                        console.log('Ad not shown for another reason');
+                        c3_callFunction("onClose");
+                        c3_callFunction("rewardedFailed");
+                        c3_runtimeInterface._GetLocalRuntime().SetSuspended(false);
+
+                        break;
+
+                    case 'dismissed':
+                        console.log('User dismissed the rewarded ad');
+                        c3_callFunction("onClose");
+                        c3_callFunction("rewardedFailed");
+                        c3_runtimeInterface._GetLocalRuntime().SetSuspended(false);
+
+                        break;
+
+                    case 'viewed':
+                        console.log('Rewarded ad viewed');
+                        break;
+
+                    default:
+                        console.log('Unknown break status');
+                        break;
+                }
+        }
+    });
+    }
+    </script>
+
+<!-- Every file the game uses, so "Save offline" can find them all -->
+<script type="application/json">["box2d.wasm","box2d.wasm.js","data.json","images/ballline-sheet0.png","images/buildingtile-sheet0.png","images/buildingtile2-sheet0.png","images/buildingtile3-sheet0.png","images/cloudtile-sheet0.png","images/fencetile-sheet0.png","images/game_bg-sheet0.png","images/grasslinetile-sheet0.png","images/grasstile-sheet0.png","images/groundtile-sheet0.png","images/groundtileindoor-sheet0.png","images/groundtileplaj-sheet0.png","images/groundtilesnow-sheet0.png","images/hair-sheet0.png","images/indoorbgtile-sheet0.png","images/indoorbgtile2-sheet0.png","images/indoorbgtile3-sheet0.png","images/potatiled-sheet0.png","images/rightshoe-sheet0.png","images/rightshort-sheet0.png","images/seatile-sheet0.png","images/shared-0-sheet0.png","images/shared-0-sheet1.png","images/shared-0-sheet2.png","images/shared-0-sheet3.png","images/shared-1-sheet0.png","images/shared-1-sheet1.png","images/shared-1-sheet2.png","images/snowtile-sheet0.png","images/startile-sheet0.png","images/titlebg-sheet0.png","images/titlechars-sheet0.png","images/tshirt-sheet0.png","media/bellsoc.webm","media/bup.webm","media/buttonx.webm","media/file.webm","media/goasoc.webm","media/intro-button.webm","media/intro-sound.webm","media/jump.webm","media/menu.webm","media/metal.webm","media/music.webm","media/press.webm","media/refsoc.webm","media/start.webm","media/win.webm","media/wrong.webm","scripts/c3runtime.js","scripts/dispatchworker.js","scripts/jobworker.js","scripts/main.js","scripts/project/FrameRateLimit.js","scripts/project/scriptsInEvents.js","scripts/supportcheck.js","style.css"]</script>
+</head>
 <body>
-	<div id="fb-root"></div>
-	<script
-		src="https://cdn.jsdelivr.net/gh/bubbls/ruffle@1520d90d7b2994737acd8f7a633d018f63c22ca7/box2d.js">
-	</script> <noscript>
+
+	<script src="box2d.wasm.js"></script>
+	<noscript>
 		<div id="notSupportedWrap">
 			<h2 id="notSupportedTitle">This content requires JavaScript</h2>
 			<p class="notSupportedMessage">JavaScript appears to be disabled. Please enable it to view this content.</p>
 		</div>
 	</noscript>
-	<script
-		src="https://cdn.jsdelivr.net/gh/bubbls/ruffle@1520d90d7b2994737acd8f7a633d018f63c22ca7/suppoortcheck.js">
-	</script>
-	<script
-		src="https://cdn.jsdelivr.net/gh/bubbls/ruffle@1520d90d7b2994737acd8f7a633d018f63c22ca7/offclient.js"
-		type="module"></script>
-	<script
-		src="https://cdn.jsdelivr.net/gh/bubbls/ruffle@1520d90d7b2994737acd8f7a633d018f63c22ca7/main.js"
-		type="module"></script>
-	<script
-		src="https://cdn.jsdelivr.net/gh/bubbls/ruffle@1520d90d7b2994737acd8f7a633d018f63c22ca7/registersw.js"
-		type="module"></script>
-	<script src="https://cdn.jsdelivr.net/gh/bubbls/ruffle@1520d90d7b2994737acd8f7a633d018f63c22ca7/api.js"></script>
-</body>
+	<script src="scripts/supportcheck.js"></script>
+	<script src="scripts/main.js" defer></script>
 
+</body>
 </html>

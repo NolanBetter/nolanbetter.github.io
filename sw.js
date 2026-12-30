@@ -2,24 +2,15 @@
    1. Keeps the site working offline (the page shell is cached on first visit).
    2. Serves games you saved with "Save offline" from their own cache, and
       saves any extra files those games load while you play them online.
-   3. Still routes Scramjet proxy traffic for the v1.8.3 build, like before.
-   4. Loads game files from somewhere else when jsDelivr is blocked or fails (see "jsDelivr fallback").
+   3. Loads game files from somewhere else when jsDelivr or githack is blocked or fails (see "jsDelivr fallback").
 */
-const SHELL_CACHE = 'ngg-shell-v1.18.1';
+const SHELL_CACHE = 'ngg-shell-v1.18.2';
 const ASSET_CACHE = 'ngg-assets-v1';
 const GAME_CACHE = 'ngg-g:';            // one cache per saved game, e.g. "ngg-g:games/Slope.html"
 const ASSET_LIMIT = 250;                // cover images and similar
 const SCOPE = new URL(self.registration.scope);
 const SCOPE_PATH = SCOPE.pathname;
-const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'Legal.html', '404.html', 'lib/standalone.js'];
-
-// ---- Scramjet (proxy in versions/v183.html). Optional: if it fails to load, offline mode still works.
-let scramjet = null;
-try {
-  importScripts('scram/scramjet.all.js');
-  const { ScramjetServiceWorker } = $scramjetLoadWorker();
-  scramjet = new ScramjetServiceWorker();
-} catch (e) { scramjet = null; }
+const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'Legal.html', '404.html', 'lib/standalone.js', 'lib/ytgame.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -122,6 +113,7 @@ const isAsset = url =>
 // jsDelivr itself refuses some files (very big ones, for example). When a jsDelivr request fails,
 // this tries jsDelivr's other official hostnames, then GitHub's own file server for /gh/ files,
 // this site's copy of Ruffle (the Flash player) for Ruffle, or unpkg for other /npm/ files.
+// githack serves files straight from GitHub too, so when it fails they come from GitHub or jsDelivr.
 const JSD = ['cdn.jsdelivr.net', 'fastly.jsdelivr.net', 'gcore.jsdelivr.net'];
 const RAW = 'raw.githubusercontent.com';
 const RUFFLE_DIR = 'lib/ruffle/';
@@ -130,6 +122,16 @@ const HEADERS_TIMEOUT = 7000;           // give up on a host that hasn't started
 const down = new Map();                 // host -> when it last failed to connect
 const isDown = host => Date.now() - (down.get(host) || 0) < DOWN_FOR;
 const isJsd = url => JSD.includes(url.hostname);
+const HACK = ['rawcdn.githack.com', 'raw.githack.com'];
+const isHack = url => HACK.includes(url.hostname);
+const isCdn = url => isJsd(url) || isHack(url);
+// YouTube's Playables script never answers outside YouTube, so games that use it get lib/ytgame.js instead
+const isYtSdk = url => isCdn(url) ? /^\/(gh\/)?bubbls\/youtube-playables[@/][^/]+\/ytgame\.js$/.test(url.pathname)
+  : url.hostname === 'www.youtube.com' && url.pathname === '/game_api/v1';
+async function ytSdk() {
+  const own = new URL('lib/ytgame.js', SCOPE).href;
+  return (await (await caches.open(SHELL_CACHE)).match(own)) || fetch(own);
+}
 const TYPES = {
   js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', wasm: 'application/wasm', html: 'text/html; charset=utf-8',
   htm: 'text/html; charset=utf-8', css: 'text/css', xml: 'text/xml', txt: 'text/plain; charset=utf-8', svg: 'image/svg+xml',
@@ -139,9 +141,15 @@ const TYPES = {
 };
 const typeFor = path => TYPES[(path.split('/').pop().split('.').pop() || '').toLowerCase()] || 'application/octet-stream';
 
-// The places a jsDelivr file can also come from, in the order to try them.
+// The places a jsDelivr or githack file can also come from, in the order to try them.
 function mirrors(url) {
   const path = url.pathname + url.search;
+  if (isHack(url)) {
+    const m = url.pathname.match(/^\/([^/]+\/[^/]+)\/(refs\/heads\/[^/]+|[^/]+)(\/.+)$/);
+    return { jsd: [{ host: url.hostname, url: url.href }], more: m && !m[3].endsWith('/') ? [
+      { host: RAW, url: `https://${RAW}/${m[1]}/${m[2]}${m[3]}`, retype: true },
+      { host: JSD[0], url: `https://${JSD[0]}/gh/${m[1]}@${m[2].replace('refs/heads/', '')}${m[3]}` }] : [] };
+  }
   const jsd = [url.hostname, ...JSD.filter(h => h !== url.hostname)].map(h => ({ host: h, url: 'https://' + h + path, jsd: true }));
   const more = [];
   const gh = url.pathname.match(/^\/gh\/([^/]+)\/([^/@]+)(?:@([^/]+))?(\/.+)$/);
@@ -191,7 +199,7 @@ function retype(res, url, method) {
 async function jsdFetch(url, method = 'GET') {
   const { jsd, more } = mirrors(url);
   let bad = null;
-  // 1. the jsDelivr hostname the page asked for
+  // 1. the hostname the page asked for
   const first = jsd[0];
   if (!isDown(first.host)) {
     try { const res = await tryHost(first, null, method); if (res.ok) return res; bad = res; } catch (e) {}
@@ -209,15 +217,15 @@ async function jsdFetch(url, method = 'GET') {
     if (res) return res;
   }
   // 3. GitHub, this site's Ruffle, or unpkg
-  for (const m of more) {
-    if (isDown(m.host) && more.length > 1) continue;
+  const up = more.filter(m => !isDown(m.host));
+  for (const m of up.length ? up : more.slice(-1)) {
     try { const res = await tryHost(m, null, method); if (res.ok) return m.retype ? retype(res, url, method) : res; bad = bad || res; } catch (e) {}
   }
   if (bad) return bad;
   throw new TypeError('Could not load ' + url.href);
 }
 
-// Audio and video ask for parts of a file. Those only come here when jsDelivr can't be reached.
+// Audio and video ask for parts of a file. Those only come here when jsDelivr or githack can't be reached.
 const partCache = new Map();
 async function jsdRange(req, url) {
   let buf = partCache.get(url.href);
@@ -238,7 +246,7 @@ async function jsdRange(req, url) {
     'accept-ranges': 'bytes', 'access-control-allow-origin': '*' } });
 }
 
-const net = (req, url) => isJsd(url) ? jsdFetch(url) : fetch(req);
+const net = (req, url) => isCdn(url) ? jsdFetch(url) : fetch(req);
 
 self.addEventListener('fetch', event => {
   const req = event.request;
@@ -248,23 +256,17 @@ self.addEventListener('fetch', event => {
   if (/(^|\.)(firebaseio\.com|firebasedatabase\.app)$|^(identitytoolkit|securetoken)\.googleapis\.com$/.test(url.hostname)) return;
   // "Does this link open here?" checks must reach the network, never a saved copy
   if (url.searchParams.has('ngg-check')) return;
+  if (req.method === 'GET' && isYtSdk(url)) { event.respondWith(ytSdk()); return; }
   // The gameplay video shown while a game loads comes straight from YouTube
   if (/(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com)$/.test(url.hostname)) return;
   // Emulators ask for a file's size with HEAD before downloading it
-  if (req.method === 'HEAD' && isJsd(url)) { event.respondWith(jsdFetch(url, 'HEAD')); return; }
+  if (req.method === 'HEAD' && isCdn(url)) { event.respondWith(jsdFetch(url, 'HEAD')); return; }
   if (req.method !== 'GET') return;
   if (req.headers.has('range')) {
-    if (isJsd(url) && JSD.every(isDown)) event.respondWith(jsdRange(req, url));
+    if (isJsd(url) ? JSD.every(isDown) : isHack(url) && isDown(url.hostname)) event.respondWith(jsdRange(req, url));
     return;
   }
 
-  if (scramjet && url.origin === SCOPE.origin && url.pathname.startsWith(SCOPE_PATH + 'scramjet/')) {
-    event.respondWith((async () => {
-      try { await scramjet.loadConfig(); if (scramjet.route(event)) return await scramjet.fetch(event); } catch (e) {}
-      return fetch(req);
-    })());
-    return;
-  }
   event.respondWith(handle(event, url));
 });
 
