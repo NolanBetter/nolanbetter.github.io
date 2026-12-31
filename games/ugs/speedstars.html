@@ -79,7 +79,7 @@
         dataUrl: buildUrl + "/webgl.data",
         frameworkUrl: buildUrl + "/webgl.framework.js",
         codeUrl: buildUrl + "/webgl.wasm",
-        streamingAssetsUrl: "StreamingAssets",
+        streamingAssetsUrl: new URL("StreamingAssets", document.baseURI).href,
         companyName: "Luke Doukakis",
         productName: "Speed Stars",
         productVersion: "1.0",

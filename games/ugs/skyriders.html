@@ -143,7 +143,7 @@
           dataUrl: "Build/b42f55023bd0c57b3dc159ff0df65857.data",
           frameworkUrl: "Build/5066719154d58ab5ebaa57b6d0fbced3.framework.js",
           codeUrl: "Build/b6a88957bd0da804399c52d3f24e4c48.wasm",
-          streamingAssetsUrl: "StreamingAssets",
+          streamingAssetsUrl: new URL("StreamingAssets", document.baseURI).href,
           companyName: "Sky Riders",
           productName: "Sky Riders",
           productVersion: "1.0.0",

@@ -10,7 +10,7 @@ const GAME_CACHE = 'ngg-g:';            // one cache per saved game, e.g. "ngg-g
 const ASSET_LIMIT = 250;                // cover images and similar
 const SCOPE = new URL(self.registration.scope);
 const SCOPE_PATH = SCOPE.pathname;
-const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'Legal.html', '404.html', 'lib/standalone.js', 'lib/ytgame.js'];
+const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'Legal.html', '404.html', 'lib/standalone.js', 'lib/ytgame.js', 'lib/tabs.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -48,6 +48,38 @@ const GUARD = '<script data-ngg-guard>' + "(function(){try{var c=self.caches;if(
 const GUARD_BYTES = new TextEncoder().encode(GUARD);
 // ---- The small name tag in the bottom right of a game opened in its own tab (same function as in index.html)
 const TAG_LOGO = 'data:image/webp;base64,UklGRrgFAABXRUJQVlA4WAoAAAAQAAAAKwAAKwAAQUxQSIcBAAABgBtJtmpn773vKweVImBlQiYzBPMllzNgn9lmSICZ8cIa7/8HpxRARDAMgLQNYHezIz8giQZAVfv43uUP+XO5N95WVdKYTNQKhdb5eybyfq6lAKUzwADdxyS98yFG8C6QPO4GTIZoXCWdC0xkcI5cbUyT0hj5oPPMQO/4MQytkmOMdMxIR44lSRnM0AZmZrCcgSlThFH+MRf/OIqorLTBOPJqoKQwjeovH/Ii+K9qaECrLTrmpuOW0jBoi0NCbTCq4jx4CfhwXqHQHJ9FxCZgKVgZ2LCEyicGGQQ+VbbFIaW2cTopOI7v0UvBc+9K8ubqh4L84b+l7M2l5CeXsgXJrgHZtSW7ZrEotxcWgSZ6uT0mu3cN2mnFcgK0lso1WsvlsM+SHAaDfv6FnPHHfpiynFvMn3OLiBJy+VTeXD4Fo5I8osjshTmymGoog+/Zved9MDlKCqtbJn26p3lyuS6TAaJ9P80rPcn9dsBk8+CoaTbNg2ebomQPzuLt2xe/5O/F9nh7qrcDAFZQOCAKBAAAMBUAnQEqLAAsAD5hLJJHJCKhoSOLAIAMCWMAsv/d9sHV7a3nqtMd3mCuzvs34zda75tP7P0HCrtTf5DfP8Y8Gv6D/eeMruKvPvvYe7v1A9aP+7/S/23/7f7lfa/9B/7L3Bv4//Pf9H/af3Z/xnzAevb9pPYm/WQGihWyu3sTWLxFw4FFYF2+sK4I6Qfq0J1/hhqw1OSA2hnGyCixATBz2gbm1pru3gMv/Y1XvMp0Z32VFAD+/S2l6Qc/HVxgfBdrq0aKrm+KD8S2tceQm+Cj6awBqqiqkB0P/+Lqi++5PhFUGjsJE8rZByhBjAjOngzcCqxCCYEEYr5YiNB65c6YS9SF/A4FFv8RvtaJWFLdpo1TfC2ls6JeuodCr7tpzSmTMBV54iAi1JEGAoZwWyzOTf962DAtPgYM+OrLtArS1x6+h/mHt6PlGrU60AaNmaxJs7y/hnUSEH8JP//VEJS73H0LmodHcRFn4pO6hIGuCtFbmo5Bpofcvw8YL9+ppa9M5cLJeePUVmeuuNeVuqvwPjiyFbSY2tCVxp6M2+Evvm1HPbIKVgCDMfpYbX6cfB5tDE6+9bZlYtrX3sf1PGTqongHk15/t3dVKchd4lkzcguTVE+SCQL2TTEtpsFzOUra3/oJYLWPVCxnPKlHucyG0OcqhJ40nHoI4kxaQ4J//2Xl8/uUOofA9q3q7Hz3zO0SGgQCKIMK76grLfY66Hsc2iouWewVTMJyhw9mJGzvsYZ+frYlUZuNT06o2nA5uakx7om9PjpJkUSZJ7zJEyRu5pViBLyFtKAzQu2kotPUHZCDeyGu24QjR+Tgw/luer8zSFhp3fmk7RvmF7htL3IdVO9cJdACY8YPiwh1AHO2MWUB3Ehb4pnHWwEOLNP0CR29UfVxD7itZlfDIEUkbbKGH8BpwTZoAt5GZQexeKyoFFb6l4DJy7Pxe+L0+EB8iyV1D6zLfePjM5nB35qn22FR/BARiF274gqa+mfcyp1C1dzmIXTbtWySTDIUGIhRjUBbOdGDoPRmAuO3w8d7/oQgfLVeJNrAUGk28KtAnIOxiF0X0WWhqvltHlcseS6k+0MPy5mATvSDp/J++93yru6+KRNpGhBtBHBhDfSN0O/i86uABHHhwXfNtNs7UPMraGw9Xzwyv9UqVBVM/g9n54PdVzhUiT7VsrepSQMQp5iGjuuh1yyXGJ58f4FGbHTcBpptLNw7+d0iD7/0LOA7hWknruDj/C4Av80fuTGXg0kqLezLkcybY3FEqzYl1/Y+RH4HisSwCvmsbUPNiu+pAJY9Ywu23TGF5rxI7q4Z5pxR6P8vjuX+cRQeXV4m7wjZ7oKAPeihLEhVxSMnbxJ/PQhBw5/+1cwcs2wAAAA=';
+// The same function as in index.html: the name and icon someone picked for their tabs (Settings > Privacy > Tab disguise)
+function nggTab() {
+  var d = document, real = null, last = null, seen = null, look = null, head = null, watch = null;
+  if (window.top !== window || window.__nggTab) return;
+  function put() {
+    var raw = null, h = d.head, mine, icon, i, all;
+    try { raw = localStorage.getItem('ngg_tab'); } catch (e) {}
+    if (raw !== seen) { seen = raw; look = null; try { look = JSON.parse(raw); } catch (e) {} if (!look || !look.name) look = null; }
+    if (!h) return;
+    mine = d.querySelector('title[data-ngg-tab]'); all = d.querySelectorAll('link[data-ngg-tab]'); icon = all[0];
+    for (i = 1; i < all.length; i++) all[i].remove(); // a copy of the page (blob link) brings its own
+    if (look) {
+      if (h !== head) { if (watch) watch.disconnect(); head = h; watch = new MutationObserver(put); watch.observe(h, { childList: true, subtree: true, characterData: true }); }
+      if (!mine) { mine = d.createElement('title'); mine.setAttribute('data-ngg-tab', ''); mine.textContent = last = look.name; h.insertBefore(mine, h.firstChild); }
+      if (last === null) last = mine.textContent;
+      if (mine.textContent !== last) real = mine.textContent; // the page changed its own name: keep it for later
+      if (mine.textContent !== look.name) mine.textContent = look.name;
+      last = look.name;
+    } else if (mine) { mine.remove(); if (real !== null) d.title = real; real = last = null; }
+    if (look && look.icon) {
+      if (!icon) { icon = d.createElement('link'); icon.setAttribute('data-ngg-tab', ''); icon.rel = 'icon'; h.appendChild(icon); }
+      if (icon.getAttribute('href') !== look.icon) icon.setAttribute('href', look.icon);
+      for (all = d.querySelectorAll('link[rel~="icon" i]:not([data-ngg-tab])'), i = 0; i < all.length; i++) { all[i].setAttribute('data-ngg-rel', all[i].rel); all[i].rel = 'x-icon'; }
+    } else {
+      if (icon) icon.remove();
+      for (all = d.querySelectorAll('link[data-ngg-rel]'), i = 0; i < all.length; i++) { all[i].rel = all[i].getAttribute('data-ngg-rel'); all[i].removeAttribute('data-ngg-rel'); }
+    }
+  }
+  window.__nggTab = put;
+  window.addEventListener('storage', function (e) { if (e.key === 'ngg_tab' || e.key === null) put(); });
+  d.addEventListener('DOMContentLoaded', put); setInterval(put, 1500); put();
+}
 function nggTag(logo, name) {
   if (window.__nggTag) return; window.__nggTag = true;
   var el = null, set = function (e, css) { e.style.cssText = css.replace(/;/g, '!important;'); };
@@ -74,7 +106,7 @@ function nggTag(logo, name) {
   }
   document.addEventListener('DOMContentLoaded', put); setInterval(put, 1500); put();
 }
-const GUARD_AND_TAG = new TextEncoder().encode(GUARD + `<script data-ngg-tag>(${nggTag})(${JSON.stringify(TAG_LOGO)}, "Nolan's and Grayson's Games");</` + 'script>');
+const GUARD_AND_TAG = new TextEncoder().encode(GUARD + `<script data-ngg-tag>(${nggTab})();(${nggTag})(${JSON.stringify(TAG_LOGO)}, "Nolan's and Grayson's Games");</` + 'script>');
 const isGamePage = url => /^(games|eaglercraft)\//.test(relPath(url) || '');
 function guardOffset(text) {
   const m = text.match(/<head(\s[^>]*)?>/i) || text.match(/<html(\s[^>]*)?>/i) || text.match(/<!doctype[^>]*>/i);

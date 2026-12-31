@@ -35,7 +35,7 @@
         dataUrl: buildUrl + "/e8d91a04813a0eb6504ebb53c359907b.data.br",
         frameworkUrl: buildUrl + "/d9a1e8a3db7c480c0151b27ca686693d.js",
         codeUrl: buildUrl + "/cc192e308faedd42bf1876d95735442d.wasm.br",
-        streamingAssetsUrl: "StreamingAssets",
+        streamingAssetsUrl: new URL("StreamingAssets", document.baseURI).href,
         companyName: "Highcore",
         productName: "Stealth Master",
         productVersion: "1.0.1",

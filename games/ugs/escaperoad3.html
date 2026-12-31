@@ -178,7 +178,7 @@
           dataUrl: dataUrl,
           frameworkUrl: buildUrl + "/escape-road-3-v26041006.framework.js",
           codeUrl: wasmUrl,
-          streamingAssetsUrl: "StreamingAssets",
+          streamingAssetsUrl: new URL("StreamingAssets", document.baseURI).href,
           companyName: "ozgames.io",
           productName: "Escape Road 3",
           productVersion: "26041006",

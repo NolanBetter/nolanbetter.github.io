@@ -419,7 +419,7 @@ async function start(){
                     wasmURL,
 
                 streamingAssetsUrl:
-                    "StreamingAssets",
+                    new URL("StreamingAssets", document.baseURI).href,
 
                 companyName:
                     "DuttBust",

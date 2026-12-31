@@ -3,6 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// The tab's own name and icon (Settings > Privacy > Tab disguise), the same function as in index.html
+function nggTab() {
+  var d = document, real = null, last = null, seen = null, look = null, head = null, watch = null;
+  if (window.top !== window || window.__nggTab) return;
+  function put() {
+    var raw = null, h = d.head, mine, icon, i, all;
+    try { raw = localStorage.getItem('ngg_tab'); } catch (e) {}
+    if (raw !== seen) { seen = raw; look = null; try { look = JSON.parse(raw); } catch (e) {} if (!look || !look.name) look = null; }
+    if (!h) return;
+    mine = d.querySelector('title[data-ngg-tab]'); all = d.querySelectorAll('link[data-ngg-tab]'); icon = all[0];
+    for (i = 1; i < all.length; i++) all[i].remove(); // a copy of the page (blob link) brings its own
+    if (look) {
+      if (h !== head) { if (watch) watch.disconnect(); head = h; watch = new MutationObserver(put); watch.observe(h, { childList: true, subtree: true, characterData: true }); }
+      if (!mine) { mine = d.createElement('title'); mine.setAttribute('data-ngg-tab', ''); mine.textContent = last = look.name; h.insertBefore(mine, h.firstChild); }
+      if (last === null) last = mine.textContent;
+      if (mine.textContent !== last) real = mine.textContent; // the page changed its own name: keep it for later
+      if (mine.textContent !== look.name) mine.textContent = look.name;
+      last = look.name;
+    } else if (mine) { mine.remove(); if (real !== null) d.title = real; real = last = null; }
+    if (look && look.icon) {
+      if (!icon) { icon = d.createElement('link'); icon.setAttribute('data-ngg-tab', ''); icon.rel = 'icon'; h.appendChild(icon); }
+      if (icon.getAttribute('href') !== look.icon) icon.setAttribute('href', look.icon);
+      for (all = d.querySelectorAll('link[rel~="icon" i]:not([data-ngg-tab])'), i = 0; i < all.length; i++) { all[i].setAttribute('data-ngg-rel', all[i].rel); all[i].rel = 'x-icon'; }
+    } else {
+      if (icon) icon.remove();
+      for (all = d.querySelectorAll('link[data-ngg-rel]'), i = 0; i < all.length; i++) { all[i].rel = all[i].getAttribute('data-ngg-rel'); all[i].removeAttribute('data-ngg-rel'); }
+    }
+  }
+  window.__nggTab = put;
+  window.addEventListener('storage', function (e) { if (e.key === 'ngg_tab' || e.key === null) put(); });
+  d.addEventListener('DOMContentLoaded', put); setInterval(put, 1500); put();
+}
+nggTab();
+</script>
 <title>Legal | Nolan's and Grayson's Games</title>
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
 <script>try{var t=localStorage.getItem('ngg_theme');if(t&&/^theme-[a-z]+$/.test(t))document.documentElement.className=t}catch(e){}</script>

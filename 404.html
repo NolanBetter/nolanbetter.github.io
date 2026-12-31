@@ -2,11 +2,56 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// The tab's own name and icon (Settings > Privacy > Tab disguise), the same function as in index.html
+function nggTab() {
+  var d = document, real = null, last = null, seen = null, look = null, head = null, watch = null;
+  if (window.top !== window || window.__nggTab) return;
+  function put() {
+    var raw = null, h = d.head, mine, icon, i, all;
+    try { raw = localStorage.getItem('ngg_tab'); } catch (e) {}
+    if (raw !== seen) { seen = raw; look = null; try { look = JSON.parse(raw); } catch (e) {} if (!look || !look.name) look = null; }
+    if (!h) return;
+    mine = d.querySelector('title[data-ngg-tab]'); all = d.querySelectorAll('link[data-ngg-tab]'); icon = all[0];
+    for (i = 1; i < all.length; i++) all[i].remove(); // a copy of the page (blob link) brings its own
+    if (look) {
+      if (h !== head) { if (watch) watch.disconnect(); head = h; watch = new MutationObserver(put); watch.observe(h, { childList: true, subtree: true, characterData: true }); }
+      if (!mine) { mine = d.createElement('title'); mine.setAttribute('data-ngg-tab', ''); mine.textContent = last = look.name; h.insertBefore(mine, h.firstChild); }
+      if (last === null) last = mine.textContent;
+      if (mine.textContent !== last) real = mine.textContent; // the page changed its own name: keep it for later
+      if (mine.textContent !== look.name) mine.textContent = look.name;
+      last = look.name;
+    } else if (mine) { mine.remove(); if (real !== null) d.title = real; real = last = null; }
+    if (look && look.icon) {
+      if (!icon) { icon = d.createElement('link'); icon.setAttribute('data-ngg-tab', ''); icon.rel = 'icon'; h.appendChild(icon); }
+      if (icon.getAttribute('href') !== look.icon) icon.setAttribute('href', look.icon);
+      for (all = d.querySelectorAll('link[rel~="icon" i]:not([data-ngg-tab])'), i = 0; i < all.length; i++) { all[i].setAttribute('data-ngg-rel', all[i].rel); all[i].rel = 'x-icon'; }
+    } else {
+      if (icon) icon.remove();
+      for (all = d.querySelectorAll('link[data-ngg-rel]'), i = 0; i < all.length; i++) { all[i].rel = all[i].getAttribute('data-ngg-rel'); all[i].removeAttribute('data-ngg-rel'); }
+    }
+  }
+  window.__nggTab = put;
+  window.addEventListener('storage', function (e) { if (e.key === 'ngg_tab' || e.key === null) put(); });
+  d.addEventListener('DOMContentLoaded', put); setInterval(put, 1500); put();
+}
+nggTab();
+</script>
 <title>Page not found | Nolan's and Grayson's Games</title>
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
-<script>try{var t=localStorage.getItem('ngg_theme');if(t&&/^theme-[a-z]+$/.test(t))document.documentElement.className=t}catch(e){}</script>
+<script>
+// Your theme, or the holiday one, before anything shows (the same rules as applySeason in index.html)
+(function () {
+  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, el = document.documentElement;
+  var t = get('ngg_theme'), now = new Date(), m = now.getMonth() + 1, d = now.getDate(), s = '';
+  if (t && /^theme-[a-z]+$/.test(t)) el.classList.add(t);
+  if (m === 10 && d >= 25) s = 'halloween'; else if (m === 12) s = 'christmas'; else if (m === 1 && d === 1) s = 'newyear'; else if (m === 2 && d === 14) s = 'valentine'; else if (m === 3 && d === 17) s = 'stpatricks';
+  if (s && get('ngg_seasonal') !== 'false' && get('ngg_seasonal_ignored') !== s + ':' + now.getFullYear()) el.classList.add('season-' + s);
+})();
+</script>
 <style>
+/* Colors and parts copied from index.html, so this page looks like the rest of the site */
 @font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(/fonts/archivo.woff2) format('woff2')}
 :root{
   --bg:#17121f;--text:#eeeaf6;--accent:#8366ff;--accent2:#33d4ee;--on-accent:#ffffff;--gold:#ffcf3a;
@@ -47,46 +92,206 @@ html{
   --scrim:color-mix(in oklab,var(--bg),#000 45%);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html.theme-neon,html.theme-midnight,html.theme-sunset,html.theme-ocean,html.theme-forest,html.theme-candy,html.theme-lava,html.theme-arctic,html.theme-gold,html.theme-toxic,html.theme-blood{}
-body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
-a{color:var(--accent-text)}
-.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--border);color:var(--text);font-weight:560;font-size:15px;text-decoration:none}
-.btn:hover{background:var(--surface2)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;font-stretch:100%;font-weight:420;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit}
+img{display:block;max-width:100%}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-body{min-height:100vh;display:grid;place-items:center;padding:24px;overflow:hidden}
-#rain{position:fixed;inset:0;width:100%;height:100%;opacity:.35;pointer-events:none}
-main{position:relative;max-width:560px}
-h1{font-stretch:125%;font-weight:880;font-size:clamp(5rem,22vw,10rem);line-height:.9;letter-spacing:-.02em;text-shadow:-.04em -.025em 0 var(--cyan),.04em .025em 0 var(--magenta)}
-h2{font-stretch:110%;font-weight:720;font-size:24px;margin:18px 0 6px}
-p{color:var(--text-muted);max-width:44ch}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
-.logo{position:fixed;left:20px;bottom:20px;width:44px;height:44px;border-radius:50%}
-@media (prefers-reduced-motion:reduce){#rain{display:none}}
+::selection{background:var(--accent);color:var(--on-accent)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:10px;border:3px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+#bgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--border);color:var(--text);font-weight:560;font-size:14px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s;text-decoration:none}
+.btn:hover{background:var(--surface2);border-color:var(--border-strong)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:color-mix(in oklab,var(--accent),var(--text) 12%)}
+kbd{font:inherit;font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:4px;border:1px solid var(--border-strong);color:var(--text-dim)}
+#topbar{position:fixed;top:0;left:0;right:0;height:var(--top-h);z-index:50;display:flex;align-items:center;gap:16px;padding:0 16px 0 14px;background:color-mix(in oklab,var(--bg),transparent 8%);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+#brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none;width:calc(var(--side-w) - 30px)}
+#brand img{width:34px;height:34px;border-radius:50%}
+#brand b{font-stretch:112%;font-weight:820;font-size:14.5px;line-height:1.16;letter-spacing:.005em}#brand b span{display:block;white-space:nowrap}
+#searchbox{position:relative;flex:1;max-width:620px}
+#searchbox svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-dim);pointer-events:none}
+#search{width:100%;height:40px;padding:0 80px 0 40px;border-radius:var(--r-md);background:var(--bg2);border:1px solid var(--border);outline:none;font-size:14.5px}
+#search:focus{border-color:var(--accent);background:var(--surface)}
+#search::placeholder{color:var(--text-dim)}
+#search::-webkit-search-cancel-button,#search::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+#top-right{margin-left:auto;display:flex;align-items:center;gap:12px;flex:none}
+#widget{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;font-variant-numeric:tabular-nums}
+#widget span{font-size:12px;color:var(--text-muted)}
+#widget #info-time{font-size:14px;font-weight:650;color:var(--text)}
+#sidebar{position:fixed;top:var(--top-h);left:0;bottom:0;width:var(--side-w);z-index:40;padding:14px 10px 20px;overflow-y:auto;border-right:1px solid var(--border);background:color-mix(in oklab,var(--bg),transparent 4%);display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:11px;height:38px;padding:0 10px;border-radius:var(--r-sm);color:var(--text-muted);font-size:14.5px;font-weight:540;text-align:left;width:100%;position:relative;transition:background .12s,color .12s}
+.nav-item:hover{background:var(--surface);color:var(--text)}
+#sidebar-foot{margin-top:auto;padding:14px 10px 0;font-size:12px;color:var(--text-dim);line-height:1.6}
+#sidebar-foot a{color:var(--text-muted);text-decoration:none}
+#sidebar-foot a:hover{color:var(--text);text-decoration:underline}
+#main{position:relative;z-index:1;padding:calc(var(--top-h) + 28px) 36px 64px calc(var(--side-w) + 36px);min-height:100vh}
+h2.sec{font-stretch:110%;font-weight:720;font-size:18px;margin:0 0 12px;display:flex;align-items:baseline;gap:10px}
+h2.sec .more{margin-left:auto;font-stretch:100%;font-weight:520;font-size:13.5px;color:var(--text-muted);text-decoration:none}
+h2.sec .more:hover{color:var(--text)}
+#hero{padding:14px 0 30px;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;border-bottom:1px solid var(--border);margin-bottom:30px}
+#wordmark{font-stretch:125%;font-weight:880;font-size:clamp(2.2rem,4.7vw,4.4rem);line-height:.95;letter-spacing:-.012em;text-shadow:-.045em -.03em 0 var(--cyan),.045em .03em 0 var(--magenta);animation:register 1.1s cubic-bezier(.2,.7,.2,1) .15s both;max-width:12ch}
+@keyframes register{from{text-shadow:-.22em -.08em 0 color-mix(in oklab,var(--cyan),transparent 60%),.22em .08em 0 color-mix(in oklab,var(--magenta),transparent 60%)}}
+#hero-sub{margin-top:18px;font-size:17px;color:var(--text-muted);max-width:52ch}
+#hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.shelf{margin-bottom:34px}
+.card{position:relative;min-width:0;container-type:inline-size}
+.card .play{position:absolute;inset:0;z-index:1;border-radius:var(--r-md)}
+.cover{position:relative;aspect-ratio:1;border-radius:var(--r-md);overflow:hidden;background:hsl(var(--h,260) 32% 24%);isolation:isolate}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.card:hover .cover{outline:2px solid var(--text);outline-offset:-2px}
+.card:hover .cover img{filter:brightness(1.06)}
+.card .play:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.card-meta{padding:9px 2px 0;min-width:0}
+.card-title{font-weight:620;font-size:14.5px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--border);display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--text-dim)}
+.footer a{color:var(--text-muted);text-decoration:none}
+.footer a:hover{color:var(--text);text-decoration:underline}
+.nav-item{text-decoration:none}
+#main{padding-top:calc(var(--top-h) + 44px)}
+#wordmark{font-size:clamp(5rem,17vw,10.5rem);line-height:.86}
+#missing-title{font-stretch:110%;font-weight:720;font-size:24px;line-height:1.25;margin-top:24px}
+#hero-sub{margin-top:8px}
+#hero{padding-bottom:34px;display:block}
+.page{max-width:1440px;margin:0 auto}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}#bgCanvas{display:none}}
+@media (max-width:900px){
+  :root{--top-h:56px}
+  #brand{width:auto}
+  #brand b,#widget,#sidebar-foot,.nav-item svg{display:none}
+  #topbar{background:var(--bg);backdrop-filter:none}
+  #sidebar{bottom:auto;width:auto;right:0;height:48px;flex-direction:row;align-items:center;padding:0 8px;border-right:0;border-bottom:1px solid var(--border);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:var(--bg)}
+  #sidebar::-webkit-scrollbar{display:none}
+  .nav-item{width:auto;flex:none;height:34px;padding:0 12px;font-size:14px}
+  #main{padding:calc(var(--top-h) + 48px + 28px) 16px 64px}
+  .picks{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 12px}
+}
 </style>
 </head>
 <body>
-<canvas id="rain" aria-hidden="true"></canvas>
-<main>
-  <h1>404</h1>
-  <h2>This page doesn't exist</h2>
-  <p>The link may be old, or the game was moved. Everything that's still around is on the home page.</p>
-  <div class="actions">
-    <a class="btn primary" href="/">Go to the home page</a>
-    <a class="btn" href="/#games" onclick="try{localStorage.setItem('ngg_page','games')}catch(e){}">Browse games</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="m3.5 7.5 8.5 4 8.5-4M12 11.5v9"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r=".9" fill="currentColor"/><circle cx="15" cy="15" r=".9" fill="currentColor"/><circle cx="15" cy="9" r=".9" fill="currentColor"/><circle cx="9" cy="15" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4v4.5H8M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7 7.5h10a5 5 0 0 1 5 5v.5a3.5 3.5 0 0 1-6.2 2.2L14.5 14h-5l-1.3 1.2A3.5 3.5 0 0 1 2 13v-.5a5 5 0 0 1 5-5z"/><path d="M7.5 10.5v3M6 12h3"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.5" cy="13" r=".6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+  <symbol id="i-tray" viewBox="0 0 24 24"><path d="M12 3.5v10M8 9.5l4 4 4-4M4.5 14.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3.5"/></symbol>
+</svg>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<header id="topbar">
+  <a id="brand" href="/" aria-label="Home"><img src="/icons/icon-192.png" alt=""><b>Nolan's and <span>Grayson's Games</span></b></a>
+  <form id="searchbox" role="search">
+    <svg class="i"><use href="#i-search"/></svg>
+    <input type="search" id="search" placeholder="Search games and links" autocomplete="off" spellcheck="false" aria-label="Search">
+  </form>
+  <div id="top-right"><div id="widget"><span id="info-time"></span></div></div>
+</header>
+
+<nav id="sidebar" aria-label="Sections">
+  <a class="nav-item" data-page="home" href="/#home"><svg class="i"><use href="#i-home"/></svg>Home</a>
+  <a class="nav-item" data-page="games" href="/#games"><svg class="i"><use href="#i-pad"/></svg>Games</a>
+  <a class="nav-item" data-page="websites" href="/#websites"><svg class="i"><use href="#i-globe"/></svg>Websites</a>
+  <a class="nav-item" data-page="eaglercraft" href="/#eaglercraft"><svg class="i"><use href="#i-cube"/></svg>Eaglercraft</a>
+  <a class="nav-item" data-page="ourlinks" href="/#ourlinks"><svg class="i"><use href="#i-link"/></svg>Our links</a>
+  <a class="nav-item" data-page="proxy" href="/#proxy"><svg class="i"><use href="#i-lock"/></svg>Proxy</a>
+  <a class="nav-item" data-page="other" href="/#other"><svg class="i"><use href="#i-box"/></svg>Other</a>
+  <a class="nav-item" data-page="version" href="/#version"><svg class="i"><use href="#i-history"/></svg>Versions</a>
+  <a class="nav-item" data-page="favorites" href="/#favorites"><svg class="i"><use href="#i-star"/></svg>Favorites</a>
+  <a class="nav-item" data-page="collections" href="/#collections"><svg class="i"><use href="#i-folder"/></svg>Collections</a>
+  <a class="nav-item" data-page="offline" href="/#offline"><svg class="i"><use href="#i-tray"/></svg>Offline</a>
+  <a class="nav-item" data-page="settings" href="/#settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</a>
+  <div id="sidebar-foot"><a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="/Legal.html">Rules and legal</a></div>
+</nav>
+
+<main id="main">
+  <div class="page">
+    <div id="hero">
+      <h1 id="wordmark">404</h1>
+      <p id="missing-title">This page doesn't exist</p>
+      <p id="hero-sub">The link may be old, or the game was moved. Everything that's still around is on the home page.</p>
+      <div id="hero-actions">
+        <a class="btn primary" href="/">Go to the home page</a>
+        <a class="btn" href="/#games"><svg class="i"><use href="#i-pad"/></svg>Browse games</a>
+        <a class="btn" id="guess" hidden><svg class="i"><use href="#i-search"/></svg><span></span></a>
+      </div>
+    </div>
+    <div class="shelf">
+      <h2 class="sec">Play something instead <a class="more" href="/#games">See all</a></h2>
+      <div class="picks">
+        <div class="card"><a class="play" href="/#play=games/ugs/slopeplus.html" aria-label="Play Slope"></a><div class="cover"><img src="/covers/ugs/slopeplus.webp" alt="" loading="lazy"></div><div class="card-meta"><div class="card-title">Slope</div></div></div>
+        <div class="card"><a class="play" href="/#play=games/ugs/happywheels.html" aria-label="Play Happy Wheels"></a><div class="cover"><img src="/covers/ugs/happywheels.webp" alt="" loading="lazy"></div><div class="card-meta"><div class="card-title">Happy Wheels</div></div></div>
+        <div class="card"><a class="play" href="/#play=games/ugs/drivemad.html" aria-label="Play Drive Mad"></a><div class="cover"><img src="/covers/ugs/drivemad.webp" alt="" loading="lazy"></div><div class="card-meta"><div class="card-title">Drive Mad</div></div></div>
+        <div class="card"><a class="play" href="/#play=games/ugs/retrobowl.html" aria-label="Play Retro Bowl"></a><div class="cover"><img src="/covers/ugs/retrobowl.webp" alt="" loading="lazy"></div><div class="card-meta"><div class="card-title">Retro Bowl</div></div></div>
+        <div class="card"><a class="play" href="/#play=games/ugs/timeshooter2.html" aria-label="Play Time Shooter 2"></a><div class="cover"><img src="/covers/ugs/timeshooter2.webp" alt="" loading="lazy"></div><div class="card-meta"><div class="card-title">Time Shooter 2</div></div></div>
+        <div class="card"><a class="play" href="/#play=games/ugs/escaperoad.html" aria-label="Play Escape Road"></a><div class="cover"><img src="/covers/ugs/escaperoad.webp" alt="" loading="lazy"></div><div class="card-meta"><div class="card-title">Escape Road</div></div></div>
+        <div class="card"><a class="play" href="/#play=games/ugs/bloxorz.html" aria-label="Play Bloxorz"></a><div class="cover"><img src="/covers/ugs/bloxorz.webp" alt="" loading="lazy"></div><div class="card-meta"><div class="card-title">Bloxorz</div></div></div>
+        <div class="card"><a class="play" href="/#play=games/ugs/cookieclicker.html" aria-label="Play Cookie Clicker"></a><div class="cover"><img src="/covers/ugs/cookieclicker.webp" alt="" loading="lazy"></div><div class="card-meta"><div class="card-title">Cookie Clicker</div></div></div>
+        <div class="card"><a class="play" href="/#play=games/ugs/fireboyandwatergirl2.html" aria-label="Play Fireboy and Watergirl 2"></a><div class="cover"><img src="/covers/ugs/fireboyandwatergirl2.webp" alt="" loading="lazy"></div><div class="card-meta"><div class="card-title">Fireboy and Watergirl 2</div></div></div>
+        <div class="card"><a class="play" href="/#play=games/ugs/bridgerace.html" aria-label="Play Bridge Race"></a><div class="cover"><img src="/covers/ugs/bridgerace.webp" alt="" loading="lazy"></div><div class="card-meta"><div class="card-title">Bridge Race</div></div></div>
+      </div>
+    </div>
+    <footer class="footer">
+      <span>Made by Nolan Boyer and Grayson</span>
+      <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Join the Discord</a>
+      <a href="/Legal.html">Rules, terms and DMCA</a>
+    </footer>
   </div>
 </main>
-<img class="logo" src="/icons/icon-192.png" alt="Nolan's and Grayson's Games">
+
 <script>
-(function(){
-  var c=document.getElementById('rain'),x=c.getContext('2d'),fs=16,cols=[],chars='ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑ0123456789';
-  function size(){c.width=innerWidth;c.height=innerHeight;cols=Array.from({length:Math.ceil(c.width/fs)},function(){return Math.random()*-60});}
-  size();addEventListener('resize',size);
-  var cs=getComputedStyle(document.documentElement),a=cs.getPropertyValue('--cyan').trim()||'#22e1ff',b=cs.getPropertyValue('--magenta').trim()||'#ff2bd6',f=0;
-  (function draw(){
-    f++;if(f%2===0){x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.09)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';x.font=fs+'px monospace';
-    for(var i=0;i<cols.length;i++){x.fillStyle=i%2?a:b;x.fillText(chars[Math.random()*chars.length|0],i*fs,cols[i]*fs);if(cols[i]*fs>c.height&&Math.random()>.975)cols[i]=0;cols[i]+=.6;}}
-    requestAnimationFrame(draw);
+(function () {
+  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, $ = function (s) { return document.querySelector(s); };
+  // the side menu in the order you put it
+  try { JSON.parse(get('ngg_tab_order')).reverse().forEach(function (p) { var a = $('.nav-item[data-page="' + p + '"]'); if (a) $('.nav-item[data-page="home"]').after(a); }); } catch (e) {}
+  var css = get('ngg_custom_css'); if (css) { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }
+  var find = function (q) { return '/#find=' + encodeURIComponent(q); };
+  $('#searchbox').addEventListener('submit', function (e) { e.preventDefault(); var q = $('#search').value.trim(); if (q) location.href = find(q); });
+  // an old game link still says which game it was
+  var last = location.pathname.split('/').filter(Boolean).pop() || ''; try { last = decodeURIComponent(last); } catch (e) {}
+  last = last.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[-_+]+/g, ' ').trim().slice(0, 40);
+  if (last && !/^(404|index)$/i.test(last)) { var g = $('#guess'); g.href = find(last); g.lastChild.textContent = 'Search for “' + last + '”'; g.hidden = false; }
+  var tick = function () { $('#info-time').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }; tick(); setInterval(tick, 15000);
+
+  // the background you picked; the fancier ones show as stars here
+  var kind = get('ngg_bg') || 'stars', y = String(new Date().getFullYear()), root = document.documentElement;
+  if (kind === 'stars' && root.classList.contains('season-christmas') && get('ngg_bg_picked') !== y) kind = 'snow';
+  if (kind === 'none' || get('ngg_perf') === 'true' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var c = $('#bgCanvas'), x = c.getContext('2d'), R = Math.random, dots = [], accent = getComputedStyle(root).getPropertyValue('--accent').trim(), f = 0, chars = 'アウエオカコサシスタチツテナニヌ01';
+  function size() {
+    c.width = innerWidth; c.height = innerHeight;
+    dots = Array.from({ length: kind === 'matrix' ? Math.ceil(c.width / 22) : kind === 'rain' ? 120 : 140 }, function () { return { x: R() * c.width, y: R() * c.height, r: R() * (kind === 'snow' ? 2.6 : 1.4) + .4, v: kind === 'rain' ? R() * 8 + 6 : kind === 'snow' ? R() * .8 + .3 : R() * .3 + .04, o: R() * .6 + .3, t: R() * 6.3 }; });
+  }
+  size(); addEventListener('resize', size);
+  (function draw() {
+    requestAnimationFrame(draw); if (document.hidden) return; f++;
+    if (kind === 'matrix') {
+      if (f % 2) return;
+      x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over'; x.font = '14px monospace'; x.fillStyle = accent;
+      dots.forEach(function (p, i) { x.fillText(chars[R() * chars.length | 0], i * 22, p.y); p.y += 14 * (p.o + .4); if (p.y > c.height && R() > .95) p.y = 0; }); return;
+    }
+    x.clearRect(0, 0, c.width, c.height); x.fillStyle = '#fff'; x.strokeStyle = accent;
+    dots.forEach(function (p) {
+      p.y += p.v; p.t += .04; if (p.y > c.height + 4) { p.y = -4; p.x = R() * c.width; }
+      if (kind === 'rain') { x.globalAlpha = p.o * .6; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x, p.y + 14); x.stroke(); return; }
+      if (kind === 'snow') p.x += Math.sin(p.t / 3) * .4;
+      x.globalAlpha = kind === 'snow' ? p.o : p.o * (.6 + .4 * Math.sin(p.t)); x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.3); x.fill();
+    }); x.globalAlpha = 1;
   })();
 })();
 </script>

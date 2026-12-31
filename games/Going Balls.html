@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
-  <title>YT Game Wrapper WebGL Template</title>
+  <title>Going Balls</title>
   <link rel="stylesheet" href="TemplateData/style.css" nonce="ioIXgYWNcWyfls5Ky9hrxw">
   <script src="https://cdn.jsdelivr.net/gh/bubbls/youtube-playables@main/ytgame.js" nonce="ioIXgYWNcWyfls5Ky9hrxw">// Load YT Game API code</script>
 </head>
@@ -93,7 +93,7 @@
       dataUrl: buildUrl + "/WebGL_16.data.unityweb?" + version,
       frameworkUrl: buildUrl + "/WebGL_16.framework.js.unityweb?" + version,
         codeUrl: buildUrl + "/WebGL_16.wasm.unityweb?" + version,
-      streamingAssetsUrl: "StreamingAssets",
+      streamingAssetsUrl: new URL("StreamingAssets", document.baseURI).href, // Unity ignores <base> for this folder, so give it the whole address
       companyName: "Pronetis",
       productName: "Going Balls",
       productVersion: "16",
