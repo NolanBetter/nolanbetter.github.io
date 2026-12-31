@@ -78,7 +78,7 @@
       dataUrl: buildUrl + "/Reacticore_20_02_26.data",
       frameworkUrl: buildUrl + "/Reacticore_20_02_26.framework.js",
       codeUrl: buildUrl + "/Reacticore_20_02_26.wasm",
-      streamingAssetsUrl: "StreamingAssets",
+      streamingAssetsUrl: new URL("StreamingAssets", document.baseURI).href,
       companyName: "Funday Games",
       productName: "Reacticore",
       productVersion: "0.0.2",

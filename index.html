@@ -3,6 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// The tab's own name and icon (Settings > Privacy > Tab disguise). It runs before the real title so that one never shows.
+// sw.js, 404.html and Legal.html have a copy of this function; change all four together.
+function nggTab() {
+  var d = document, real = null, last = null, seen = null, look = null, head = null, watch = null;
+  if (window.top !== window || window.__nggTab) return;
+  function put() {
+    var raw = null, h = d.head, mine, icon, i, all;
+    try { raw = localStorage.getItem('ngg_tab'); } catch (e) {}
+    if (raw !== seen) { seen = raw; look = null; try { look = JSON.parse(raw); } catch (e) {} if (!look || !look.name) look = null; }
+    if (!h) return;
+    mine = d.querySelector('title[data-ngg-tab]'); all = d.querySelectorAll('link[data-ngg-tab]'); icon = all[0];
+    for (i = 1; i < all.length; i++) all[i].remove(); // a copy of the page (blob link) brings its own
+    if (look) {
+      if (h !== head) { if (watch) watch.disconnect(); head = h; watch = new MutationObserver(put); watch.observe(h, { childList: true, subtree: true, characterData: true }); }
+      if (!mine) { mine = d.createElement('title'); mine.setAttribute('data-ngg-tab', ''); mine.textContent = last = look.name; h.insertBefore(mine, h.firstChild); }
+      if (last === null) last = mine.textContent;
+      if (mine.textContent !== last) real = mine.textContent; // the page changed its own name: keep it for later
+      if (mine.textContent !== look.name) mine.textContent = look.name;
+      last = look.name;
+    } else if (mine) { mine.remove(); if (real !== null) d.title = real; real = last = null; }
+    if (look && look.icon) {
+      if (!icon) { icon = d.createElement('link'); icon.setAttribute('data-ngg-tab', ''); icon.rel = 'icon'; h.appendChild(icon); }
+      if (icon.getAttribute('href') !== look.icon) icon.setAttribute('href', look.icon);
+      for (all = d.querySelectorAll('link[rel~="icon" i]:not([data-ngg-tab])'), i = 0; i < all.length; i++) { all[i].setAttribute('data-ngg-rel', all[i].rel); all[i].rel = 'x-icon'; }
+    } else {
+      if (icon) icon.remove();
+      for (all = d.querySelectorAll('link[data-ngg-rel]'), i = 0; i < all.length; i++) { all[i].rel = all[i].getAttribute('data-ngg-rel'); all[i].removeAttribute('data-ngg-rel'); }
+    }
+  }
+  window.__nggTab = put;
+  window.addEventListener('storage', function (e) { if (e.key === 'ngg_tab' || e.key === null) put(); });
+  d.addEventListener('DOMContentLoaded', put); setInterval(put, 1500); put();
+}
+nggTab();
+</script>
 <title>Nolan's and Grayson's Games</title>
 <meta name="description" content="Nolan's and Grayson's Games: browser games you can open in one click and play offline.">
 <meta name="theme-color" content="#17121f">
@@ -590,6 +626,26 @@ body.has-progress #back-to-top{display:none}
 #settings-toc{position:sticky;top:calc(var(--top-h) + 28px);display:flex;flex-direction:column;gap:2px}
 #settings-toc a{padding:6px 10px;border-radius:var(--r-sm);text-decoration:none;color:var(--text-muted);font-size:14px}
 #settings-toc a:hover{background:var(--surface);color:var(--text)}
+/* tab disguise: a small browser tab as the preview, and the list of names to pick from */
+.tab-mock{display:flex;align-items:center;gap:8px;height:34px;width:190px;padding:0 12px;border-radius:9px 9px 0 0;background:var(--surface2);border-bottom:2px solid var(--accent);font-size:12.5px;color:var(--text);flex:none;min-width:0}
+.tab-mock img{width:16px;height:16px;flex:none;object-fit:contain}
+.tab-mock span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#tab-modal .box{width:min(100%,780px);display:flex;flex-direction:column;height:min(720px,calc(100vh - 36px));overflow:hidden}
+.tab-now{display:flex;align-items:flex-end;gap:12px;margin-bottom:12px}
+.tab-now .tab-mock{width:210px}
+.tab-name{flex:1;min-width:0;display:grid;gap:4px;font-size:12.5px;color:var(--text-muted)}
+#tab-search{flex:none;width:100%}
+#tab-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:10px;padding-right:4px}
+#tab-list h4{font-size:13px;font-weight:650;color:var(--text-muted);margin:14px 0 6px}
+#tab-list h4:first-child{margin-top:2px}
+.tab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px}
+.tab-opt{display:flex;align-items:center;gap:10px;min-width:0;padding:7px 9px;border-radius:var(--r-sm);border:1px solid transparent;font-size:13.5px;text-align:left}
+.tab-opt:hover{background:var(--surface)}
+.tab-opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tab-opt i{width:28px;height:28px;border-radius:6px;background-color:#fff;flex:none}
+.tab-opt span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media (max-width:640px){.tab-now{flex-wrap:wrap}.tab-now .tab-mock{width:100%}.tab-grid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}#tab-row{flex-wrap:wrap}#tab-row .lbl{flex:1 0 100%}#tab-row .tab-mock{flex:1}}
+
 .set-sec{padding-bottom:12px;margin-bottom:30px;border-bottom:1px solid var(--border)}
 .set-sec:last-child{border:0}
 .set-sec>h2{font-stretch:110%;font-weight:720;font-size:19px;margin-bottom:4px}
@@ -836,7 +892,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.18.0</span>
+    <span id="sidebar-version">v1.18.2</span>
   </div>
 </nav>
 
@@ -1130,6 +1186,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-privacy">
         <h2>Privacy</h2>
+        <div class="row" id="tab-row"><div class="lbl"><b>Tab disguise</b><span>Give this tab another name and icon, like Clever, Schoology or Google Classroom. The address stays the same.</span></div><span class="tab-mock" id="tab-row-now"><img alt=""><span></span></span><button class="btn" data-action="tab-open">Choose</button></div>
         <div class="row"><div class="lbl"><b>Panic key</b><span>Press the key to leave this page instantly. Works while a game is open too.</span></div><label class="switch"><input type="checkbox" id="panic-toggle"><span></span></label></div>
         <div class="row"><div class="lbl"><b>Key</b><span>Click, then press the keys you want.</span></div><button class="btn key-rec" id="panic-key-display" data-action="panic-record">Alt+H</button></div>
         <div class="row"><div class="lbl"><b>Go to</b></div><input class="input" id="panic-url" type="url" style="width:min(320px,100%)" placeholder="https://classroom.google.com"><button class="btn" data-action="panic-test">Test</button></div>
@@ -1160,7 +1217,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.18.0</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.18.2</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1266,6 +1323,21 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   </div>
 </div>
 
+<!-- TAB DISGUISE -->
+<div class="dialog" id="tab-modal" role="dialog" aria-modal="true" aria-labelledby="tab-title">
+  <div class="scrim" data-action="tab-close"></div>
+  <div class="box">
+    <h3 id="tab-title">Tab disguise</h3>
+    <p class="desc">Pick what this tab looks like. It saves right away, and games you open in their own tab use it too.</p>
+    <div class="tab-now"><span class="tab-mock" id="tab-now"><img alt=""><span></span></span>
+      <label class="tab-name"><span>Tab name</span><input class="input" id="tab-name" maxlength="80" autocomplete="off" spellcheck="false"></label>
+      <button class="btn" data-action="tab-upload"><svg class="i"><use href="#i-upload"/></svg>Your own icon</button><input type="file" id="tab-file" accept="image/*" hidden></div>
+    <input class="input" id="tab-search" type="search" placeholder="Search school sites and apps" aria-label="Search school sites and apps" autocomplete="off" spellcheck="false">
+    <div id="tab-list"></div>
+    <div class="actions"><button class="btn left" data-action="tab-off" id="tab-off">Turn off</button><button class="btn primary" data-action="tab-close">Done</button></div>
+  </div>
+</div>
+
 <!-- SYNC -->
 <div class="dialog" id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-title">
   <div class="scrim" data-action="sync-close"></div>
@@ -1292,7 +1364,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.18.0';
+const VERSION = '1.18.2';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1343,7 +1415,7 @@ function nggTag(logo, name) {
   }
   document.addEventListener('DOMContentLoaded', put); setInterval(put, 1500); put();
 }
-const TAG_CODE = `(${nggTag})(${JSON.stringify(TAG_LOGO)}, ${JSON.stringify(SITE_NAME)});`;
+const TAG_CODE = `(${nggTab})();(${nggTag})(${JSON.stringify(TAG_LOGO)}, ${JSON.stringify(SITE_NAME)});`;
 function withTag(html) {
   if (!html || html.includes('data-ngg-tag')) return html;
   const m = html.match(/<head(\s[^>]*)?>/i) || html.match(/<html(\s[^>]*)?>/i) || html.match(/<!doctype[^>]*>/i), at = m ? m.index + m[0].length : 0;
@@ -1402,6 +1474,8 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.18.2', date: '12/30/26', entries: ['Fixed games people reported: Attack Hole, Basket Random, Geometry Dash Lite, Drift Hunters, Big Tower Tiny Square (alt) and Retro Bowl (alt)', 'Bridge Race opens the real Bridge Race instead of Crossy Road', 'Games that load from githack now work when a network blocks it', 'Games made for YouTube no longer get stuck on Loading, and they keep your progress', 'Going Balls, Race Master 3D and Fork n Sausage start instead of staying stuck or black', 'Tab disguise: make this tab look like Clever, Schoology, Google Classroom or one of 160 more. It is in Settings under Privacy', 'The page for broken links now looks like the rest of the site, with search and games to play', 'Removed the old Scramjet proxy files and images nothing used'] },
+  { version: '1.18.1', date: '12/30/26', entries: ['Wacky Flip now loads from our own site, so it works on networks that block where its files used to come from'] },
   { version: '1.18.0', date: '12/28/26', entries: ['Every Eaglercraft version has its own icon, star ratings, plays and how many people are playing it, just like the games', 'Eaglercraft has its own row on Home, and shows up in Playing now, Top rated and Most played', 'New: Eaglercraft 26.2', 'Replaced the broken Eaglercraft 1.11.2', 'Fixed a moving row on Home staying stopped after you drag it and let go somewhere else'] },
   { version: '1.17.0', date: '12/28/26', entries: ['Eaglercraft 26.3, the newest version we have. It keeps its own worlds and settings, so your worlds in the older versions stay as they are', 'Version numbers on the Eaglercraft page are no longer cut off'] },
   { version: '1.16.0', date: '12/28/26', entries: ['Downloaded games work: web ports and other games that load files from the internet now run from the one HTML file you download, even where jsDelivr is blocked', 'A small Nolan\'s and Grayson\'s Games tag sits in the bottom right in fullscreen, in games opened in their own tab and in downloaded files. Clicks go straight through it', 'The site says Nolan\'s and Grayson\'s Games everywhere now'] },
@@ -4210,7 +4284,7 @@ const OURLINKS = [{name:"Official Portal #1",href:"https://www.nolangraysongames
 const OTHER = [{name:"Rules",href:"https://drive.google.com/file/d/1nidsUc8iekU_k7Myid8rveo9-cUK0g0h/view",cls:""},{name:"Report form",href:"https://forms.gle/cJcDpLaSAm1NNVsR8",cls:""},{name:"Terms of Service",href:"https://www.nolangraysongames.com/Legal.html",cls:""},{name:"Privacy Policy",href:"https://www.nolangraysongames.com/Legal.html#privacy",cls:""},{name:"DMCA",href:"https://www.nolangraysongames.com/Legal.html#dmca",cls:""},{name:"Fork on GitHub",href:"https://github.com/NolanBetter/nolanbetter.github.io",cls:""},{name:"Official link",href:"https://www.nolangraysongames.com/",cls:""},{name:"Discord",href:"https://discord.gg/nNCWgRJZ7v",cls:"discord"}];
 const VERSION_LIST = [
   { name: 'Before 1.9.0', href: 'versions/pre-190.html', cls: '', desc: 'The site right before this redesign' },
-  { name: 'v1.8.3', href: 'versions/v183.html', cls: '', desc: 'Scramjet proxy, WISP server' },
+  { name: 'v1.8.3', href: 'versions/v183.html', cls: '', desc: 'Multiple proxy tabs (its proxy has been removed)' },
   { name: 'v1.8.2', href: 'versions/v182.html', cls: '', desc: 'Full-page proxy with tabs' },
   { name: 'v1.8.1', href: 'versions/v181.html', cls: '', desc: 'Notes, collections, random button, streaks' },
   { name: 'v1.8.0', href: 'versions/v180.html', cls: '', desc: 'Game window, downloads, custom CSS' },
@@ -5739,7 +5813,7 @@ function loadSettings() {
   $('#custom-css-input').value = customCSS;
   $('#sound-toggle').checked = soundEnabled; $('#sound-volume').value = Math.round(soundVolume * 100); $('#sound-vol-label').textContent = Math.round(soundVolume * 100) + '%';
   $('#panic-toggle').checked = panicEnabled; $('#panic-key-display').textContent = panicKey; $('#panic-url').value = panicURL;
-  loadWidgetSettings();
+  TabLook.show(); loadWidgetSettings();
 }
 function setGridDensity(val) { gridDensity = ['normal', 'compact', 'list'].includes(val) ? val : 'normal'; LS.set('ngg_grid_density', gridDensity); $$('.seg [data-density]').forEach(b => b.setAttribute('aria-pressed', b.dataset.density === gridDensity)); renderGames(); }
 function applyCustomCSSTag(css) { let el = $('#user-custom-css'); if (!el) { el = document.createElement('style'); el.id = 'user-custom-css'; document.head.appendChild(el); } el.textContent = css || ''; }
@@ -6048,10 +6122,94 @@ const Saves = {
 };
 
 /* =====================================================================
+   TAB DISGUISE
+   The tab's name and icon, saved as ngg_tab { id, name, icon }. nggTab() in <head> puts them on this page and on
+   games opened in their own tab. The list and its icons are in lib/tabs.js, loaded when the picker opens.
+   ===================================================================== */
+const TabLook = {
+  clean(t) {
+    if (!t || typeof t !== 'object' || typeof t.name !== 'string' || !t.name.trim()) return null;
+    return { id: typeof t.id === 'string' ? t.id.slice(0, 60) : '', name: t.name.trim().slice(0, 80), icon: typeof t.icon === 'string' && /^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+$/.test(t.icon) && t.icon.length < 200000 ? t.icon : '' };
+  },
+  get() { return this.clean(LS.get('ngg_tab', null)); },
+  set(t) {
+    t = this.clean(t);
+    if (!t) LS.del('ngg_tab'); else if (!LS.set('ngg_tab', t)) return toast("Couldn't save that: this browser's storage is full", 'error');
+    if (window.__nggTab) window.__nggTab();
+    this.show();
+  },
+  load() {
+    if (window.NGG_TABS) return Promise.resolve(window.NGG_TABS);
+    return this.loading = this.loading || new Promise((ok, no) => {
+      const s = document.createElement('script'); s.src = siteUrl('lib/tabs.js');
+      s.onload = () => { s.remove(); window.NGG_TABS ? ok(window.NGG_TABS) : no(new Error('lib/tabs.js')); };
+      s.onerror = () => { s.remove(); this.loading = null; no(new Error('lib/tabs.js')); };
+      document.head.appendChild(s);
+    });
+  },
+  // every option in order, with its place in the picture of icons
+  options(T) { return this.all = this.all || T.groups.flatMap(([group, list]) => list.map(([id, name]) => ({ id, name: name || id, group }))).map((o, i) => ({ ...o, i })); },
+  async icon(o) {
+    const T = await this.load(), img = this.sprite = this.sprite || new Image(); if (!img.src) img.src = T.sprite; await img.decode();
+    const c = document.createElement('canvas'); c.width = c.height = T.size;
+    c.getContext('2d').drawImage(img, (o.i % T.cols) * T.size, Math.floor(o.i / T.cols) * T.size, T.size, T.size, 0, 0, T.size, T.size);
+    return c.toDataURL('image/png');
+  },
+  async pick(id) {
+    const o = this.options(await this.load()).find(x => x.id === id); if (!o) return;
+    this.set({ id, name: o.name, icon: await this.icon(o) });
+  },
+  // a sync link only carries the name, so the icon comes from the list
+  async fromSync(t) {
+    t = this.clean(t); if (!t) return;
+    try { const o = this.options(await this.load()).find(x => x.id === t.id); if (o) t.icon = await this.icon(o); } catch (e) {}
+    this.set(t);
+  },
+  async upload(file) {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      const w = img.naturalWidth || 64, h = img.naturalHeight || 64, k = 64 / Math.max(w, h), c = document.createElement('canvas'); c.width = c.height = 64;
+      c.getContext('2d').drawImage(img, (64 - w * k) / 2, (64 - h * k) / 2, w * k, h * k);
+      const t = this.get(); this.set({ id: 'custom', name: t ? t.name : $('#tab-name').value.trim() || 'New Tab', icon: c.toDataURL('image/png') });
+    } catch (e) { toast("That file isn't a picture this browser can open", 'error'); } finally { URL.revokeObjectURL(url); }
+  },
+  async open() {
+    $('#tab-search').value = ''; $('#tab-list').innerHTML = '<p class="empty-line">Loading</p>'; this.show(); openDialog('tab-modal');
+    try {
+      const T = await this.load();
+      if (!$('#tab-icons')) { const st = document.createElement('style'); st.id = 'tab-icons'; st.textContent = `.tab-opt i{background-image:url(${T.sprite});background-size:${T.cols * 28}px auto}`; document.head.appendChild(st); }
+      this.filter('');
+    } catch (e) { $('#tab-list').innerHTML = `<p class="empty-line">The list needs the internet the first time. You can still type a name and pick your own icon.</p>`; }
+  },
+  filter(q) {
+    if (!window.NGG_TABS) return;
+    const T = window.NGG_TABS, words = q.toLowerCase().split(/\s+/).filter(Boolean), now = this.get(), groups = new Map();
+    for (const o of this.options(T)) { const text = (o.id + ' ' + o.name + ' ' + o.group).toLowerCase(); if (words.every(w => text.includes(w))) groups.set(o.group, [...(groups.get(o.group) || []), o]); }
+    $('#tab-list').innerHTML = [...groups].map(([g, list]) => `<h4>${esc(g)}</h4><div class="tab-grid">` + list.map(o => `<button class="tab-opt" data-tab="${esc(o.id)}" aria-pressed="${!!now && now.id === o.id}" title="${esc(o.name)}"><i style="background-position:-${(o.i % T.cols) * 28}px -${Math.floor(o.i / T.cols) * 28}px"></i><span>${esc(o.id)}</span></button>`).join('') + '</div>').join('')
+      || '<p class="empty-line">Nothing matches. Type any name above and pick your own icon.</p>';
+  },
+  show() {
+    const t = this.get(), own = $('#brand img').src;
+    for (const el of [$('#tab-row-now'), $('#tab-now')]) { $('img', el).src = t && t.icon || own; $('span', el).textContent = t ? t.name : SITE_NAME; }
+    if (document.activeElement !== $('#tab-name')) $('#tab-name').value = t ? t.name : '';
+    $('#tab-name').placeholder = SITE_NAME; $('#tab-off').disabled = !t;
+    $$('.tab-opt').forEach(b => b.setAttribute('aria-pressed', !!t && t.id === b.dataset.tab));
+  }
+};
+$('#tab-name').addEventListener('input', e => { const t = TabLook.get(); if (e.target.value.trim()) TabLook.set({ id: t ? t.id : 'custom', name: e.target.value, icon: t ? t.icon : '' }); });
+$('#tab-name').addEventListener('blur', () => TabLook.show());
+$('#tab-search').addEventListener('input', e => TabLook.filter(e.target.value));
+$('#tab-file').addEventListener('change', e => { TabLook.upload(e.target.files[0]); e.target.value = ''; });
+$('#tab-list').addEventListener('click', e => { const b = e.target.closest('.tab-opt'); if (b) TabLook.pick(b.dataset.tab).catch(() => toast("Couldn't load that icon", 'error')); });
+addEventListener('storage', e => { if (e.key === 'ngg_tab') TabLook.show(); });
+
+/* =====================================================================
    EXPORT / IMPORT / SYNC
    ===================================================================== */
 async function exportData() {
-  const data = { version: VERSION, exported: new Date().toISOString(), loadVideo: LoadVideo.on(), loadVideoKeep: LoadVideo.keep(), loadVideoKind: LoadVideo.kind(), fsAutohide: FsBar.on(), marquee: Marquee.wanted(), secrets: secretsFound, retro: bool('ngg_egg_retro', false), favorites, ratings, recentlyPlayed, searchHistory, notes: gameNotes, collections, icons: customIcons, theme: currentTheme, bg: currentBg, inactivity: LS.str('ngg_inactivity', '120000'), perf: isPerfMode, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, autoPerf: autoPerfEnabled, tabPerf: tabPerfEnabled, tabOrder, widgetSettings, customCSS, openBehavior, gridDensity, sound: soundEnabled, soundVolume: Math.round(soundVolume * 100), panic: { enabled: panicEnabled, key: panicKey, url: panicURL }, seasonal: seasonalEnabled, confirmLeave };
+  const data = { version: VERSION, exported: new Date().toISOString(), tab: TabLook.get(), loadVideo: LoadVideo.on(), loadVideoKeep: LoadVideo.keep(), loadVideoKind: LoadVideo.kind(), fsAutohide: FsBar.on(), marquee: Marquee.wanted(), secrets: secretsFound, retro: bool('ngg_egg_retro', false), favorites, ratings, recentlyPlayed, searchHistory, notes: gameNotes, collections, icons: customIcons, theme: currentTheme, bg: currentBg, inactivity: LS.str('ngg_inactivity', '120000'), perf: isPerfMode, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, autoPerf: autoPerfEnabled, tabPerf: tabPerfEnabled, tabOrder, widgetSettings, customCSS, openBehavior, gridDensity, sound: soundEnabled, soundVolume: Math.round(soundVolume * 100), panic: { enabled: panicEnabled, key: panicKey, url: panicURL }, seasonal: seasonalEnabled, confirmLeave };
   let saves = null;
   try { saves = await Saves.collect(); } catch (e) {}
   // settings stay readable; the saves go on one line, since they can be large
@@ -6091,6 +6249,7 @@ function applyImported(d) {
   if (d.fsAutohide !== undefined) LS.set('ngg_fs_autohide', !!d.fsAutohide);
   if (d.marquee !== undefined) LS.set('ngg_marquee', !!d.marquee);
   if (d.confirmLeave !== undefined) { confirmLeave = !!d.confirmLeave; LS.set('ngg_confirm_leave', confirmLeave); }
+  if (d.tabLook) TabLook.fromSync(d.tabLook); else if (d.tab !== undefined) TabLook.set(d.tab);
   if (d.theme) applyTheme(d.theme, true);
   if (d.bg) setBgEffect(d.bg);
   if (d.perf !== undefined) applyPerfMode(!!d.perf);
@@ -6118,9 +6277,21 @@ async function clearAllData() {
   if (CAN_CACHE) { for (const k of await caches.keys()) if (k.startsWith(GAME_CACHE)) await caches.delete(k); }
   toast('Everything was reset. Reloading.'); setTimeout(() => { allowLeave = true; location.reload(); }, 900);
 }
-function syncPayload() { return { theme: currentTheme, bg: currentBg, openBehavior, gridDensity, widgetSettings, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, tabOrder }; }
+function syncPayload() { return { theme: currentTheme, bg: currentBg, openBehavior, gridDensity, widgetSettings, clickEffects: clickEffectsEnabled, clickStyle: clickEffectStyle, tabOrder, tabLook: tabForSync() }; }
+// the icon would make the link very long, so only the pick and its name go in
+function tabForSync() { const t = TabLook.get(); return t ? { id: t.id, name: t.name } : undefined; }
 function generateSyncURL() { const b64 = btoa(encodeURIComponent(JSON.stringify(syncPayload()))); const url = officialUrl('') + '#sync=' + b64; $('#sync-url-display').value = url; return url; }
 function readSync(raw) { const hash = raw.includes('#sync=') ? raw.split('#sync=')[1] : raw; return JSON.parse(decodeURIComponent(atob(hash.trim()))); }
+// Links into the site, used by the 404 page: #games, #settings and so on, #find=text and #play=games/slope.html
+function checkPageHash() {
+  let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) {}
+  const [, key, val] = h.match(/^(find|play)=(.+)$/s) || [];
+  if (!key && !(h && Object.keys(PAGES).includes(h))) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!key) return navigate(h);
+  if (key === 'find') { $('#search').value = val.slice(0, 100); $('#search').focus(); handleSearch($('#search').value); return; }
+  const it = findPlayable(val); if (it) openGame(it, 'modal');
+}
 function checkSyncHash() {
   if (!location.hash.startsWith('#sync=')) return;
   try { applyImported(readSync(location.hash)); toast('Loaded settings from your sync link'); } catch (e) { toast('That sync link is broken', 'error'); }
@@ -6273,7 +6444,7 @@ function openAboutBlank() {
   const write = html => { w.document.open(); w.document.write(html); w.document.close(); };
   if (IS_HTTP) fetch(location.href.split('#')[0]).then(r => r.text()).then(write).catch(() => write(document.documentElement.outerHTML)); else write('<!DOCTYPE html>' + document.documentElement.outerHTML);
 }
-function openBlob() { window.open(URL.createObjectURL(new Blob(['<!DOCTYPE html>' + document.documentElement.outerHTML], { type: 'text/html' })), '_blank'); }
+function openBlob() { window.open(URL.createObjectURL(new Blob(['<!DOCTYPE html>' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' })), '_blank'); }
 const OFFICIAL_DOMAINS = ['funnysmp.org', 'heavenssmp.net', 'walkingdown.shop', 'open2play.online']; // these and every subdomain under them count as official
 function checkOfficialSite() { if (!IS_HTTP) return; const h = location.hostname; if (!OFFICIAL.includes(h) && !OFFICIAL_DOMAINS.some(d => h === d || h.endsWith('.' + d))) toast('This is an unofficial copy. The real site is nolangraysongames.com', 'error'); }
 function openRandomGame() { const list = getAllGames().filter(g => Off.canPlay(g)); if (!list.length) { toast('No games can open right now', 'error'); return; } const g = list[Math.floor(Math.random() * list.length)]; playSound('pop'); openGame(g); }
@@ -7271,6 +7442,10 @@ document.addEventListener('click', async e => {
     case 'coll-manage': openCollectionsModal(null); break;
     case 'coll-back': showAllCollections(); break;
     case 'prompt-cancel': closeDialog('prompt-modal'); break;
+    case 'tab-open': TabLook.open(); break;
+    case 'tab-close': closeDialog('tab-modal'); break;
+    case 'tab-off': TabLook.set(null); toast('Tab disguise is off'); break;
+    case 'tab-upload': $('#tab-file').click(); break;
     case 'sync-open': generateSyncURL(); openDialog('sync-modal'); break;
     case 'sync-close': closeDialog('sync-modal'); break;
     case 'sync-copy': toast((await copyText(generateSyncURL())) ? 'Sync link copied' : "Couldn't copy. Select the link and copy it yourself.", ''); break;
@@ -7396,7 +7571,7 @@ async function init() {
   try { await Off.init(); } catch (e) { console.warn(e); }
   await loadCustomGames().catch(e => console.warn(e));
   renderAll(); renderCustomGamesList(); if (currentPage === 'offline') renderOffline();
-  checkSyncHash(); checkOfficialSite(); updateNavbarInfo(); setInterval(updateNavbarInfo, 15000);
+  checkSyncHash(); checkPageHash(); checkOfficialSite(); updateNavbarInfo(); setInterval(updateNavbarInfo, 15000);
   setTimeout(startCommunity, 400);
   resetInactivity(); requestAnimationFrame(monitorFPS); setTimeout(() => { fps.ready = true; }, 4000);
   if (!isPerfMode) startBg(bgNow());

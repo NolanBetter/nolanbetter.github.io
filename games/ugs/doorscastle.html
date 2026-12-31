@@ -142,7 +142,7 @@
         dataUrl: dataUrl,
         frameworkUrl: "Build/BuildeWeb.framework.js",
         codeUrl: wasmUrl,
-        streamingAssetsUrl: "StreamingAssets",
+        streamingAssetsUrl: new URL("StreamingAssets", document.baseURI).href,
         companyName: "Linkor",
         productName: "Doors Castle",
         productVersion: "24",

@@ -97,7 +97,7 @@
         dataUrl: "Build/TPG_TwoPlayerGames_V01a.data.unityweb",
         frameworkUrl: "Build/TPG_TwoPlayerGames_V01a.framework.js.unityweb",
         codeUrl: "Build/TPG_TwoPlayerGames_V01a.wasm.unityweb",
-        streamingAssetsUrl: "StreamingAssets",
+        streamingAssetsUrl: new URL("StreamingAssets", document.baseURI).href,
         companyName: "twoplayergames.org",
         productName: "TwoPlayerGames 2 3 4 Player",
         productVersion: "1.6",

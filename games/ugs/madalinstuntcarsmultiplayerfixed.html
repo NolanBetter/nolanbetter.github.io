@@ -178,7 +178,7 @@
           dataUrl: buildUrl + "/97a54d9b4b7525d0f2328e0cbb512980.data",
           frameworkUrl: buildUrl + "/4e20d7eb8e868230cafe4baff2e177d4.js",
           codeUrl: buildUrl + "/03cde5b9e5b1a5b23fbab20d045d4958.wasm",
-          streamingAssetsUrl: "StreamingAssets",
+          streamingAssetsUrl: new URL("StreamingAssets", document.baseURI).href,
           companyName: "Madalin Games",
           productName: "Madalin Cars Multiplayer",
           productVersion: "2.0.0",

@@ -209,7 +209,7 @@ unzipWebpFromExternalBins(binParts).then(blobUrls => {
       dataUrl: buildUrl + "/ce22573fd1c5834e8102dd0ad06ba72d.data.br",
       frameworkUrl: buildUrl + "/9c9b17d7b2bbca669f75b301aa28cf51.framework.js.br",
       codeUrl: buildUrl + "/893a3e36de73d571951e9042e7516a18.wasm.br",
-      streamingAssetsUrl: "StreamingAssets",
+      streamingAssetsUrl: new URL("StreamingAssets", document.baseURI).href,
       companyName: "Something",
       productName: "Pix",
       productVersion: "6.40"

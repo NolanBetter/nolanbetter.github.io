@@ -72,7 +72,7 @@
             dataUrl: buildUrl + "/FinalBuild.data",
             frameworkUrl: buildUrl + "/FinalBuild.framework.js",
             codeUrl: buildUrl + "/FinalBuild.wasm",
-            streamingAssetsUrl: "StreamingAssets",
+            streamingAssetsUrl: new URL("StreamingAssets", document.baseURI).href,
             companyName: "Dvloper",
             productName: "Granny 3",
             productVersion: "0.1.0",

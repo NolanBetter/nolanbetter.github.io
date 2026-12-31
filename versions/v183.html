@@ -2189,7 +2189,9 @@ function renderProxyTabs() {
   strip.appendChild(newBtn);
 }
 
+const PROXY_GONE = 'The proxy was removed from this old version';
 async function proxyNavigateTo(tabId, url) {
+  showToast(PROXY_GONE, 'error'); return;
   const tab = proxyTabs.find(t => t.id === tabId);
   if (!tab) return;
 
@@ -2267,6 +2269,7 @@ function toggleProxyFullscreen() {
 }
 
 function proxyShowWispSetup(callback) {
+  showToast(PROXY_GONE, 'error'); return;
   const modal = document.getElementById('wisp-setup-modal');
   if (!modal) return;
   const inp = document.getElementById('wisp-url-input');
@@ -2989,8 +2992,6 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <!-- Scramjet + BareMux (loaded after main script; defer keeps rendering fast) -->
-<script src="/scram/scramjet.all.js" defer></script>
-<script src="/baremux/index.js" defer></script>
 
 <!-- WISP Setup Modal -->
 <div id="wisp-setup-modal">

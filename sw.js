@@ -2,24 +2,15 @@
    1. Keeps the site working offline (the page shell is cached on first visit).
    2. Serves games you saved with "Save offline" from their own cache, and
       saves any extra files those games load while you play them online.
-   3. Still routes Scramjet proxy traffic for the v1.8.3 build, like before.
-   4. Loads game files from somewhere else when jsDelivr is blocked or fails (see "jsDelivr fallback").
+   3. Loads game files from somewhere else when jsDelivr or githack is blocked or fails (see "jsDelivr fallback").
 */
-const SHELL_CACHE = 'ngg-shell-v1.18.0';
+const SHELL_CACHE = 'ngg-shell-v1.18.2';
 const ASSET_CACHE = 'ngg-assets-v1';
 const GAME_CACHE = 'ngg-g:';            // one cache per saved game, e.g. "ngg-g:games/Slope.html"
 const ASSET_LIMIT = 250;                // cover images and similar
 const SCOPE = new URL(self.registration.scope);
 const SCOPE_PATH = SCOPE.pathname;
-const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'Legal.html', '404.html', 'lib/standalone.js'];
-
-// ---- Scramjet (proxy in versions/v183.html). Optional: if it fails to load, offline mode still works.
-let scramjet = null;
-try {
-  importScripts('scram/scramjet.all.js');
-  const { ScramjetServiceWorker } = $scramjetLoadWorker();
-  scramjet = new ScramjetServiceWorker();
-} catch (e) { scramjet = null; }
+const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'Legal.html', '404.html', 'lib/standalone.js', 'lib/ytgame.js', 'lib/tabs.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -57,6 +48,38 @@ const GUARD = '<script data-ngg-guard>' + "(function(){try{var c=self.caches;if(
 const GUARD_BYTES = new TextEncoder().encode(GUARD);
 // ---- The small name tag in the bottom right of a game opened in its own tab (same function as in index.html)
 const TAG_LOGO = 'data:image/webp;base64,UklGRrgFAABXRUJQVlA4WAoAAAAQAAAAKwAAKwAAQUxQSIcBAAABgBtJtmpn773vKweVImBlQiYzBPMllzNgn9lmSICZ8cIa7/8HpxRARDAMgLQNYHezIz8giQZAVfv43uUP+XO5N95WVdKYTNQKhdb5eybyfq6lAKUzwADdxyS98yFG8C6QPO4GTIZoXCWdC0xkcI5cbUyT0hj5oPPMQO/4MQytkmOMdMxIR44lSRnM0AZmZrCcgSlThFH+MRf/OIqorLTBOPJqoKQwjeovH/Ii+K9qaECrLTrmpuOW0jBoi0NCbTCq4jx4CfhwXqHQHJ9FxCZgKVgZ2LCEyicGGQQ+VbbFIaW2cTopOI7v0UvBc+9K8ubqh4L84b+l7M2l5CeXsgXJrgHZtSW7ZrEotxcWgSZ6uT0mu3cN2mnFcgK0lso1WsvlsM+SHAaDfv6FnPHHfpiynFvMn3OLiBJy+VTeXD4Fo5I8osjshTmymGoog+/Zved9MDlKCqtbJn26p3lyuS6TAaJ9P80rPcn9dsBk8+CoaTbNg2ebomQPzuLt2xe/5O/F9nh7qrcDAFZQOCAKBAAAMBUAnQEqLAAsAD5hLJJHJCKhoSOLAIAMCWMAsv/d9sHV7a3nqtMd3mCuzvs34zda75tP7P0HCrtTf5DfP8Y8Gv6D/eeMruKvPvvYe7v1A9aP+7/S/23/7f7lfa/9B/7L3Bv4//Pf9H/af3Z/xnzAevb9pPYm/WQGihWyu3sTWLxFw4FFYF2+sK4I6Qfq0J1/hhqw1OSA2hnGyCixATBz2gbm1pru3gMv/Y1XvMp0Z32VFAD+/S2l6Qc/HVxgfBdrq0aKrm+KD8S2tceQm+Cj6awBqqiqkB0P/+Lqi++5PhFUGjsJE8rZByhBjAjOngzcCqxCCYEEYr5YiNB65c6YS9SF/A4FFv8RvtaJWFLdpo1TfC2ls6JeuodCr7tpzSmTMBV54iAi1JEGAoZwWyzOTf962DAtPgYM+OrLtArS1x6+h/mHt6PlGrU60AaNmaxJs7y/hnUSEH8JP//VEJS73H0LmodHcRFn4pO6hIGuCtFbmo5Bpofcvw8YL9+ppa9M5cLJeePUVmeuuNeVuqvwPjiyFbSY2tCVxp6M2+Evvm1HPbIKVgCDMfpYbX6cfB5tDE6+9bZlYtrX3sf1PGTqongHk15/t3dVKchd4lkzcguTVE+SCQL2TTEtpsFzOUra3/oJYLWPVCxnPKlHucyG0OcqhJ40nHoI4kxaQ4J//2Xl8/uUOofA9q3q7Hz3zO0SGgQCKIMK76grLfY66Hsc2iouWewVTMJyhw9mJGzvsYZ+frYlUZuNT06o2nA5uakx7om9PjpJkUSZJ7zJEyRu5pViBLyFtKAzQu2kotPUHZCDeyGu24QjR+Tgw/luer8zSFhp3fmk7RvmF7htL3IdVO9cJdACY8YPiwh1AHO2MWUB3Ehb4pnHWwEOLNP0CR29UfVxD7itZlfDIEUkbbKGH8BpwTZoAt5GZQexeKyoFFb6l4DJy7Pxe+L0+EB8iyV1D6zLfePjM5nB35qn22FR/BARiF274gqa+mfcyp1C1dzmIXTbtWySTDIUGIhRjUBbOdGDoPRmAuO3w8d7/oQgfLVeJNrAUGk28KtAnIOxiF0X0WWhqvltHlcseS6k+0MPy5mATvSDp/J++93yru6+KRNpGhBtBHBhDfSN0O/i86uABHHhwXfNtNs7UPMraGw9Xzwyv9UqVBVM/g9n54PdVzhUiT7VsrepSQMQp5iGjuuh1yyXGJ58f4FGbHTcBpptLNw7+d0iD7/0LOA7hWknruDj/C4Av80fuTGXg0kqLezLkcybY3FEqzYl1/Y+RH4HisSwCvmsbUPNiu+pAJY9Ywu23TGF5rxI7q4Z5pxR6P8vjuX+cRQeXV4m7wjZ7oKAPeihLEhVxSMnbxJ/PQhBw5/+1cwcs2wAAAA=';
+// The same function as in index.html: the name and icon someone picked for their tabs (Settings > Privacy > Tab disguise)
+function nggTab() {
+  var d = document, real = null, last = null, seen = null, look = null, head = null, watch = null;
+  if (window.top !== window || window.__nggTab) return;
+  function put() {
+    var raw = null, h = d.head, mine, icon, i, all;
+    try { raw = localStorage.getItem('ngg_tab'); } catch (e) {}
+    if (raw !== seen) { seen = raw; look = null; try { look = JSON.parse(raw); } catch (e) {} if (!look || !look.name) look = null; }
+    if (!h) return;
+    mine = d.querySelector('title[data-ngg-tab]'); all = d.querySelectorAll('link[data-ngg-tab]'); icon = all[0];
+    for (i = 1; i < all.length; i++) all[i].remove(); // a copy of the page (blob link) brings its own
+    if (look) {
+      if (h !== head) { if (watch) watch.disconnect(); head = h; watch = new MutationObserver(put); watch.observe(h, { childList: true, subtree: true, characterData: true }); }
+      if (!mine) { mine = d.createElement('title'); mine.setAttribute('data-ngg-tab', ''); mine.textContent = last = look.name; h.insertBefore(mine, h.firstChild); }
+      if (last === null) last = mine.textContent;
+      if (mine.textContent !== last) real = mine.textContent; // the page changed its own name: keep it for later
+      if (mine.textContent !== look.name) mine.textContent = look.name;
+      last = look.name;
+    } else if (mine) { mine.remove(); if (real !== null) d.title = real; real = last = null; }
+    if (look && look.icon) {
+      if (!icon) { icon = d.createElement('link'); icon.setAttribute('data-ngg-tab', ''); icon.rel = 'icon'; h.appendChild(icon); }
+      if (icon.getAttribute('href') !== look.icon) icon.setAttribute('href', look.icon);
+      for (all = d.querySelectorAll('link[rel~="icon" i]:not([data-ngg-tab])'), i = 0; i < all.length; i++) { all[i].setAttribute('data-ngg-rel', all[i].rel); all[i].rel = 'x-icon'; }
+    } else {
+      if (icon) icon.remove();
+      for (all = d.querySelectorAll('link[data-ngg-rel]'), i = 0; i < all.length; i++) { all[i].rel = all[i].getAttribute('data-ngg-rel'); all[i].removeAttribute('data-ngg-rel'); }
+    }
+  }
+  window.__nggTab = put;
+  window.addEventListener('storage', function (e) { if (e.key === 'ngg_tab' || e.key === null) put(); });
+  d.addEventListener('DOMContentLoaded', put); setInterval(put, 1500); put();
+}
 function nggTag(logo, name) {
   if (window.__nggTag) return; window.__nggTag = true;
   var el = null, set = function (e, css) { e.style.cssText = css.replace(/;/g, '!important;'); };
@@ -83,7 +106,7 @@ function nggTag(logo, name) {
   }
   document.addEventListener('DOMContentLoaded', put); setInterval(put, 1500); put();
 }
-const GUARD_AND_TAG = new TextEncoder().encode(GUARD + `<script data-ngg-tag>(${nggTag})(${JSON.stringify(TAG_LOGO)}, "Nolan's and Grayson's Games");</` + 'script>');
+const GUARD_AND_TAG = new TextEncoder().encode(GUARD + `<script data-ngg-tag>(${nggTab})();(${nggTag})(${JSON.stringify(TAG_LOGO)}, "Nolan's and Grayson's Games");</` + 'script>');
 const isGamePage = url => /^(games|eaglercraft)\//.test(relPath(url) || '');
 function guardOffset(text) {
   const m = text.match(/<head(\s[^>]*)?>/i) || text.match(/<html(\s[^>]*)?>/i) || text.match(/<!doctype[^>]*>/i);
@@ -122,6 +145,7 @@ const isAsset = url =>
 // jsDelivr itself refuses some files (very big ones, for example). When a jsDelivr request fails,
 // this tries jsDelivr's other official hostnames, then GitHub's own file server for /gh/ files,
 // this site's copy of Ruffle (the Flash player) for Ruffle, or unpkg for other /npm/ files.
+// githack serves files straight from GitHub too, so when it fails they come from GitHub or jsDelivr.
 const JSD = ['cdn.jsdelivr.net', 'fastly.jsdelivr.net', 'gcore.jsdelivr.net'];
 const RAW = 'raw.githubusercontent.com';
 const RUFFLE_DIR = 'lib/ruffle/';
@@ -130,6 +154,16 @@ const HEADERS_TIMEOUT = 7000;           // give up on a host that hasn't started
 const down = new Map();                 // host -> when it last failed to connect
 const isDown = host => Date.now() - (down.get(host) || 0) < DOWN_FOR;
 const isJsd = url => JSD.includes(url.hostname);
+const HACK = ['rawcdn.githack.com', 'raw.githack.com'];
+const isHack = url => HACK.includes(url.hostname);
+const isCdn = url => isJsd(url) || isHack(url);
+// YouTube's Playables script never answers outside YouTube, so games that use it get lib/ytgame.js instead
+const isYtSdk = url => isCdn(url) ? /^\/(gh\/)?bubbls\/youtube-playables[@/][^/]+\/ytgame\.js$/.test(url.pathname)
+  : url.hostname === 'www.youtube.com' && url.pathname === '/game_api/v1';
+async function ytSdk() {
+  const own = new URL('lib/ytgame.js', SCOPE).href;
+  return (await (await caches.open(SHELL_CACHE)).match(own)) || fetch(own);
+}
 const TYPES = {
   js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', wasm: 'application/wasm', html: 'text/html; charset=utf-8',
   htm: 'text/html; charset=utf-8', css: 'text/css', xml: 'text/xml', txt: 'text/plain; charset=utf-8', svg: 'image/svg+xml',
@@ -139,9 +173,15 @@ const TYPES = {
 };
 const typeFor = path => TYPES[(path.split('/').pop().split('.').pop() || '').toLowerCase()] || 'application/octet-stream';
 
-// The places a jsDelivr file can also come from, in the order to try them.
+// The places a jsDelivr or githack file can also come from, in the order to try them.
 function mirrors(url) {
   const path = url.pathname + url.search;
+  if (isHack(url)) {
+    const m = url.pathname.match(/^\/([^/]+\/[^/]+)\/(refs\/heads\/[^/]+|[^/]+)(\/.+)$/);
+    return { jsd: [{ host: url.hostname, url: url.href }], more: m && !m[3].endsWith('/') ? [
+      { host: RAW, url: `https://${RAW}/${m[1]}/${m[2]}${m[3]}`, retype: true },
+      { host: JSD[0], url: `https://${JSD[0]}/gh/${m[1]}@${m[2].replace('refs/heads/', '')}${m[3]}` }] : [] };
+  }
   const jsd = [url.hostname, ...JSD.filter(h => h !== url.hostname)].map(h => ({ host: h, url: 'https://' + h + path, jsd: true }));
   const more = [];
   const gh = url.pathname.match(/^\/gh\/([^/]+)\/([^/@]+)(?:@([^/]+))?(\/.+)$/);
@@ -191,7 +231,7 @@ function retype(res, url, method) {
 async function jsdFetch(url, method = 'GET') {
   const { jsd, more } = mirrors(url);
   let bad = null;
-  // 1. the jsDelivr hostname the page asked for
+  // 1. the hostname the page asked for
   const first = jsd[0];
   if (!isDown(first.host)) {
     try { const res = await tryHost(first, null, method); if (res.ok) return res; bad = res; } catch (e) {}
@@ -209,15 +249,15 @@ async function jsdFetch(url, method = 'GET') {
     if (res) return res;
   }
   // 3. GitHub, this site's Ruffle, or unpkg
-  for (const m of more) {
-    if (isDown(m.host) && more.length > 1) continue;
+  const up = more.filter(m => !isDown(m.host));
+  for (const m of up.length ? up : more.slice(-1)) {
     try { const res = await tryHost(m, null, method); if (res.ok) return m.retype ? retype(res, url, method) : res; bad = bad || res; } catch (e) {}
   }
   if (bad) return bad;
   throw new TypeError('Could not load ' + url.href);
 }
 
-// Audio and video ask for parts of a file. Those only come here when jsDelivr can't be reached.
+// Audio and video ask for parts of a file. Those only come here when jsDelivr or githack can't be reached.
 const partCache = new Map();
 async function jsdRange(req, url) {
   let buf = partCache.get(url.href);
@@ -238,7 +278,7 @@ async function jsdRange(req, url) {
     'accept-ranges': 'bytes', 'access-control-allow-origin': '*' } });
 }
 
-const net = (req, url) => isJsd(url) ? jsdFetch(url) : fetch(req);
+const net = (req, url) => isCdn(url) ? jsdFetch(url) : fetch(req);
 
 self.addEventListener('fetch', event => {
   const req = event.request;
@@ -248,23 +288,17 @@ self.addEventListener('fetch', event => {
   if (/(^|\.)(firebaseio\.com|firebasedatabase\.app)$|^(identitytoolkit|securetoken)\.googleapis\.com$/.test(url.hostname)) return;
   // "Does this link open here?" checks must reach the network, never a saved copy
   if (url.searchParams.has('ngg-check')) return;
+  if (req.method === 'GET' && isYtSdk(url)) { event.respondWith(ytSdk()); return; }
   // The gameplay video shown while a game loads comes straight from YouTube
   if (/(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com)$/.test(url.hostname)) return;
   // Emulators ask for a file's size with HEAD before downloading it
-  if (req.method === 'HEAD' && isJsd(url)) { event.respondWith(jsdFetch(url, 'HEAD')); return; }
+  if (req.method === 'HEAD' && isCdn(url)) { event.respondWith(jsdFetch(url, 'HEAD')); return; }
   if (req.method !== 'GET') return;
   if (req.headers.has('range')) {
-    if (isJsd(url) && JSD.every(isDown)) event.respondWith(jsdRange(req, url));
+    if (isJsd(url) ? JSD.every(isDown) : isHack(url) && isDown(url.hostname)) event.respondWith(jsdRange(req, url));
     return;
   }
 
-  if (scramjet && url.origin === SCOPE.origin && url.pathname.startsWith(SCOPE_PATH + 'scramjet/')) {
-    event.respondWith((async () => {
-      try { await scramjet.loadConfig(); if (scramjet.route(event)) return await scramjet.fetch(event); } catch (e) {}
-      return fetch(req);
-    })());
-    return;
-  }
   event.respondWith(handle(event, url));
 });
 
