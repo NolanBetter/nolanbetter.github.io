@@ -892,7 +892,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.18.2</span>
+    <span id="sidebar-version">v1.18.3</span>
   </div>
 </nav>
 
@@ -1217,7 +1217,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.18.2</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.18.3</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1364,7 +1364,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.18.2';
+const VERSION = '1.18.3';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1474,6 +1474,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.18.3', date: '12/31/26', entries: ['Nolan\'s Minecraft Server is already in the Multiplayer list of the Eaglercraft versions on the site, from 1.8 to 26.3, so you can join without typing an address'] },
   { version: '1.18.2', date: '12/30/26', entries: ['Fixed games people reported: Attack Hole, Basket Random, Geometry Dash Lite, Drift Hunters, Big Tower Tiny Square (alt) and Retro Bowl (alt)', 'Bridge Race opens the real Bridge Race instead of Crossy Road', 'Games that load from githack now work when a network blocks it', 'Games made for YouTube no longer get stuck on Loading, and they keep your progress', 'Going Balls, Race Master 3D and Fork n Sausage start instead of staying stuck or black', 'Tab disguise: make this tab look like Clever, Schoology, Google Classroom or one of 160 more. It is in Settings under Privacy', 'The page for broken links now looks like the rest of the site, with search and games to play', 'Removed the old Scramjet proxy files and images nothing used'] },
   { version: '1.18.1', date: '12/30/26', entries: ['Wacky Flip now loads from our own site, so it works on networks that block where its files used to come from'] },
   { version: '1.18.0', date: '12/28/26', entries: ['Every Eaglercraft version has its own icon, star ratings, plays and how many people are playing it, just like the games', 'Eaglercraft has its own row on Home, and shows up in Playing now, Top rated and Most played', 'New: Eaglercraft 26.2', 'Replaced the broken Eaglercraft 1.11.2', 'Fixed a moving row on Home staying stopped after you drag it and let go somewhere else'] },
@@ -4256,25 +4257,25 @@ const BASE_GAMES = [
 ];
 const EAGLERCRAFT = [
 {name:"Eaglercraft 1.5.2",href:"eaglercraft/Eaglercraft 152.html",cover:"covers/eagler/152.webp",cls:'',local:1,size:16523194,self:1},
-{name:"EaglercraftX 1.8",href:"eaglercraft/Eaglercraft 188.html",cover:"covers/eagler/188.webp",cls:'',local:1,size:18454821,self:1},
-{name:"EaglercraftX 1.9.4",href:"eaglercraft/Eaglercraft 194.html",cover:"covers/eagler/194.webp",cls:'',local:1,size:26056935,self:1},
-{name:"Eaglercraft 1.11.2",href:"eaglercraft/Eaglercraft 1112.html",cover:"covers/eagler/1112.webp",cls:'',local:1,size:28584646,self:1},
-{name:"EaglercraftX 1.12.2",href:"eaglercraft/Eaglercraft 1122.html",cover:"covers/eagler/1122.webp",cls:'',local:1,size:19966400,self:1},
-{name:"EaglercraftX 1.12.2 WASM",href:"eaglercraft/Eaglercraft 1122 WASM.html",cover:"covers/eagler/1122-wasm.webp",cls:'',local:1,size:25066316,self:1,desc:"Faster. Needs a recent browser (Chrome 119 or newer)"},
-{name:"EaglercraftX 1.20.1",href:"eaglercraft/Eaglercraft 1201.html",cover:"covers/eagler/1201.webp",cls:'',local:1,size:25322010,self:1},
+{name:"EaglercraftX 1.8",href:"eaglercraft/Eaglercraft 188.html",cover:"covers/eagler/188.webp",cls:'',local:1,size:18454929,self:1},
+{name:"EaglercraftX 1.9.4",href:"eaglercraft/Eaglercraft 194.html",cover:"covers/eagler/194.webp",cls:'',local:1,size:26057043,self:1},
+{name:"Eaglercraft 1.11.2",href:"eaglercraft/Eaglercraft 1112.html",cover:"covers/eagler/1112.webp",cls:'',local:1,size:28584755,self:1},
+{name:"EaglercraftX 1.12.2",href:"eaglercraft/Eaglercraft 1122.html",cover:"covers/eagler/1122.webp",cls:'',local:1,size:19968992,self:1},
+{name:"EaglercraftX 1.12.2 WASM",href:"eaglercraft/Eaglercraft 1122 WASM.html",cover:"covers/eagler/1122-wasm.webp",cls:'',local:1,size:25066424,self:1,desc:"Faster. Needs a recent browser (Chrome 119 or newer)"},
+{name:"EaglercraftX 1.20.1",href:"eaglercraft/Eaglercraft 1201.html",cover:"covers/eagler/1201.webp",cls:'',local:1,size:25322118,self:1},
 {name:"EaglercraftL 1.21.4",href:"https://new-sandbox-program-39-16834383.codehs.me/index.html",cover:"covers/eagler/1214.webp",cls:''},
-{name:"Eaglercraft 26.2",href:"eaglercraft/Eaglercraft 262.html",cover:"covers/eagler/262.webp",cls:'',local:1,size:76327036,self:1,fresh:1,desc:"Needs a recent browser (Chrome 119 or newer)"},
-{name:"Eaglercraft 26.3 WASM",href:"eaglercraft/Eaglercraft 263 WASM.html",cover:"covers/eagler/263.webp",cls:'',local:1,size:68220290,self:1,fresh:1,desc:"Newest version. Needs a recent browser (Chrome 119 or newer)"},
-{name:"Eaglerforge 1.8.8",href:"eaglercraft/Eaglerforge 188.html",cover:"covers/eagler/eaglerforge.webp",cls:'',local:1,size:41569794,self:1},
+{name:"Eaglercraft 26.2",href:"eaglercraft/Eaglercraft 262.html",cover:"covers/eagler/262.webp",cls:'',local:1,size:76327143,self:1,fresh:1,desc:"Needs a recent browser (Chrome 119 or newer)"},
+{name:"Eaglercraft 26.3 WASM",href:"eaglercraft/Eaglercraft 263 WASM.html",cover:"covers/eagler/263.webp",cls:'',local:1,size:68220397,self:1,fresh:1,desc:"Newest version. Needs a recent browser (Chrome 119 or newer)"},
+{name:"Eaglerforge 1.8.8",href:"eaglercraft/Eaglerforge 188.html",cover:"covers/eagler/eaglerforge.webp",cls:'',local:1,size:41569902,self:1},
 {name:"EaglerRinth",href:"https://eaglerrinth.github.io/index.html",cover:"covers/eagler/eaglerrinth.webp",cls:''},
-{name:"DragonXLite 1.8.8",href:"eaglercraft/DragonXLite.html",cover:"covers/eagler/dragonxlite.webp",cls:'',local:1,size:22060673,self:1},
-{name:"Zeta Client 1.11.2",href:"eaglercraft/Zeta Client.html",cover:"covers/eagler/zeta.webp",cls:'',local:1,size:26000291,self:1},
-{name:"Tuff Client 1.12.2",href:"eaglercraft/Tuff Client 1122.html",cover:"covers/eagler/tuff.webp",cls:'',local:1,size:46995849,self:1},
-{name:"Starlike Client 1.8.8",href:"eaglercraft/Starlike Client 188.html",cover:"covers/eagler/starlike.webp",cls:'',local:1,size:32910192,self:1},
-{name:"Pixel Client 1.8.8",href:"eaglercraft/Pixel Client 188.html",cover:"covers/eagler/pixel-188.webp",cls:'',local:1,size:30588771,self:1},
-{name:"Pixel Client 1.12.2",href:"eaglercraft/Pixel Client 1122.html",cover:"covers/eagler/pixel-1122.webp",cls:'',local:1,size:34231874,self:1},
-{name:"Astra Client 1.8.8",href:"eaglercraft/Astra Client 188.html",cover:"covers/eagler/astra.webp",cls:'',local:1,size:70457776,self:1},
-{name:"Resent Client 1.8.8",href:"eaglercraft/Resent Client 188.html",cover:"covers/eagler/resent.webp",cls:'',local:1,size:28569119,self:1},
+{name:"DragonXLite 1.8.8",href:"eaglercraft/DragonXLite.html",cover:"covers/eagler/dragonxlite.webp",cls:'',local:1,size:22060777,self:1},
+{name:"Zeta Client 1.11.2",href:"eaglercraft/Zeta Client.html",cover:"covers/eagler/zeta.webp",cls:'',local:1,size:26000402,self:1},
+{name:"Tuff Client 1.12.2",href:"eaglercraft/Tuff Client 1122.html",cover:"covers/eagler/tuff.webp",cls:'',local:1,size:46995960,self:1},
+{name:"Starlike Client 1.8.8",href:"eaglercraft/Starlike Client 188.html",cover:"covers/eagler/starlike.webp",cls:'',local:1,size:32910300,self:1},
+{name:"Pixel Client 1.8.8",href:"eaglercraft/Pixel Client 188.html",cover:"covers/eagler/pixel-188.webp",cls:'',local:1,size:30588882,self:1},
+{name:"Pixel Client 1.12.2",href:"eaglercraft/Pixel Client 1122.html",cover:"covers/eagler/pixel-1122.webp",cls:'',local:1,size:34231985,self:1},
+{name:"Astra Client 1.8.8",href:"eaglercraft/Astra Client 188.html",cover:"covers/eagler/astra.webp",cls:'',local:1,size:70457871,self:1},
+{name:"Resent Client 1.8.8",href:"eaglercraft/Resent Client 188.html",cover:"covers/eagler/resent.webp",cls:'',local:1,size:28571427,self:1},
 {name:"Eclix",href:"https://eaglercrafthub.github.io/index.html",cover:"covers/eagler/eclix.webp",cls:''},
 {name:"Ampler Launcher",href:"https://irv77.github.io/AmplerLauncher/",cover:"covers/eagler/ampler.webp",cls:''}
 

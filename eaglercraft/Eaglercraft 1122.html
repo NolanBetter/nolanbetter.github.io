@@ -21,6 +21,42 @@
             worldsDB: "worlds"
         };
 
+        // This version ignores the "servers" option, so the server is put at the top of the saved list whenever the game reads it.
+        // The list is gzipped NBT in base64: { servers: [ { name, ip }, … ] }. The player's own saved servers are not changed.
+        (function() {
+        	var ADDR = "wss://play.readerdiscord.workers.dev", NAME = "\u00A7bNolan's Minecraft Server", KEY = "_eaglercraft_1.12.s", list = null, from = null;
+        	if (typeof CompressionStream === "undefined") return;
+        	function pipe(bytes, stream) {
+        		return new Response(new Blob([new Uint8Array(bytes)]).stream().pipeThrough(stream)).arrayBuffer().then(function(b) { return Array.from(new Uint8Array(b)); });
+        	}
+        	function str(s) { var b = Array.from(new TextEncoder().encode(s)); return [b.length >> 8, b.length & 255].concat(b); }
+        	var head = [10, 0, 0, 9].concat(str("servers")), at = head.length;
+        	var entry = [8].concat(str("name"), str(NAME), [8], str("ip"), str(ADDR), [0]);
+        	function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+        	function build() {
+        		list = null;
+        		var saved = read();
+        		var ready = saved ? Promise.resolve().then(function() { return pipe(Array.from(atob(saved), function(c) { return c.charCodeAt(0); }), new DecompressionStream("gzip")); })
+        			: Promise.resolve(head.concat([10, 0, 0, 0, 0, 0]));
+        		return ready.then(function(b) {
+        			for (var i = 0; i < at; i++) if (b[i] !== head[i]) return; // not a layout we know: leave it alone
+        			if (new TextDecoder().decode(new Uint8Array(b)).indexOf(ADDR) >= 0) return; // already in the player's list
+        			var n = ((b[at + 1] << 24) | (b[at + 2] << 16) | (b[at + 3] << 8) | b[at + 4]) + 1;
+        			b = head.concat([10, n >>> 24, (n >> 16) & 255, (n >> 8) & 255, n & 255], entry, b.slice(at + 5));
+        			return pipe(b, new CompressionStream("gzip")).then(function(z) {
+        				list = btoa(z.map(function(c) { return String.fromCharCode(c); }).join(""));
+        				from = saved;
+        			});
+        		}).catch(function() {});
+        	}
+        	build();
+        	window.eaglercraftXOpts.hooks = {
+        		// Only used while the saved list is still the one it was made from, so a server the player just added is never lost.
+        		localStorageLoaded: function(key) { return (key === KEY || key === "s") && read() === from ? list : null; },
+        		localStorageSaved: function(key) { if (key === KEY || key === "s") build(); }
+        	};
+        })();
+
         // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     </script>
     <script type="text/javascript">
