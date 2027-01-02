@@ -4,7 +4,7 @@
       saves any extra files those games load while you play them online.
    3. Loads game files from somewhere else when jsDelivr or githack is blocked or fails (see "jsDelivr fallback").
 */
-const SHELL_CACHE = 'ngg-shell-v1.18.3';
+const SHELL_CACHE = 'ngg-shell-v1.18.4';
 const ASSET_CACHE = 'ngg-assets-v1';
 const GAME_CACHE = 'ngg-g:';            // one cache per saved game, e.g. "ngg-g:games/Slope.html"
 const ASSET_LIMIT = 250;                // cover images and similar

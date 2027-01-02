@@ -856,7 +856,6 @@ hpU7PpUI1kq9YB12LvqnszMQidYHJwLcTEfyWtJtlDCTSYNUlBkBjEREbuiKwlKib0SNDhWW44pgezJH
 		window.eaglercraftXIwaBundleURL = "";
 		window.eaglercraftXOpts = {
 			container: "game_frame",
-			servers: [ { addr: "wss://play.readerdiscord.workers.dev", name: "\u00A7bNolan's Minecraft Server" } ],
 			assetsURI: [
 				{ url: "assets.epk?v=2f8d54a9bf4fbba3", path: "" },
 				{ url: "sounds.epk?v=2f8d54a9bf4fbba3", path: "" }
@@ -884,6 +883,67 @@ hpU7PpUI1kq9YB12LvqnszMQidYHJwLcTEfyWtJtlDCTSYNUlBkBjEREbuiKwlKib0SNDhWW44pgezJH
 			// -1 means adaptive. Java also honors an embedder-supplied positive override.
 			meshWorkerCount: chooseMeshWorkerCount()
 		};
+
+		// This version ignores the "servers" option the older ones use. It only shows its saved list: servers.dat in its own database.
+		// So this puts the server at the top of that file before the game reads it, unless it's listed already. The player's
+		// own servers stay as they are, and a file with a layout we don't know is left alone.
+		(function () {
+			var NAME = "\u00A7bNolan's Minecraft Server", ADDR = "wss://play.readerdiscord.workers.dev", FILE = ["servers.dat"];
+			var DB = "_net_lax1dude_eaglercraft_v1_8_internal_PlatformFilesystem_1_8_8_" + window.eaglercraftXOpts.worldsDB;
+			function str(s) { var b = Array.from(new TextEncoder().encode(s)); return [b.length >> 8, b.length & 255].concat(b); }
+			function host(s) { return s.toLowerCase().replace(/^wss:\/\//, "").replace(/\/+$/, ""); }
+			var head = [10, 0, 0, 9].concat(str("servers"));
+			var entry = [8].concat(str("connectionMode"), str("eaglerx"), [8], str("ip"), str(ADDR), [1], str("hidden"), [0, 8], str("name"), str(NAME), [0]);
+			// The new contents of servers.dat (NBT), or null to leave it alone.
+			function add(b) {
+				if (!b) return head.concat([10, 0, 0, 0, 1], entry, [0]);
+				var p = head.length, i;
+				for (i = 0; i < p; i++) if (b[i] !== head[i]) return null;
+				function num(n) { var v = 0; while (n--) v = v * 256 + b[p++]; if (p > b.length) throw 0; return v; }
+				function text() { var n = num(2); p += n; return new TextDecoder().decode(b.subarray(p - n, p)); }
+				function skip(t) {
+					var n, k;
+					if (p > b.length) throw 0;
+					if (t < 7) p += [0, 1, 2, 4, 8, 4, 8][t];
+					else if (t === 8) text();
+					else if (t === 9) { k = num(1); n = num(4); while (k && n--) skip(k); }
+					else if (t === 10) while ((k = num(1))) { text(); skip(k); }
+					else if (t === 7 || t === 11 || t === 12) { n = num(4); p += n * (t === 7 ? 1 : t === 11 ? 4 : 8); }
+					else throw 0;
+				}
+				var type = num(1), count = num(4), first = p;
+				if (count && type !== 10) return null;
+				for (i = 0; i < count; i++) {
+					var t, k, ip = "", hidden = 0; // servers joined through Direct Connection are saved as hidden
+					while ((t = num(1))) {
+						k = text();
+						if (k === "ip" && t === 8) ip = text();
+						else if (k === "hidden" && t === 1) hidden = num(1);
+						else skip(t);
+					}
+					if (!hidden && host(ip) === host(ADDR)) return null;
+				}
+				count++;
+				return head.concat([10, count >>> 24, (count >> 16) & 255, (count >> 8) & 255, count & 255], entry, Array.from(b.subarray(first)));
+			}
+			try {
+				var open = indexedDB.open(DB, 1);
+				// On the first visit, make the same empty file store the game would.
+				open.onupgradeneeded = function () { open.result.createObjectStore("filesystem", { keyPath: ["path"] }); };
+				open.onsuccess = function () {
+					var db = open.result;
+					try {
+						var tx = db.transaction("filesystem", "readwrite"), files = tx.objectStore("filesystem"), get = files.get(FILE);
+						get.onsuccess = function () {
+							var out = null;
+							try { out = add(get.result && get.result.data ? new Uint8Array(get.result.data) : null); } catch (e) {}
+							if (out) files.put({ path: FILE[0], data: new Uint8Array(out).buffer });
+						};
+						tx.oncomplete = tx.onabort = function () { db.close(); };
+					} catch (e) { db.close(); }
+				};
+			} catch (e) {}
+		})();
 
 		// Java updates the early boot UI and harness log.
 		window.__eaglerBoot = function (pct, text) {
