@@ -892,7 +892,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
   <button class="nav-item" data-page="settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
   <div id="sidebar-foot">
     <a href="https://discord.gg/nNCWgRJZ7v" target="_blank" rel="noopener">Discord</a> &nbsp; <a href="#" data-action="nav" data-page="other">Rules and legal</a><br>
-    <span id="sidebar-version">v1.18.3</span>
+    <span id="sidebar-version">v1.18.4</span>
   </div>
 </nav>
 
@@ -1217,7 +1217,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
 
       <div class="set-sec" id="set-about">
         <h2>About</h2>
-        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.18.3</span></div>
+        <div class="row"><div class="lbl"><b>Version</b></div><span id="about-version">1.18.4</span></div>
         <div class="row"><div class="lbl"><b>Secrets found</b><span>Press ? for a hint</span></div><span id="about-secrets">0 of 12</span></div>
         <div class="row"><div class="lbl"><b>Made by</b></div><span class="muted">Nolan Boyer and Grayson</span></div>
         <div class="row"><div class="lbl"><b>Hosted on</b></div><span class="muted">GitHub Pages</span></div>
@@ -1364,7 +1364,7 @@ body.egg-flip{transform:rotate(180deg);transition:transform .6s}
    about:blank / blob copies. Settings use the same localStorage keys as
    1.8.x, so nobody loses favorites, ratings, notes or themes.
    ===================================================================== */
-const VERSION = '1.18.3';
+const VERSION = '1.18.4';
 const SITE = 'https://www.nolangraysongames.com/';
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 const BASE_HTTP = /^https?:/i.test(document.baseURI);
@@ -1474,6 +1474,7 @@ const DB = {
    CATALOG
    ===================================================================== */
 const CHANGELOG = [
+  { version: '1.18.4', date: '01/01/27', entries: ['Nolan\'s Minecraft Server now shows up by itself in Eaglercraft 26.2 and 26.3 too. Servers you added yourself stay in your list'] },
   { version: '1.18.3', date: '12/31/26', entries: ['Nolan\'s Minecraft Server is already in the Multiplayer list of most Eaglercraft versions, so you don\'t have to type its address. It asks new players to make up a password: don\'t use one you use anywhere else'] },
   { version: '1.18.2', date: '12/30/26', entries: ['Fixed games people reported: Attack Hole, Basket Random, Geometry Dash Lite, Drift Hunters, Big Tower Tiny Square (alt) and Retro Bowl (alt)', 'Bridge Race opens the real Bridge Race instead of Crossy Road', 'Games that load from githack now work when a network blocks it', 'Games made for YouTube no longer get stuck on Loading, and they keep your progress', 'Going Balls, Race Master 3D and Fork n Sausage start instead of staying stuck or black', 'Tab disguise: make this tab look like Clever, Schoology, Google Classroom or one of 160 more. It is in Settings under Privacy', 'The page for broken links now looks like the rest of the site, with search and games to play', 'Removed the old Scramjet proxy files and images nothing used'] },
   { version: '1.18.1', date: '12/30/26', entries: ['Wacky Flip now loads from our own site, so it works on networks that block where its files used to come from'] },
@@ -4264,8 +4265,8 @@ const EAGLERCRAFT = [
 {name:"EaglercraftX 1.12.2 WASM",href:"eaglercraft/Eaglercraft 1122 WASM.html",cover:"covers/eagler/1122-wasm.webp",cls:'',local:1,size:25066424,self:1,desc:"Faster. Needs a recent browser (Chrome 119 or newer)"},
 {name:"EaglercraftX 1.20.1",href:"eaglercraft/Eaglercraft 1201.html",cover:"covers/eagler/1201.webp",cls:'',local:1,size:25322010,self:1},
 {name:"EaglercraftL 1.21.4",href:"https://new-sandbox-program-39-16834383.codehs.me/index.html",cover:"covers/eagler/1214.webp",cls:''},
-{name:"Eaglercraft 26.2",href:"eaglercraft/Eaglercraft 262.html",cover:"covers/eagler/262.webp",cls:'',local:1,size:76327143,self:1,fresh:1,desc:"Needs a recent browser (Chrome 119 or newer)"},
-{name:"Eaglercraft 26.3 WASM",href:"eaglercraft/Eaglercraft 263 WASM.html",cover:"covers/eagler/263.webp",cls:'',local:1,size:68220397,self:1,fresh:1,desc:"Newest version. Needs a recent browser (Chrome 119 or newer)"},
+{name:"Eaglercraft 26.2",href:"eaglercraft/Eaglercraft 262.html",cover:"covers/eagler/262.webp",cls:'',local:1,size:76330360,self:1,fresh:1,desc:"Needs a recent browser (Chrome 119 or newer)"},
+{name:"Eaglercraft 26.3 WASM",href:"eaglercraft/Eaglercraft 263 WASM.html",cover:"covers/eagler/263.webp",cls:'',local:1,size:68223614,self:1,fresh:1,desc:"Newest version. Needs a recent browser (Chrome 119 or newer)"},
 {name:"Eaglerforge 1.8.8",href:"eaglercraft/Eaglerforge 188.html",cover:"covers/eagler/eaglerforge.webp",cls:'',local:1,size:41569902,self:1},
 {name:"EaglerRinth",href:"https://eaglerrinth.github.io/index.html",cover:"covers/eagler/eaglerrinth.webp",cls:''},
 {name:"DragonXLite 1.8.8",href:"eaglercraft/DragonXLite.html",cover:"covers/eagler/dragonxlite.webp",cls:'',local:1,size:22060777,self:1},
